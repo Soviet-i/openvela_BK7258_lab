@@ -21,9 +21,17 @@ EXTERN(_vectors)
 
 MEMORY
 {
-  /* 4148K is the largest code-aligned AP partition before fixed data. */
-  FLASH (rx)  : ORIGIN = 0x02150000, LENGTH = 0x003d0000
-  RAM   (rwx) : ORIGIN = 0x28010000, LENGTH = 0x00054000
+  /* The flash holds CRC-encoded data, so a partition's XIP base is its encoded
+   * address scaled by 32/34: application1 sits at encoded 0x2db000, which is
+   * payload 0x2b0000, and the CP bootrom resets CPU1 to exactly 0x022b0000. */
+  FLASH (rx)  : ORIGIN = 0x022b0000, LENGTH = 0x00160000
+
+  /* CPU0 already owns SRAM well past 0x28058000: its own vector table starts
+   * with SP=0x2803c800 and its heap and media buffers reach up past 0x2804f000,
+   * while CPU1's factory image points its stack at 0x28090000.  The AP window
+   * therefore starts at 0x28058000, not at the 0x28010000 the stock layout
+   * suggests; sharing from 0x28010000 corrupts CP and stalls the boot. */
+  RAM   (rwx) : ORIGIN = 0x28058000, LENGTH = 0x0001B800
   SWAP  (rw)  : ORIGIN = 0x2809f800, LENGTH = 0x00000800
   PSRAM_SECTION (rw) : ORIGIN = 0x60a00000, LENGTH = 0x00600000
 }
@@ -112,22 +120,23 @@ SECTIONS
     *(.noinit .noinit.*)
   } > RAM
 
-  .idle_stack (NOLOAD) : ALIGN(8)
-  {
-    __idle_stack_base = .;
-    . += 0x1000;
-    __idle_stack_top = .;
-  } > RAM
-
   /* CPU1 stays in a WFI loop until an SMP port exists, but its vector table
    * still needs a stack pointer, so keep a small dedicated stack apart from
-   * the idle thread's.  It sits before .idle_stack so the heap boundary
-   * below still accounts for it. */
+   * the idle thread's.  It must come before .idle_stack: __heap_start is
+   * derived from the end of .idle_stack, so anything placed after it would be
+   * overlapped by the heap. */
   .cpu1_stack (NOLOAD) : ALIGN(8)
   {
     __cpu1_stack_base = .;
     . += 0x400;
     __cpu1_stack_top = .;
+  } > RAM
+
+  .idle_stack (NOLOAD) : ALIGN(8)
+  {
+    __idle_stack_base = .;
+    . += 0x1000;
+    __idle_stack_top = .;
   } > RAM
 
   .swap (NOLOAD) : ALIGN(32)

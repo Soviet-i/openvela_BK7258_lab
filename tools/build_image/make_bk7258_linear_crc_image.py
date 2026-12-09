@@ -4,6 +4,12 @@
 BK7258 images with flash CRC enabled store every 32 payload bytes followed by
 one big-endian CRC16.  The factory bootloader is copied unchanged because it
 is already in the format expected by the R1 board.
+
+Partition boundaries come from the table the factory bootloader itself reads,
+which sits at physical 0x8c28c: bootloader 0x0/0x11000, application (CP)
+0x11000/0x2ca000, application1 (AP) 0x2db000/0x176000.  Writing the AP image at
+0x165000, as the layout was first assumed to be, lands inside the CP partition
+and stops the board before either core boots.
 """
 
 from __future__ import annotations
@@ -15,8 +21,8 @@ from pathlib import Path
 
 FLASH_SIZE = 0x800000
 BOOT_END = 0x11000
-CP_START, CP_SIZE = 0x11000, 0x154000
-AP_START, AP_SIZE = 0x165000, 0x121000
+CP_START, CP_SIZE = 0x11000, 0x2CA000
+AP_START, AP_SIZE = 0x2DB000, 0x176000
 
 
 def crc16(data: bytes) -> int:

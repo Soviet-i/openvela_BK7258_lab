@@ -22,7 +22,7 @@
 | `Kconfig` | 板级选项 `ARCH_BOARD_BK7258_DEVKIT` |
 | `CMakeLists.txt` | 板级构建入口 |
 | `include/board.h` | 晶振频率、UART0 引脚、状态灯引脚与 GPIO 寄存器掩码 |
-| `scripts/bk7258_flash.ld` | 链接脚本：AP XIP `0x02150000` + AP SRAM `0x28010000` |
+| `scripts/bk7258_flash.ld` | 链接脚本：AP XIP `0x022b0000` + AP SRAM `0x28058000` |
 | `src/board_boot.c` | 板级早期初始化、CP/AP 握手与 PSRAM 启动、procfs 挂载 |
 | `src/CMakeLists.txt` | 板级源文件登记与链接脚本传递 |
 | `configs/bk7258-devkit/nsh/defconfig` | NSH 配置 |

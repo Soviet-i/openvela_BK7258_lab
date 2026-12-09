@@ -11,7 +11,7 @@ board/bk7258_devkit/
 ├── Kconfig                     # 板级选项 ARCH_BOARD_BK7258_DEVKIT
 ├── CMakeLists.txt              # 板级构建入口
 ├── include/board.h             # 晶振、UART0 引脚、状态灯引脚、GPIO 寄存器掩码
-├── scripts/bk7258_flash.ld     # AP Flash XIP @0x02150000 + SRAM @0x28010000
+├── scripts/bk7258_flash.ld     # AP Flash XIP @0x022db000 + SRAM @0x28010000
 ├── src/
 │   ├── board_boot.c            # 板级早期初始化、CP/AP 握手、PSRAM 启动、procfs
 │   └── CMakeLists.txt          # 板级源文件登记与链接脚本传递
@@ -27,7 +27,7 @@ board/bk7258_devkit/
 | 应用核 | CPU1（AP），Cortex-M33F @480 MHz；CPU0 为 CP，跑厂商固件 |
 | 片上 SRAM | 336 KB @ `0x28010000`，`0x28000000-0x2800ffff` 为 AP spinlock 保留区 |
 | PSRAM | `0x60000000` 起，容量待实测确认（470 记录 8 MB，方案中记为 16 MB） |
-| Flash | 8 MB；AP 分区物理地址 `0x165000`，XIP 虚拟地址 `0x02150000` |
+| Flash | 8 MB；AP 分区（`application1`）物理 `0x2db000`、长 `0x176000`，XIP 虚拟地址 `0x022db000` |
 | 控制台 | UART0 @115200 8N1，TX=GPIO11、RX=GPIO10 |
 | UART 时钟 | 26 MHz 晶振，`baud = 26MHz / (clk_div + 1)` |
 | 状态灯 | 红灯 GPIO40、绿灯 GPIO41，高电平点亮 |

@@ -29,6 +29,13 @@
 
 #ifdef CONFIG_ARCH_BOARD_BK7258_DEVKIT
 
+/* PWC command the CP's CPU1 boot watchdog waits for.  It is private to
+ * bk7258_pm_pwc.c as PM_CPU1_BOOT_READY_CMD, but board_early_initialize has to
+ * post the frame directly because the scheduler is not running yet.
+ */
+
+#define BK7258_BOARD_PWC_CPU1_BOOT_READY 0x05u
+
 static inline uint32_t bk7258_board_read(uintptr_t address)
 {
   return *(volatile uint32_t *)address;
@@ -210,6 +217,15 @@ void openvela_board_initialize(void)
 void board_early_initialize(void)
 {
   openvela_board_initialize();
+
+  /* The CP's CPU1 boot watchdog gives the AP roughly 500 ms before it reports
+   * "cp0 boot cp1 time out" and retries twice.  The PWC boot-ready frame is
+   * what clears it, but the full service needs mutexes and semaphores that the
+   * scheduler cannot provide yet, so only the frame itself is posted here.
+   * bk7258_pwc_start() still runs from board_late_initialize and waits for the
+   * acknowledgement as before. */
+
+  (void)bk7258_mailbox_send_pwc(BK7258_BOARD_PWC_CPU1_BOOT_READY, 1, 0, 0);
 }
 
 #ifdef CONFIG_BOARD_LATE_INITIALIZE
@@ -218,10 +234,10 @@ void board_late_initialize(void)
 {
   int ret;
 
-  /* The CP's CPU1 boot watchdog waits for the AP's PWC boot-ready frame.
-   * Start that service before waiting for the ordinary UART/mailbox probe;
-   * the transport explicitly permits this one bootstrap frame during probe.
-   */
+  /* The CP's CPU1 boot watchdog waits for the AP's PWC boot-ready frame, which
+   * board_early_initialize already posted inside the watchdog window.  Starting
+   * the service here waits for the acknowledgement and brings up the worker. */
+
   ret = bk7258_pwc_start();
   if (ret < 0)
     {
