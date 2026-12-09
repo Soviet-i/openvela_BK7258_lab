@@ -1,4 +1,4 @@
-# 仓库索引
+﻿# 仓库索引
 
 本仓是 openvela 的 BK7258 DevKit 板级仓库，随 `repo` 拉取到 openvela 工作区根目录，只保存板级代码、应用、工具与文档；openvela 全量源码由 `openvela.xml` 固定版本后拉取，不进本仓。
 
@@ -32,6 +32,7 @@
 | 文件 | 内容 |
 | --- | --- |
 | `docs/ARCHITECTURE.md` | 本索引 |
+| `docs/PROVENANCE.md` | 代码来源、提交号与许可 |
 | `docs/BK7258-实时图像通路优化方案.md` | 项目方案：基础通路、双屏、摄像头、性能优化 |
 | `docs/reference/课程实验指导手册.md` | 课程验收要求、xTS 子集与评分表 |
 
