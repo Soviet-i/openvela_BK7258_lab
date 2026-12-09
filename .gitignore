@@ -1,4 +1,4 @@
-__pycache__/
+﻿__pycache__/
 *.py[cod]
 *.bin
 *.elf
@@ -8,3 +8,6 @@ build/
 .vscode/
 .DS_Store
 Thumbs.db
+.tmp_*
+.vm_known_hosts
+.ssh_*
