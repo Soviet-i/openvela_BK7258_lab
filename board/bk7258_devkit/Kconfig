@@ -1,4 +1,4 @@
-﻿# BK7258 DevKit board (Agora & Broadcom Conversational AI Dev Kit R1)
+# BK7258 DevKit board (Agora & Broadcom Conversational AI Dev Kit R1)
 #
 # NOTE: No `if` guard here. This Kconfig is sourced as the board Kconfig via
 # CONFIG_ARCH_BOARD_CUSTOM (boards/dummy/Kconfig symlink), so all options must

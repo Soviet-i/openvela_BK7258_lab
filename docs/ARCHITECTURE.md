@@ -1,4 +1,4 @@
-﻿# 仓库索引
+# 仓库索引
 
 本仓是 openvela 的 BK7258 DevKit 板级仓库，随 `repo` 拉取到 openvela 工作区根目录，只保存板级代码、应用、工具与文档；openvela 全量源码由 `openvela.xml` 固定版本后拉取，不进本仓。
 

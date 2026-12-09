@@ -1,4 +1,4 @@
-﻿# BK7258 DevKit board sources
+# BK7258 DevKit board sources
 #
 # The `board` library itself is created by boards/CMakeLists.txt
 # (nuttx_add_kernel_library(board dummy.c)), so here we only add our
