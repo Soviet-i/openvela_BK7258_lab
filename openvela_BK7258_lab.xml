@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<manifest>
+  <!--
+    openvela 工作区清单：包含 openvela 基线工程（同目录 openvela.xml），
+    并把本仓作为自引用项目拉取到工作区根目录 openvela_BK7258_lab/。
+    板级目录通过 CONFIG_ARCH_BOARD_CUSTOM_DIR 直接指向仓库内的 board/bk7258_devkit，
+    不额外占用 vendor/openvela/boards 的位置。
+  -->
+  <include name="openvela.xml"/>
+
+  <remote fetch="https://github.com/Soviet-i/" name="labgit"/>
+
+  <project path="openvela_BK7258_lab" name="openvela_BK7258_lab" remote="labgit"/>
+</manifest>

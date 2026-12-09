@@ -1,0 +1,9 @@
+﻿# BK7258 DevKit board (Agora & Broadcom Conversational AI Dev Kit R1)
+#
+# NOTE: No `if` guard here. This Kconfig is sourced as the board Kconfig via
+# CONFIG_ARCH_BOARD_CUSTOM (boards/dummy/Kconfig symlink), so all options must
+# be globally visible for the defconfig to select them.
+
+config ARCH_BOARD_BK7258_DEVKIT
+    bool "BK7258 DevKit (Agora & Broadcom Conversational AI Dev Kit R1)"
+    default n
