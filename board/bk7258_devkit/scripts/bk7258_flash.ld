@@ -119,6 +119,17 @@ SECTIONS
     __idle_stack_top = .;
   } > RAM
 
+  /* CPU1 stays in a WFI loop until an SMP port exists, but its vector table
+   * still needs a stack pointer, so keep a small dedicated stack apart from
+   * the idle thread's.  It sits before .idle_stack so the heap boundary
+   * below still accounts for it. */
+  .cpu1_stack (NOLOAD) : ALIGN(8)
+  {
+    __cpu1_stack_base = .;
+    . += 0x400;
+    __cpu1_stack_top = .;
+  } > RAM
+
   .swap (NOLOAD) : ALIGN(32)
   {
     __swap_start = .;
