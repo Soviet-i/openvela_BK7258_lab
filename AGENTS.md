@@ -51,6 +51,10 @@ scp -r <本地文件> ubuntu@192.168.40.128:~/<路径>       # 传文件
 
 SSH 走密钥免密登录。本机 `~/.ssh` 在工作区外不可写，连接时加 `-o UserKnownHostsFile=<工作区内文件>` 指定已知主机文件。虚拟机内执行 `hostname -I` 可取当前地址。
 
+### 远程仓库
+
+仓库 `https://github.com/Soviet-i/openvela_BK7258_lab`，长期分支 `main`，开发分支 `develop`。GitHub 的 SSH 只接受虚拟机的私钥（`~/.ssh/id_ed25519_github`，虚拟机 `~/.ssh/config` 把 `github.com` 指到 `ssh.github.com:443`，因为本网络 22 端口不通）。Windows 侧没有凭据，推送走虚拟机：`git bundle create` → `scp` → 虚拟机内 clone 后 push。
+
 ## **困难任务进阶**
 - **遇到困难的报错，或涉及官方库的使用时，切记要进行anysearch网络搜索来进行确认，而不是瞎猜**
 - 如果任务庞大且困难，执行结束后请调用一个独立上下文的 review agent 进行审查自己的修改（你需要向它描述用户布置的任务，优先采用原文）
