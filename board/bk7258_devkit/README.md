@@ -4,7 +4,7 @@ CPU1 运行 openvela，CPU0 保留原厂固件并管理 USB 串口。打开 1152
 在原厂 `$` 后输入 `cpu1 uname -a`，会看到 NuttX 返回 `arm bk7258-devkit` 和 `nsh>`。
 每条发给 NSH 的命令都加 `cpu1 ` 前缀；直接输入的命令交给原厂控制台。
 
-## 构建最小 NSH
+## 构建 NSH 与 perfbench
 
 以下命令在 Linux 的 openvela 工作区根目录执行。板级仓库和芯片补丁需要来自同一版。
 首次准备工作区时用本仓的 `openvela_BK7258_lab.xml` 初始化 `repo` 并同步。
@@ -12,16 +12,19 @@ CPU1 运行 openvela，CPU0 保留原厂固件并管理 USB 串口。打开 1152
 ```bash
 set -e
 lab="$PWD/openvela_BK7258_lab"
+out=cmake_out/r1_nsh_perf
+test -f apps/examples/perfbench/perfbench_main.c
 patch="$lab/board/bk7258_devkit/patches/nuttx-r1-mailbox.patch"
 test "$(git -C nuttx rev-parse HEAD)" = ebd2bba1677d695586860ee7050f987b60bdfe06
 if ! git -C nuttx apply --reverse --check "$patch" 2>/dev/null; then
   git -C nuttx apply --check "$patch"
   git -C nuttx apply "$patch"
 fi
-./build.sh openvela_BK7258_lab/board/bk7258_devkit/configs/bk7258-devkit/nsh --cmake -b cmake_out/configs_nsh_r1_verified -j3
+./build.sh openvela_BK7258_lab/board/bk7258_devkit/configs/bk7258-devkit/nsh --cmake -b "$out" -j3
+grep -x 'CONFIG_EXAMPLES_PERFBENCH=y' "$out/.config"
 ```
 
-产物是 `cmake_out/configs_nsh_r1_verified/nuttx.bin`。更改板级配置后，给 `-b` 选一个新的构建目录，避免旧配置覆盖新值。
+产物是 `$out/nuttx.bin`。更改板级配置后，给 `out` 选一个新的构建目录，避免旧配置覆盖新值。
 R1 的芯片补丁选择原厂命令转发通道；串口缓冲、命令行和延迟回执由板级驱动处理。
 
 ## 打包和烧录
@@ -33,7 +36,7 @@ R1 的芯片补丁选择原厂命令转发通道；串口缓冲、命令行和�
 factory=/home/ubuntu/flashdump/FACTORY_BACKUP_8MB.bin
 echo "3f9e0e41da53f8675225f035cf49df9a3c02498c0746a24fd06ebcbe43cfe39c  $factory" | sha256sum -c -
 image_dir=$(mktemp -d /home/ubuntu/flashdump/nsh-r1.XXXXXX)
-ap="$PWD/cmake_out/configs_nsh_r1_verified/nuttx.bin"
+ap="$PWD/$out/nuttx.bin"
 python3 "$lab/tools/build_image/make_bk7258_linear_crc_image.py" \
   --factory "$factory" --ap "$ap" --output "$image_dir/full.bin" --ap-output "$image_dir/ap-only.bin"
 python3 "$lab/tools/build_image/verify_bk7258_linear_crc_image.py" \
@@ -45,3 +48,16 @@ python3 "$lab/tools/bringup/catch2.py"
 ```
 
 `catch2.py` 让芯片退出烧录模式，采集 30 秒日志后释放串口。板子的验证记录和恢复入口见[现场交接](../../docs/HANDOFF.md)。
+
+在原厂串口运行 `cpu1 perfbench all 3` 可短测四项；最后的数字是内存负载秒数，省略时为 1800。
+要做两轮完整验收，先退出串口终端，再在虚拟机运行：
+
+```bash
+python3 "$lab/tools/bringup/run_perfbench.py" --output "$image_dir/perf-results"
+```
+
+每轮会软件复位 10 次，然后测调度、片上 RAM 拷贝及连续 1805 秒的内存分配。启动分别从 AP 系统计时开始量到提示符进入发送队列、从主机发送复位量到串口收到提示符。每轮结束后再验证新的 Shell 命令。
+
+调度测试由一个 20 毫秒周期任务同时唤醒一组工作线程。唤醒延迟从发信号量前量到线程恢复执行；周期任务的迟到量还包含系统 10 毫秒节拍对半节拍截止时间的取整。短间隔用 CPU 周期计数，长测同时核对主机时间。
+
+`console.uart` 保留原始字节，`events.txt` 记录主机单调时间和指标。用同一脚本的 `--recheck "$image_dir/perf-results/events.txt"` 可离线复核。退出码 2 表示两轮均跑完，但有指标偏差达到或超过 5%；最大空闲块按相同分钟比较。

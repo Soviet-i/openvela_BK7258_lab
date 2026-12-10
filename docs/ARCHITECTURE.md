@@ -9,7 +9,7 @@
 | `openvela.xml` | openvela 基线工程清单，固定 nuttx 提交 |
 | `openvela_BK7258_lab.xml` | 工作区入口清单，包含上一项并把本仓拉取到工作区根目录 |
 | `board/bk7258_devkit/` | BK7258 DevKit 板级适配，详见下表 |
-| `app/` | 板上应用（性能压测、显示、摄像头示例） |
+| `app/perfbench/` | NSH 基础压测，由工作区清单接入 apps 的 examples 目录 |
 | `tools/build_image/` | 生成 BK7258 CRC 烧录镜像的脚本与自测 |
 | `tools/bringup/` | 虚拟机串口、烧录与启动诊断工具 |
 | `evidence/` | 构建日志、串口日志、xTS 原始输出 |

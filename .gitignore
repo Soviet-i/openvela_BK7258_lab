@@ -11,3 +11,5 @@ Thumbs.db
 .tmp_*
 .vm_known_hosts
 .ssh_*
+# Full factory UART captures include the board's Bluetooth address.
+/evidence/r1-perfbench/console.uart

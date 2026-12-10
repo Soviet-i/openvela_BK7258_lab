@@ -1,16 +1,19 @@
-# 交接：BK7258 DevKit R1 的 openvela 启动
+# 交接：BK7258 DevKit R1 的 NSH 与基础压测
 
-板上是原厂 CPU0（CP）和本项目的 openvela CPU1（AP）。串口已进入 NSH 并执行命令。
-使用方式、构建和 AP 单分区烧录命令见[板级说明](../board/bk7258_devkit/README.md)；
-本次上板的串口摘录见[验收记录](../evidence/r1-nsh-console.txt)。
+板上是原厂 CPU0（CP）和带 perfbench 的 openvela CPU1（AP）。使用、构建、AP 单分区烧录和长测命令见[板级说明](../board/bk7258_devkit/README.md)。
+最早的 NSH 交互记录见[串口摘录](../evidence/r1-nsh-console.txt)。
 
 ## 接手现场
 
 - Windows 仓库：`D:\233\code\openvelaLab\openvela_BK7258_lab`。
 - 编译机：`ubuntu@192.168.40.128`，工程在 `~/bk7258-ws/`；板子接在虚拟机的 `/dev/ttyUSB0`（CH340）。Windows 侧 SSH 使用仓库根目录的 `.vm_known_hosts`。
-- 本次独立构建目录：`~/bk7258-ws/cmake_out/configs_nsh_r1_verified/`。本轮实际使用的 apps 提交是 `dcc6a95c3b323e533c98fde8fb209f99e24f0fdd`。
-- 验收镜像、ELF、烧录及原始串口记录：`~/flashdump/nsh-shell.ir246z/accepted/`。现场的 `nuttx.bin` 为 205632 字节，链接时使用 32864 字节片上 RAM。构建时间会写入内核版本，新构建的哈希可能不同。
-- 该目录的 `ap-only.bin` 长 1531904 字节，SHA-256 是 `41d8c485dd6fd04b496dd2b45f41213011d854c4fef29f8de9e83a42b72a07af`。
+- perfbench 构建目录：`~/bk7258-ws/cmake_out/configs_nsh_perfbench_dwt/`。apps 提交为 `dcc6a95c3b323e533c98fde8fb209f99e24f0fdd`，固件未启用编译优化。`nuttx.bin` 为 212800 字节，链接时使用 32872 字节片上 RAM。
+- 本轮镜像、ELF 和烧录日志在 `~/flashdump/perfbench.N3586F/w1.Yn9bvw/`，其中 `acceptance/` 存放原始串口与主机时间记录。AP 烧录文件的 SHA-256 为 `85eb8e10cf3b1a2875cf1ca742f5a203bb1fa495345e5a1b9c1353c09fcf9ae1`。
+- 可回退的最小 NSH 镜像为 `~/flashdump/nsh-shell.ir246z/accepted/ap-only.bin`，SHA-256 为 `41d8c485dd6fd04b496dd2b45f41213011d854c4fef29f8de9e83a42b72a07af`。
+
+[两轮实测事件](../evidence/r1-perfbench/events.txt)记录了共 20 次软件复位和两次长测。每轮校验并释放 224512 个内存块；主机分别观察到 1805.472 秒和 1805.477 秒的内存负载。两轮都返回 0，随后 `ps`、`free` 和带不同标记的 `echo` 均由 NSH 执行。原始 `console.uart` 共 84385 字节，SHA-256 为 `19a4a74c46e8676e9af72a2a779b3cd31596e280318a717786a381a01e8dd6a6`。
+
+按第一轮为基准复算，81 个比较项中 23 个偏差达到或超过 5%：7 个分配耗时峰值、10 个带载空闲块快照、6 个调度指标。交互和持续负载已通过，性能重复性门槛未通过。长测结束后单独连续两次跑调度的串口记录在同级 `postcheck/`。
 
 需要操作板子时，先确认没有别的程序占用串口。在虚拟机运行
 `python3 -m serial.tools.miniterm /dev/ttyUSB0 115200` 即可接入，`Ctrl+]` 退出。
@@ -56,7 +59,7 @@ python3 "$lab/tools/bringup/catch2.py"
 
 ## 接下来
 
-最小 NSH 使用片上 RAM；原厂媒体服务仍会报告等待 CPU1 超时，外部 RAM 的
+当前 NSH 和压测使用片上 RAM；原厂媒体服务仍会报告等待 CPU1 超时，外部 RAM 的
 上电回包尚未核对。MPU 和指令缓存仍处于关闭状态。虚拟机芯片头文件里已有的
 AP 地址改动属于此前的 MPU 准备工作，开启 MPU 前要连同 CP 共享区重新验证。
 进入[图像实验](BK7258-实时图像通路优化方案.md)前，先在这版可交互固件上验证外部 RAM 的上电与读写。

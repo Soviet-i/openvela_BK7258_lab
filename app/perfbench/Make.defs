@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
+ifneq ($(CONFIG_EXAMPLES_PERFBENCH),)
+CONFIGURED_APPS += $(APPDIR)/examples/perfbench
+endif

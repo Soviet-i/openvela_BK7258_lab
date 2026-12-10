@@ -41,6 +41,7 @@
  */
 
 #define BK7258_BOARD_XTAL_FREQ      26000000
+#define BK7258_BOARD_CORE_HZ        480000000u
 
 /* Board UART muxing (used by the real-hardware bring-up, the board
  * schematic routes UART0 to these GPIOs):
@@ -106,6 +107,9 @@ EXTERN int bk7258_board_set_led(unsigned int led, bool on);
 EXTERN void bk7258_board_audio_pa(bool enabled);
 EXTERN bool bk7258_board_feedback_available(void);
 EXTERN int bk7258_wifi_probe(void);
+#ifdef CONFIG_EXAMPLES_PERFBENCH
+EXTERN uint32_t bk7258_first_prompt_us(void);
+#endif
 
 #undef EXTERN
 #if defined(__cplusplus)

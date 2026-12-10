@@ -213,6 +213,9 @@ void openvela_board_initialize(void)
 
 void board_early_initialize(void)
 {
+#ifdef CONFIG_ARCH_PERF_EVENTS
+  up_perf_init((void *)(uintptr_t)BK7258_BOARD_CORE_HZ);
+#endif
   openvela_board_initialize();
 
   /* The CP's CPU1 boot watchdog gives the AP roughly 500 ms before it reports

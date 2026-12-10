@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+config EXAMPLES_PERFBENCH
+	bool "BK7258 R1 NSH performance bench"
+	depends on ARCH_BOARD_BK7258_DEVKIT && TIMER_ARCH && !DISABLE_PTHREAD && !SMP
+	depends on SYSTEM_NSH && BK7258_MB_UART0_CONSOLE && ARCH_PERF_EVENTS
+	depends on !BK7258_PSRAM
+	default n

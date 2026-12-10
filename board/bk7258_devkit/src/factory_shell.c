@@ -15,6 +15,7 @@
 #include <nuttx/semaphore.h>
 #include <nuttx/signal.h>
 #include <nuttx/spinlock.h>
+#include "../include/board.h"
 #include "hardware/bk7258_mbox.h"
 
 #define R1_INPUT_MAX 159u
@@ -37,6 +38,40 @@ static uint16_t g_tag;
 static size_t g_unconfirmed;
 static uint8_t g_data[BK7258_MB_UART_CHUNK_SIZE] aligned_data(32);
 static uint8_t g_ping = '\r';
+
+#ifdef CONFIG_EXAMPLES_PERFBENCH
+/* The serial core may split a prompt across writes. Timestamp the first
+ * complete prompt accepted by the AP console, before the CP's USB latency.
+ * CLOCK_MONOTONIC starts at SysTick initialization; later prompts must
+ * not move this endpoint.
+ */
+
+static uint32_t g_first_prompt_us;
+
+static void observe_prompt(const uint8_t *data, ssize_t len)
+{
+  static const char prompt[] = CONFIG_NSH_PROMPT_STRING;
+  static size_t matched;
+
+  for (ssize_t i = 0; i < len && !g_first_prompt_us; i++)
+    {
+      matched = data[i] == prompt[matched] ? matched + 1 :
+                (size_t)(data[i] == prompt[0]);
+      if (matched == sizeof(prompt) - 1)
+        {
+          struct timespec ts;
+          clock_systime_timespec(&ts);
+          g_first_prompt_us = (uint32_t)ts.tv_sec * 1000000 + ts.tv_nsec / 1000;
+          matched = 0;
+        }
+    }
+}
+
+uint32_t bk7258_first_prompt_us(void)
+{
+  return g_first_prompt_us;
+}
+#endif
 
 static void consume_data(void)
 {
@@ -262,6 +297,12 @@ ssize_t bk7258_mbox_uart_write(const uint8_t *data, size_t len)
 {
   irqstate_t flags = enter_critical_section();
   ssize_t n = circbuf_write(&g_tx, data, len);
+#ifdef CONFIG_EXAMPLES_PERFBENCH
+  if (!g_first_prompt_us)
+    {
+      observe_prompt(data, n);
+    }
+#endif
   leave_critical_section(flags);
   if (g_started && n > 0)
     {

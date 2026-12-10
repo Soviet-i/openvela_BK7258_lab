@@ -1,0 +1,341 @@
+0.000 START utc=2026-12-10T06:38:59.203664+00:00 boots=10 runs=2 seconds=1805
+0.000 TX cpu1 echo PB-571b3e20f756
+0.139 RX standalone echo PB-571b3e20f756 + nsh>
+0.139 RUN 1
+0.139 TX reset
+0.961 TX cpu1 perfbench boot
+1.078 PERF,clock,min_read_step,5668,cycles,reads=256
+1.192 PERF,clock,busy_reference,99917,us,systick_window_us=100000
+1.205 PERF,boot,ap_to_prompt,109.383,ms,systick_start_to_first_prompt_tx
+1.215 PERF,boot,result,0,errno,finished
+1.222 PERF,boot,reset_to_uart_prompt,821.207,ms,software_reset;sample=1
+1.222 TX reset
+2.039 TX cpu1 perfbench boot
+2.157 PERF,clock,min_read_step,5664,cycles,reads=256
+2.272 PERF,clock,busy_reference,99844,us,systick_window_us=100000
+2.284 PERF,boot,ap_to_prompt,109.356,ms,systick_start_to_first_prompt_tx
+2.295 PERF,boot,result,0,errno,finished
+2.301 PERF,boot,reset_to_uart_prompt,817.111,ms,software_reset;sample=2
+2.301 TX reset
+3.119 TX cpu1 perfbench boot
+3.236 PERF,clock,min_read_step,5664,cycles,reads=256
+3.352 PERF,clock,busy_reference,99937,us,systick_window_us=100000
+3.364 PERF,boot,ap_to_prompt,108.898,ms,systick_start_to_first_prompt_tx
+3.374 PERF,boot,result,0,errno,finished
+3.381 PERF,boot,reset_to_uart_prompt,817.622,ms,software_reset;sample=3
+3.381 TX reset
+4.203 TX cpu1 perfbench boot
+4.321 PERF,clock,min_read_step,5664,cycles,reads=256
+4.436 PERF,clock,busy_reference,99884,us,systick_window_us=100000
+4.448 PERF,boot,ap_to_prompt,109.030,ms,systick_start_to_first_prompt_tx
+4.459 PERF,boot,result,0,errno,finished
+4.465 PERF,boot,reset_to_uart_prompt,822.289,ms,software_reset;sample=4
+4.465 TX reset
+5.284 TX cpu1 perfbench boot
+5.402 PERF,clock,min_read_step,5666,cycles,reads=256
+5.517 PERF,clock,busy_reference,99873,us,systick_window_us=100000
+5.530 PERF,boot,ap_to_prompt,109.245,ms,systick_start_to_first_prompt_tx
+5.540 PERF,boot,result,0,errno,finished
+5.546 PERF,boot,reset_to_uart_prompt,819.176,ms,software_reset;sample=5
+5.546 TX reset
+6.361 TX cpu1 perfbench boot
+6.479 PERF,clock,min_read_step,5664,cycles,reads=256
+6.594 PERF,clock,busy_reference,99842,us,systick_window_us=100000
+6.606 PERF,boot,ap_to_prompt,109.026,ms,systick_start_to_first_prompt_tx
+6.616 PERF,boot,result,0,errno,finished
+6.623 PERF,boot,reset_to_uart_prompt,814.854,ms,software_reset;sample=6
+6.623 TX reset
+7.435 TX cpu1 perfbench boot
+7.552 PERF,clock,min_read_step,5664,cycles,reads=256
+7.667 PERF,clock,busy_reference,99903,us,systick_window_us=100000
+7.679 PERF,boot,ap_to_prompt,109.030,ms,systick_start_to_first_prompt_tx
+7.690 PERF,boot,result,0,errno,finished
+7.696 PERF,boot,reset_to_uart_prompt,811.235,ms,software_reset;sample=7
+7.696 TX reset
+8.515 TX cpu1 perfbench boot
+8.632 PERF,clock,min_read_step,5668,cycles,reads=256
+8.747 PERF,clock,busy_reference,99886,us,systick_window_us=100000
+8.759 PERF,boot,ap_to_prompt,109.240,ms,systick_start_to_first_prompt_tx
+8.770 PERF,boot,result,0,errno,finished
+8.776 PERF,boot,reset_to_uart_prompt,818.300,ms,software_reset;sample=8
+8.776 TX reset
+9.596 TX cpu1 perfbench boot
+9.713 PERF,clock,min_read_step,5664,cycles,reads=256
+9.829 PERF,clock,busy_reference,99950,us,systick_window_us=100000
+9.841 PERF,boot,ap_to_prompt,108.915,ms,systick_start_to_first_prompt_tx
+9.851 PERF,boot,result,0,errno,finished
+9.858 PERF,boot,reset_to_uart_prompt,819.487,ms,software_reset;sample=9
+9.858 TX reset
+10.673 TX cpu1 perfbench boot
+10.792 PERF,clock,min_read_step,5662,cycles,reads=256
+10.906 PERF,clock,busy_reference,99927,us,systick_window_us=100000
+10.918 PERF,boot,ap_to_prompt,109.499,ms,systick_start_to_first_prompt_tx
+10.929 PERF,boot,result,0,errno,finished
+10.936 PERF,boot,reset_to_uart_prompt,815.484,ms,software_reset;sample=10
+10.937 PERF,boot,median,109.135,ms,ap_systick_to_prompt_tx;n=10
+10.937 PERF,boot,max,109.499,ms,ap_systick_to_prompt_tx;n=10
+10.937 PERF,boot,median,817.961,ms,cp_reset_to_uart;n=10
+10.937 PERF,boot,max,822.289,ms,cp_reset_to_uart;n=10
+10.937 TX cpu1 cat /proc/uptime
+11.053 RX /proc/uptime 0.48 s + nsh>
+11.053 TX cpu1 perfbench all 1805
+11.193 PERF,clock,min_read_step,5668,cycles,reads=256
+11.317 PERF,clock,busy_reference,99896,us,systick_window_us=100000
+11.330 PERF,boot,ap_to_prompt,109.499,ms,systick_start_to_first_prompt_tx
+13.907 PERF,sched,wake_mean,262.140,us,workers=1;n=128
+13.917 PERF,sched,wake_p99,267,us,workers=1;n=128
+13.926 PERF,sched,wake_max,267,us,workers=1;n=128
+13.940 PERF,sched,period_late_mean,5665.921,us,workers=1;n=128
+13.949 PERF,sched,period_late_p99,5669,us,workers=1;n=128
+13.959 PERF,sched,period_late_max,5873,us,workers=1;n=128
+16.553 PERF,sched,wake_mean,432.109,us,workers=2;n=256
+16.562 PERF,sched,wake_p99,506,us,workers=2;n=256
+16.572 PERF,sched,wake_max,529,us,workers=2;n=256
+16.591 PERF,sched,period_late_mean,7197.398,us,workers=2;n=128
+16.596 PERF,sched,period_late_p99,7365,us,workers=2;n=128
+16.607 PERF,sched,period_late_max,9971,us,workers=2;n=128
+19.205 PERF,sched,wake_mean,720.103,us,workers=4;n=512
+19.214 PERF,sched,wake_p99,832,us,workers=4;n=512
+19.224 PERF,sched,wake_max,849,us,workers=4;n=512
+19.237 PERF,sched,period_late_mean,5851.328,us,workers=4;n=128
+19.247 PERF,sched,period_late_p99,6448,us,workers=4;n=128
+19.257 PERF,sched,period_late_max,9260,us,workers=4;n=128
+21.917 PERF,sched,wake_mean,1304.708,us,workers=8;n=1024
+21.926 PERF,sched,wake_p99,2056,us,workers=8;n=1024
+21.936 PERF,sched,wake_max,3042,us,workers=8;n=1024
+21.951 PERF,sched,period_late_mean,6813.960,us,workers=8;n=128
+21.960 PERF,sched,period_late_p99,7579,us,workers=8;n=128
+21.970 PERF,sched,period_late_max,7608,us,workers=8;n=128
+62.116 PERF,copy,bandwidth,0.418,MB/s,sram_to_sram;bytes=4096;copies=4096
+62.129 PERF,copy,tested,0,bool,sram_to_psram;unverified
+62.136 PERF,copy,tested,0,bool,psram_to_psram;unverified
+62.147 PERF,mem,max_free,39072,B,t_ms=0;phase=start
+122.289 PERF,mem,max_free,39072,B,t_ms=60140;phase=loaded
+182.259 PERF,mem,max_free,39072,B,t_ms=120110;phase=loaded
+242.578 PERF,mem,max_free,39072,B,t_ms=180430;phase=loaded
+302.151 PERF,mem,max_free,39072,B,t_ms=240010;phase=loaded
+362.325 PERF,mem,max_free,39072,B,t_ms=300180;phase=loaded
+422.537 PERF,mem,max_free,39072,B,t_ms=360390;phase=loaded
+482.391 PERF,mem,max_free,26752,B,t_ms=420250;phase=loaded
+542.225 PERF,mem,max_free,39072,B,t_ms=480080;phase=loaded
+602.308 PERF,mem,max_free,30872,B,t_ms=540170;phase=loaded
+662.532 PERF,mem,max_free,39072,B,t_ms=600390;phase=loaded
+722.373 PERF,mem,max_free,39072,B,t_ms=660230;phase=loaded
+782.143 PERF,mem,max_free,39072,B,t_ms=720000;phase=loaded
+842.654 PERF,mem,max_free,26768,B,t_ms=780520;phase=loaded
+902.235 PERF,mem,max_free,30872,B,t_ms=840100;phase=loaded
+962.556 PERF,mem,max_free,39072,B,t_ms=900420;phase=loaded
+1022.267 PERF,mem,max_free,39072,B,t_ms=960130;phase=loaded
+1082.169 PERF,mem,max_free,39072,B,t_ms=1020040;phase=loaded
+1142.516 PERF,mem,max_free,39072,B,t_ms=1080380;phase=loaded
+1202.448 PERF,mem,max_free,39072,B,t_ms=1140320;phase=loaded
+1262.361 PERF,mem,max_free,39072,B,t_ms=1200230;phase=loaded
+1322.548 PERF,mem,max_free,30872,B,t_ms=1260420;phase=loaded
+1382.289 PERF,mem,max_free,39072,B,t_ms=1320160;phase=loaded
+1442.422 PERF,mem,max_free,30872,B,t_ms=1380290;phase=loaded
+1502.578 PERF,mem,max_free,39072,B,t_ms=1440450;phase=loaded
+1562.670 PERF,mem,max_free,30872,B,t_ms=1500550;phase=loaded
+1622.828 PERF,mem,max_free,39072,B,t_ms=1560700;phase=loaded
+1682.171 PERF,mem,max_free,37016,B,t_ms=1620050;phase=loaded
+1742.206 PERF,mem,max_free,39072,B,t_ms=1680080;phase=loaded
+1802.228 PERF,mem,max_free,39072,B,t_ms=1740110;phase=loaded
+1862.258 PERF,mem,max_free,39072,B,t_ms=1800140;phase=loaded
+1867.618 PERF,mem,max_free,39072,B,t_ms=1805480;phase=released
+1867.629 PERF,mem,alloc_mean,121.877,us,bytes=16;n=22483
+1867.636 PERF,mem,alloc_max,4773,us,bytes=16
+1867.648 PERF,mem,alloc_mean,123.880,us,bytes=32;n=22250
+1867.655 PERF,mem,alloc_max,4011,us,bytes=32
+1867.667 PERF,mem,alloc_mean,117.868,us,bytes=64;n=22473
+1867.674 PERF,mem,alloc_max,2108,us,bytes=64
+1867.687 PERF,mem,alloc_mean,122.159,us,bytes=128;n=22412
+1867.695 PERF,mem,alloc_max,4744,us,bytes=128
+1867.707 PERF,mem,alloc_mean,121.874,us,bytes=256;n=22697
+1867.714 PERF,mem,alloc_max,4939,us,bytes=256
+1867.726 PERF,mem,alloc_mean,122.995,us,bytes=512;n=22608
+1867.735 PERF,mem,alloc_max,4772,us,bytes=512
+1867.747 PERF,mem,alloc_mean,121.137,us,bytes=1024;n=22649
+1867.754 PERF,mem,alloc_max,2069,us,bytes=1024
+1867.766 PERF,mem,alloc_mean,122.310,us,bytes=2048;n=23169
+1867.775 PERF,mem,alloc_max,2150,us,bytes=2048
+1867.786 PERF,mem,alloc_mean,121.767,us,bytes=4096;n=23347
+1867.795 PERF,mem,alloc_max,4257,us,bytes=4096
+1867.807 PERF,mem,alloc_mean,121.505,us,bytes=8192;n=20424
+1867.815 PERF,mem,alloc_max,4007,us,bytes=8192
+1867.822 PERF,all,result,0,errno,finished
+1867.834 PERF,mem,observed_wall,1805.472,s,host_monotonic
+1867.834 TX cpu1 cat /proc/uptime
+1867.951 RX /proc/uptime 1857.40 s + nsh>
+1867.951 TX cpu1 ps
+1868.484 TX cpu1 free
+1868.555 TX cpu1 echo PB-1276c9a57d15
+1868.695 RX standalone echo PB-1276c9a57d15 + nsh>
+1868.695 RUN 1 completed; post-load NSH verified
+1868.695 RUN 2
+1868.696 TX reset
+1869.517 TX cpu1 perfbench boot
+1869.634 PERF,clock,min_read_step,5666,cycles,reads=256
+1869.749 PERF,clock,busy_reference,99935,us,systick_window_us=100000
+1869.761 PERF,boot,ap_to_prompt,109.285,ms,systick_start_to_first_prompt_tx
+1869.772 PERF,boot,result,0,errno,finished
+1869.778 PERF,boot,reset_to_uart_prompt,821.149,ms,software_reset;sample=1
+1869.778 TX reset
+1870.592 TX cpu1 perfbench boot
+1870.710 PERF,clock,min_read_step,5664,cycles,reads=256
+1870.825 PERF,clock,busy_reference,99942,us,systick_window_us=100000
+1870.837 PERF,boot,ap_to_prompt,108.916,ms,systick_start_to_first_prompt_tx
+1870.847 PERF,boot,result,0,errno,finished
+1870.854 PERF,boot,reset_to_uart_prompt,813.438,ms,software_reset;sample=2
+1870.854 TX reset
+1871.671 TX cpu1 perfbench boot
+1871.788 PERF,clock,min_read_step,5664,cycles,reads=256
+1871.903 PERF,clock,busy_reference,99898,us,systick_window_us=100000
+1871.915 PERF,boot,ap_to_prompt,108.914,ms,systick_start_to_first_prompt_tx
+1871.926 PERF,boot,result,0,errno,finished
+1871.932 PERF,boot,reset_to_uart_prompt,816.415,ms,software_reset;sample=3
+1871.932 TX reset
+1872.748 TX cpu1 perfbench boot
+1872.866 PERF,clock,min_read_step,5664,cycles,reads=256
+1872.982 PERF,clock,busy_reference,99843,us,systick_window_us=100000
+1872.993 PERF,boot,ap_to_prompt,108.921,ms,systick_start_to_first_prompt_tx
+1873.004 PERF,boot,result,0,errno,finished
+1873.011 PERF,boot,reset_to_uart_prompt,815.743,ms,software_reset;sample=4
+1873.011 TX reset
+1873.827 TX cpu1 perfbench boot
+1873.945 PERF,clock,min_read_step,5664,cycles,reads=256
+1874.059 PERF,clock,busy_reference,99907,us,systick_window_us=100000
+1874.072 PERF,boot,ap_to_prompt,109.197,ms,systick_start_to_first_prompt_tx
+1874.082 PERF,boot,result,0,errno,finished
+1874.090 PERF,boot,reset_to_uart_prompt,816.040,ms,software_reset;sample=5
+1874.090 TX reset
+1874.912 TX cpu1 perfbench boot
+1875.030 PERF,clock,min_read_step,5668,cycles,reads=256
+1875.144 PERF,clock,busy_reference,99888,us,systick_window_us=100000
+1875.157 PERF,boot,ap_to_prompt,109.179,ms,systick_start_to_first_prompt_tx
+1875.167 PERF,boot,result,0,errno,finished
+1875.174 PERF,boot,reset_to_uart_prompt,822.414,ms,software_reset;sample=6
+1875.174 TX reset
+1875.996 TX cpu1 perfbench boot
+1876.113 PERF,clock,min_read_step,5664,cycles,reads=256
+1876.228 PERF,clock,busy_reference,99882,us,systick_window_us=100000
+1876.241 PERF,boot,ap_to_prompt,108.925,ms,systick_start_to_first_prompt_tx
+1876.251 PERF,boot,result,0,errno,finished
+1876.258 PERF,boot,reset_to_uart_prompt,821.419,ms,software_reset;sample=7
+1876.258 TX reset
+1877.075 TX cpu1 perfbench boot
+1877.192 PERF,clock,min_read_step,5664,cycles,reads=256
+1877.307 PERF,clock,busy_reference,99882,us,systick_window_us=100000
+1877.319 PERF,boot,ap_to_prompt,109.108,ms,systick_start_to_first_prompt_tx
+1877.330 PERF,boot,result,0,errno,finished
+1877.337 PERF,boot,reset_to_uart_prompt,816.902,ms,software_reset;sample=8
+1877.337 TX reset
+1878.154 TX cpu1 perfbench boot
+1878.272 PERF,clock,min_read_step,5666,cycles,reads=256
+1878.386 PERF,clock,busy_reference,99910,us,systick_window_us=100000
+1878.398 PERF,boot,ap_to_prompt,109.259,ms,systick_start_to_first_prompt_tx
+1878.409 PERF,boot,result,0,errno,finished
+1878.416 PERF,boot,reset_to_uart_prompt,817.502,ms,software_reset;sample=9
+1878.416 TX reset
+1879.229 TX cpu1 perfbench boot
+1879.347 PERF,clock,min_read_step,5668,cycles,reads=256
+1879.461 PERF,clock,busy_reference,99850,us,systick_window_us=100000
+1879.474 PERF,boot,ap_to_prompt,109.316,ms,systick_start_to_first_prompt_tx
+1879.484 PERF,boot,result,0,errno,finished
+1879.491 PERF,boot,reset_to_uart_prompt,813.236,ms,software_reset;sample=10
+1879.491 PERF,boot,median,109.144,ms,ap_systick_to_prompt_tx;n=10
+1879.491 PERF,boot,max,109.316,ms,ap_systick_to_prompt_tx;n=10
+1879.491 PERF,boot,median,816.658,ms,cp_reset_to_uart;n=10
+1879.491 PERF,boot,max,822.414,ms,cp_reset_to_uart;n=10
+1879.491 TX cpu1 cat /proc/uptime
+1879.608 RX /proc/uptime 0.48 s + nsh>
+1879.608 TX cpu1 perfbench all 1805
+1879.747 PERF,clock,min_read_step,5668,cycles,reads=256
+1879.861 PERF,clock,busy_reference,99860,us,systick_window_us=100000
+1879.874 PERF,boot,ap_to_prompt,109.316,ms,systick_start_to_first_prompt_tx
+1882.464 PERF,sched,wake_mean,262.273,us,workers=1;n=128
+1882.473 PERF,sched,wake_p99,262,us,workers=1;n=128
+1882.483 PERF,sched,wake_max,297,us,workers=1;n=128
+1882.497 PERF,sched,period_late_mean,6781.531,us,workers=1;n=128
+1882.506 PERF,sched,period_late_p99,7185,us,workers=1;n=128
+1882.516 PERF,sched,period_late_max,7206,us,workers=1;n=128
+1885.109 PERF,sched,wake_mean,431.519,us,workers=2;n=256
+1885.118 PERF,sched,wake_p99,501,us,workers=2;n=256
+1885.127 PERF,sched,wake_max,506,us,workers=2;n=256
+1885.146 PERF,sched,period_late_mean,7194.984,us,workers=2;n=128
+1885.152 PERF,sched,period_late_p99,7210,us,workers=2;n=128
+1885.162 PERF,sched,period_late_max,9983,us,workers=2;n=128
+1887.760 PERF,sched,wake_mean,720.943,us,workers=4;n=512
+1887.769 PERF,sched,wake_p99,842,us,workers=4;n=512
+1887.779 PERF,sched,wake_max,997,us,workers=4;n=512
+1887.793 PERF,sched,period_late_mean,5852.515,us,workers=4;n=128
+1887.802 PERF,sched,period_late_p99,6448,us,workers=4;n=128
+1887.812 PERF,sched,period_late_max,9270,us,workers=4;n=128
+1890.470 PERF,sched,wake_mean,1306.921,us,workers=8;n=1024
+1890.479 PERF,sched,wake_p99,2030,us,workers=8;n=1024
+1890.489 PERF,sched,wake_max,3249,us,workers=8;n=1024
+1890.504 PERF,sched,period_late_mean,6811.984,us,workers=8;n=128
+1890.513 PERF,sched,period_late_p99,7377,us,workers=8;n=128
+1890.523 PERF,sched,period_late_max,7544,us,workers=8;n=128
+1930.611 PERF,copy,bandwidth,0.419,MB/s,sram_to_sram;bytes=4096;copies=4096
+1930.623 PERF,copy,tested,0,bool,sram_to_psram;unverified
+1930.631 PERF,copy,tested,0,bool,psram_to_psram;unverified
+1930.642 PERF,mem,max_free,39072,B,t_ms=0;phase=start
+1990.737 PERF,mem,max_free,39072,B,t_ms=60090;phase=loaded
+2051.138 PERF,mem,max_free,39072,B,t_ms=120490;phase=loaded
+2110.909 PERF,mem,max_free,39072,B,t_ms=180270;phase=loaded
+2170.843 PERF,mem,max_free,39072,B,t_ms=240200;phase=loaded
+2231.272 PERF,mem,max_free,39072,B,t_ms=300630;phase=loaded
+2290.744 PERF,mem,max_free,39072,B,t_ms=360100;phase=loaded
+2350.982 PERF,mem,max_free,39072,B,t_ms=420340;phase=loaded
+2410.850 PERF,mem,max_free,39072,B,t_ms=480210;phase=loaded
+2470.920 PERF,mem,max_free,30872,B,t_ms=540280;phase=loaded
+2531.043 PERF,mem,max_free,39072,B,t_ms=600410;phase=loaded
+2590.922 PERF,mem,max_free,30872,B,t_ms=660290;phase=loaded
+2650.655 PERF,mem,max_free,37016,B,t_ms=720000;phase=loaded
+2710.957 PERF,mem,max_free,39072,B,t_ms=780290;phase=loaded
+2770.765 PERF,mem,max_free,26768,B,t_ms=840090;phase=loaded
+2830.956 PERF,mem,max_free,39072,B,t_ms=900270;phase=loaded
+2891.305 PERF,mem,max_free,39072,B,t_ms=960600;phase=loaded
+2951.292 PERF,mem,max_free,30872,B,t_ms=1020580;phase=loaded
+3011.033 PERF,mem,max_free,39072,B,t_ms=1080310;phase=loaded
+3071.041 PERF,mem,max_free,39072,B,t_ms=1140310;phase=loaded
+3131.010 PERF,mem,max_free,39072,B,t_ms=1200280;phase=loaded
+3191.248 PERF,mem,max_free,39072,B,t_ms=1260510;phase=loaded
+3250.828 PERF,mem,max_free,39072,B,t_ms=1320080;phase=loaded
+3311.175 PERF,mem,max_free,39072,B,t_ms=1380420;phase=loaded
+3370.768 PERF,mem,max_free,39072,B,t_ms=1440010;phase=loaded
+3430.883 PERF,mem,max_free,30872,B,t_ms=1500120;phase=loaded
+3491.079 PERF,mem,max_free,39072,B,t_ms=1560320;phase=loaded
+3550.946 PERF,mem,max_free,39072,B,t_ms=1620180;phase=loaded
+3611.079 PERF,mem,max_free,26768,B,t_ms=1680310;phase=loaded
+3671.074 PERF,mem,max_free,39072,B,t_ms=1740300;phase=loaded
+3731.244 PERF,mem,max_free,39072,B,t_ms=1800470;phase=loaded
+3736.119 PERF,mem,max_free,39072,B,t_ms=1805330;phase=released
+3736.129 PERF,mem,alloc_mean,121.743,us,bytes=16;n=22483
+3736.137 PERF,mem,alloc_max,3996,us,bytes=16
+3736.149 PERF,mem,alloc_mean,122.138,us,bytes=32;n=22250
+3736.157 PERF,mem,alloc_max,4730,us,bytes=32
+3736.168 PERF,mem,alloc_mean,118.601,us,bytes=64;n=22473
+3736.176 PERF,mem,alloc_max,4717,us,bytes=64
+3736.188 PERF,mem,alloc_mean,124.601,us,bytes=128;n=22412
+3736.196 PERF,mem,alloc_max,3992,us,bytes=128
+3736.208 PERF,mem,alloc_mean,122.741,us,bytes=256;n=22697
+3736.216 PERF,mem,alloc_max,4713,us,bytes=256
+3736.228 PERF,mem,alloc_mean,122.219,us,bytes=512;n=22608
+3736.236 PERF,mem,alloc_max,4877,us,bytes=512
+3736.247 PERF,mem,alloc_mean,121.551,us,bytes=1024;n=22649
+3736.256 PERF,mem,alloc_max,4720,us,bytes=1024
+3736.268 PERF,mem,alloc_mean,122.262,us,bytes=2048;n=23169
+3736.275 PERF,mem,alloc_max,4731,us,bytes=2048
+3736.287 PERF,mem,alloc_mean,120.581,us,bytes=4096;n=23347
+3736.296 PERF,mem,alloc_max,4711,us,bytes=4096
+3736.308 PERF,mem,alloc_mean,121.822,us,bytes=8192;n=20424
+3736.316 PERF,mem,alloc_max,4008,us,bytes=8192
+3736.324 PERF,all,result,0,errno,finished
+3736.332 PERF,mem,observed_wall,1805.477,s,host_monotonic
+3736.332 TX cpu1 cat /proc/uptime
+3736.449 RX /proc/uptime 1857.18 s + nsh>
+3736.449 TX cpu1 ps
+3736.991 TX cpu1 free
+3737.063 TX cpu1 echo PB-ce33804a01bd
+3737.201 RX standalone echo PB-ce33804a01bd + nsh>
+3737.201 RUN 2 completed; post-load NSH verified
