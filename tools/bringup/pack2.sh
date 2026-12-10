@@ -1,6 +1,6 @@
 #!/bin/bash
-# Pack with the real partition table, verify, then flash.
-set -u
+# Package and verify. A failed check must reach the caller.
+set -euo pipefail
 DUMP=/home/ubuntu/flashdump/FACTORY_BACKUP_8MB.bin
 LAB=/home/ubuntu/bk7258-ws/openvela_BK7258_lab
 AP=/home/ubuntu/bk7258-ws/cmake_out/configs_nsh/nuttx.bin

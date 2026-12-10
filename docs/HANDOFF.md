@@ -78,7 +78,7 @@ SSH 偶尔会报 `kex_exchange_identification: Connection closed`，重试即可
 | `relink.sh` | 删掉 ELF/bin 后全量重建，改链接脚本或改源码后用 |
 | `cleanbuild.sh` | 删 `cmake_out/configs_nsh` 后重新 configure，改 defconfig 后用 |
 | `pack2.sh` | 按真实分区表打包 + 校验 + 跑自测 |
-| `flash2.sh` | 烧录并采集启动日志 |
+| `flash2.sh` | 烧录默认整片镜像并采集启动日志；单分区实验用第九节的入口 |
 | `restore2.sh` | 恢复原厂固件并验证 |
 | `catch2.py` | 找到 bootrom、发重启帧、抓 30 秒控制台到 `/tmp/bootlog.txt` |
 | `bk_run.py` | bk_loader 的包装补丁（握手修正），**烧录必须用它，不能用原版** |
@@ -146,18 +146,15 @@ AP 占 `0x28058400..0x28061c00`。
 | CP XIP 基址 | `0x02010000` | CP 向量表 RV `0x020dafa1` 反推 |
 | CPU1 启动地址寄存器 | CP 打印 `reset_cpu1_core at: 022b0000` | 串口 |
 | `0x20000000` | `BK7258_DTCM_CPU_ID` | 芯片头文件 |
-| 控制台 UART（疑似） | `0x44810000` | 见下方「卡点一」 |
-| 其它 UART 基址 | `0x44820000`、`0x45830000`、`0x45840000` | 固件里搜出的常量 |
+| UART0 / UART1 / UART2 | `0x44820000` / `0x45830000` / `0x45840000` | 原厂 CP 的三项 UART 描述符从 `0x02252d04` 起，间隔 44 字节 |
+| TIMER0 | `0x44810000` | 原厂 CP 在 `0x020e0310` 按 26 个计数每微秒做延时 |
 | 芯片 ID | `0x72360101` | 串口 |
 | flash MID | `0x1765c8` = GD25WQ64E，8 MB | 串口 |
 | flash UID | `3136165330` | 串口 |
 
-**注意一个已确认的坑**：芯片层
-`nuttx/arch/arm/src/bk7258/hardware/bk7258_memorymap.h` 里
-`BK7258_UART1_BASE` 写的是 `0x45830000`，但厂商固件中真正被大量引用的控制台
-UART 基址是 `0x44810000`。`hardware/bk7258_uart.h` 里的寄存器偏移
-（`+0x10` CONFIG、`+0x14` FIFO_CONFIG、`+0x18` FIFO_STATUS、`+0x1c` FIFO_PORT、
-`+0x20` INT_ENABLE、`+0x24` INT_STATUS）与厂商驱动结构一致，只有基址可疑。
+[厂商地址表](https://github.com/bekencorp/bk_avdk_smp/blob/4ca389311a7ef641f10b94d298dc07ee16b0f79c/ap/include/soc/bk7258/reg_base.h)
+与上述四个基址一致。按[寄存器定义](https://github.com/bekencorp/bk_avdk_smp/blob/4ca389311a7ef641f10b94d298dc07ee16b0f79c/ap/middleware/soc/bk7258_ap/soc/uart_struct.h)，
+UART 的 `+0x18` 第 20 位为 1 时可写，发送字节放在 `+0x1c` 的低 8 位。
 
 ### 4.4 镜像格式与打包
 
@@ -186,7 +183,7 @@ sha256 `3f9e0e41da53f8675225f035cf49df9a3c02498c0746a24fd06ebcbe43cfe39c`。
 
 ## 五、仓库与虚拟机的改动
 
-### 5.1 本仓库（代码改动在 `23b5b2e`，其后只有文档提交）
+### 5.1 本仓库的板级基准（`23b5b2e`）
 
 1. `tools/build_image/make_bk7258_linear_crc_image.py`：分区常量改成真实值。
 2. `board/bk7258_devkit/scripts/bk7258_flash.ld`：
@@ -237,8 +234,8 @@ scp lab.bundle → 虚拟机
 这处改动只影响 MPU 区域表。**但当前 `CONFIG_ARM_MPU` 没打开**，所以它其实没生效
 （见卡点三）。
 
-`bk7258_start.c` 已恢复原样，探针版本另存为同目录
-`bk7258_start.c.probe_keep`，需要时可以直接用。
+`bk7258_start.c` 已恢复原样。需要物理 UART 诊断时，从干净启动源码运行本仓的
+`patch_probe3.py`；同目录的 `.probe_keep` 是定时器地址实验的历史样本。
 
 ### 5.3 构建产物的基准值
 
@@ -253,48 +250,13 @@ sha256 `879c0326d7d55c7e0a16ff5710075f8cf5e51f12ba3e68efcf032b404cb2069b`，
 
 ### 卡点一：看不到 AP 的任何输出
 
-**已确认的事实**：CPU1 确实在跑我们的代码（见卡点二里的验证方法），
-但无论怎么插桩，串口上都没有一个字节来自 AP。
+NSH 的控制台走 mailbox，由 CP 转发。物理 UART0 是独立的诊断路径；
+AP 能否通过它直接在这根 USB 线上输出，还有待上板确认。
 
-试过两种 UART 基址都不通：
-
-- `0x45830000 + 0x18/0x1c`（芯片头文件里写的 `BK7258_UART1_BASE`）
-- `0x44810000 + 0x18/0x1c`（厂商固件里引用最多的那个 UART）
-
-探针函数是这样写的（`bk7258_start.c` 里，直接从 FIFO_PORT 轮询写入，
-不配置任何寄存器，所以不会破坏 CP 的运行）：
-
-```c
-#define AP_PROBE_UART_BASE    0x44810000u
-#define AP_PROBE_FIFO_STATUS  (AP_PROBE_UART_BASE + 0x18u)
-#define AP_PROBE_FIFO_PORT    (AP_PROBE_UART_BASE + 0x1cu)
-
-static void ap_probe(const char *s)
-{
-  while (*s != '\0')
-    {
-      int guard = 1000000;
-      while ((getreg32(AP_PROBE_FIFO_STATUS) & (1u << 20)) == 0 && --guard > 0)
-        {
-        }
-
-      putreg32((uint32_t)(unsigned char)*s++, AP_PROBE_FIFO_PORT);
-    }
-}
-```
-
-一个字节都没出来。所以要么基址还是不对，要么 `FIFO_STATUS` 的
-「可写」位不是 bit 20，要么写 `FIFO_PORT` 前还需要别的条件。
-
-**建议的下一步**：不要继续猜。用反汇编确定真值。厂商 CP 固件里
-`0x44810000` 有 4 处引用（`0x20e02d8`、`0x20e030c`、`0x20e0340`、`0x20e1ab0`），
-把包含这几处引用的函数整体反汇编出来，找到「把参数字节写进某个偏移」的那条
-`strb`，那个偏移就是 TX 口。反汇编方法见第 7.4 节。
-
-另一条更省事的路：**放弃物理 UART，改走 AP 自己的 MB-UART 控制台**。
-AP 的控制台本来就是 `CONFIG_BK7258_MB_UART0_CONSOLE=y`，
-输出经 mailbox 的 UART0 通道转给 CP 打印。把这条链路打通，控制台自然就有了。
-代价是要先解决卡点二。
+已经在原厂板的 `$` 下验证了另一条观察路径：发送
+`memdump 0x022b0000 8`，CP 返回 `00 00 09 28 c9 a9 2c 02`，
+即原厂 AP 的栈顶和复位入口，与备份一致。这样即使 AP 没有输出，
+也可以尝试从 CP 读取 AP 的启动现场。
 
 ### 卡点二：AP 与 CP 的 mailbox 握手建不起来
 
@@ -362,37 +324,24 @@ AP 能走到 `bk7258_start()`。
 - `board_early_initialize()`（在 `up_initialize()` 之后、`nx_bringup()` 之前）
   发 `bk7258_mailbox_send_pwc(0x05, 1, 0, 0)`。
 
-所以正常路径应该是通的。**怀疑点在 `arm_serialinit()` 里某一步失败了**：
-`bk7258_mailbox_init()` 会调两次 `kthread_create()`，
-失败就走 `syslog(LOG_ERR, ...)` 然后 `return`——而此时 syslog 还没有输出通道，
-一个字都不会显示，`g_initialized` 保持 false，之后 `bk7258_mailbox_send_pwc`
-直接返回 `-EAGAIN`，帧被静默丢弃。**全部症状与这一条完全吻合。**
+**在一轮启动中读取现场**：烧入第九节的干净 AP 后，在 CP 的 `$` 下依次发送
+下面四条命令，保存同一轮 `reset_cpu1_core` 后的回复和时间戳。地址取自
+第 5.3 节基准构建的 ELF；换构建时用 `arm-none-eabi-nm -nS nuttx` 重新查符号。
 
-`bk7258_mailbox_send_wire()` 的门槛是：
-```c
-if (!g_initialized || !g_physical_started || message == NULL)
-  {
-    return -EAGAIN;
-  }
+```text
+memdump 0x022b0000 8
+memdump 0x28058600 8
+memdump 0x2805bbe8 8
+memdump 0x28058f30 8
 ```
 
-**建议的下一步**：用同一个诊断手法（往 `0x28008d54` 写 1，看 CP 还超不超时）
-做二分，把写标志的位置依次挪到：
-
-1. `bk7258_start()` 第一句 —— **已做，通过**
-2. `bk7258_cpu_private_initialize()` 之后
-3. `bk7258_start()` 里 `nx_start()` 之前
-4. `board_early_initialize()` 里，`openvela_board_initialize()` 之后
-5. `board_late_initialize()` 里，`bk7258_mailbox_wait_link_ready(8000)` 之后
-
-哪一步开始超时，问题就在它和上一步之间。每次大约 4 分钟（重建 20 秒 +
-打包 10 秒 + 烧录 120 秒 + 抓日志 30 秒）。
-
-同时建议直接读一遍 `arm_serialinit()` 的返回值处理，确认
-`bk7258_mailbox_init()` 里的 `kthread_create()` 在 `up_initialize()` 阶段能否成功。
-`nx_start()` 里 `g_nx_initstate = OSINIT_MEMORY` 在 646 行，
-`up_initialize()` 在 714 行，所以任务列表和内存管理器都已就绪，
-`kthread_create` 理论上可用，但值得用第 3 步的二分来证实。
+第一条预期为 `c8 00 06 28 41 03 2b 02`；第二条读 RAM 中的向量表
+（`_vectors`），这两个入口在启动代码完成复制后应与第一条相同。
+第三条的首字节是 NuttX 启动阶段（`g_nx_initstate`）：`03` 是内存已就绪，
+`04` 是板级早期初始化已返回，`06` 是已进入空闲循环。
+第四条的末三字节依次是 mailbox 链路状态、逻辑初始化完成、物理通道已启动。
+链路状态 `02` 表示探测中，`03` 表示就绪，后两字节各自以 `01` 表示成功。
+先对齐镜像、RAM 向量和重启时间再解释这些字节；单次读到零不能证明创建线程失败。
 
 ### 卡点三：`CONFIG_ARM_MPU` 和 `CONFIG_ARMV8M_ICACHE` 都没打开
 
@@ -435,16 +384,13 @@ scp <改动文件> ubuntu@192.168.40.128:~/bk7258-ws/<对应路径>
 bash $B/relink.sh        # 改了源码或链接脚本
 bash $B/cleanbuild.sh    # 改了 defconfig，必须用这个
 
-# 3. 打包 + 校验
+# 3. 打包 + 校验（用于新的构建）
 bash $B/pack2.sh
-
-# 4. 烧录 + 抓 30 秒日志
-cd ~/tools/bk_loader && python3 -u $B/bk_run.py download \
-  -p /dev/ttyUSB0 -b 460800 -s 0x0 \
-  -i /home/ubuntu/flashdump/openvela-bk7258-8MB.bin -d 3
-sleep 3
-python3 -u $B/catch2.py      # 结果写到 /tmp/bootlog.txt
 ```
+
+`pack2.sh` 的 `openvela-ap-update.bin` 含 CP 和 AP，从 `0x11000` 起。
+本轮带回读的实验用第九节已校验的 AP 单分区文件。烧完后用同一串口会话
+从 bootrom 重启、记录 CP 日志并发送第六节的读取命令。
 
 ### 7.2 两个会让改动「看起来没生效」的坑
 
@@ -454,6 +400,10 @@ python3 -u $B/catch2.py      # 结果写到 /tmp/bootlog.txt
   `relink.sh` 已经处理了。
 
 ### 7.3 恢复原厂固件
+
+第九节的单分区实验用同一校验和起始地址，将烧录命令的输入改为同目录的
+`factory-ap-only.bin`。重启后在 `$` 下用第六节的向量读回确认原厂 AP。
+整片恢复使用第 4.5 节的备份：
 
 ```bash
 bash tools/bringup/restore2.sh
@@ -500,29 +450,31 @@ python3 tools/bringup/disasm.py      # 把 CP/AP 分区解码到 ~/flashdump/fac
 
 ## 八、下一步的优先级建议
 
-1. **先解决 AP 的可见性**（卡点一）。两条路选一条：
-   - 反汇编厂商 CP 里 `0x44810000` 的 4 处引用，确定控制台 UART 基址和 TX 偏移；
-   - 或者接受没有物理 UART，改为让 `arm_serialinit()` 成功、走 MB-UART 控制台。
-   建议先花 20 分钟试第一条，失败就转第二条。
-2. **用 `0x28008d54` 二分定位 `arm_serialinit()` 卡在哪**（卡点二）。
-   这一步一旦定位，握手大概率就能修好，`nsh>` 会跟着出来。
-3. 链路通了以后，删掉 `0x28008d54` 的临时写入，
-   确认 `board_early_initialize()` 里的 `bk7258_mailbox_send_pwc(0x05, 1, 0, 0)`
-   自己能清掉 CP 的看门狗。
-4. 打开 `CONFIG_ARM_MPU` 和 `CONFIG_ARMV8M_ICACHE`，确认
-   `region_count` 的警告消失、MPU 表进了 ELF，再验证一遍启动。
-5. 逐步把裁掉的 `CONFIG_NET*` 和 `CONFIG_MBEDTLS*` 加回来。
-6. 之后再进入 `docs/BK7258-实时图像通路优化方案.md` 的 W1–W5。
+先按第六节「卡点二」读取干净镜像的启动现场，据此定位是启动、mailbox 初始化，
+还是 CP 收发协议的问题。第一次启动的验收标准是串口出现 `nsh>` 并能执行命令。
+之后再验证 MPU、指令缓存，并按图像实验的需要恢复组件。
 
 ## 九、接手时的当前状态
 
-- 板子：**原厂固件，正常运行**，串口有 `$` 提示符和 `sd_card`。
-- 本仓库：`git status` 干净。代码改动停在 `23b5b2e`，
-  其后只有一个只加本文档和 `tools/bringup/` 的提交，没有改任何源码。
-  未推远端。
+- 板子：**原厂固件**，本轮实测 `$` 能响应 `help` 和 `memdump`。
+- 本仓库：板级代码基准是 `23b5b2e`；本轮改动在交接和调试工具，未推远端。
 - 虚拟机 nuttx：`bk7258_start.c` 已恢复原样，
   只剩 `hardware/bk7258_memorymap.h` 一处改动（另有 `.orig` 备份）。
-- 构建产物：干净重建，210752 字节，
-  sha256 `879c0326d7d55c7e0a16ff5710075f8cf5e51f12ba3e68efcf032b404cb2069b`。
-- 探针版本保存在 `~/bk7258-ws/nuttx/arch/arm/src/bk7258/bk7258_start.c.probe_keep`。
-- 排查期间在工作区生成的临时脚本已经删掉，有用的那几个收进了 `tools/bringup/`。
+- 本轮上板候选从第 5.3 节的干净构建生成，同目录的 `factory-ap-only.bin` 用于恢复。
+  两者都是只写 AP 的分区片段。
+  已逐字节验证替换 AP 可以从备份重建目标整片镜像，反向替换能精确还原原厂备份。
+  `~/flashdump/openvela-bk7258-8MB.bin` 在本轮检查中与干净 AP 不匹配。
+
+确认上板后，在虚拟机内执行以下命令。先把本仓的 `tools/bringup/` 同步到虚拟机
+板级克隆的同一路径，再使用其中的烧录工具：
+
+```bash
+candidate=/home/ubuntu/flashdump/nsh-clean.wSkvNt
+cd "$candidate" &&
+printf '%s  %s\n' \
+  d8b350c85f930cb8e76758d96f556ee888de3c0056cf57dd36411a7efbb3737c openvela-ap-only.bin \
+  5d183221537fce4bb4c91b24186d2415d88001d8dde94e89ee83c75fe1c2f4d7 factory-ap-only.bin | sha256sum -c - &&
+cd /home/ubuntu/tools/bk_loader &&
+python3 -u /home/ubuntu/bk7258-ws/openvela_BK7258_lab/tools/bringup/bk_run.py download \
+  -p /dev/ttyUSB0 -b 460800 -s 0x2db000 -i "$candidate/openvela-ap-only.bin" -d 3
+```

@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Probe build: console UART at 0x44810000 (the chip header's base is wrong),
-plus the CP boot flag so the CP does not time out while we read the trace."""
+"""Diagnostic build: trace startup on UART0 with the CP boot flag forced."""
 import pathlib
 
 p = pathlib.Path.home() / "bk7258-ws/nuttx/arch/arm/src/bk7258/bk7258_start.c"
 orig = p.with_suffix(".c.probe_orig")
-src = orig.read_text()
+src = p.read_text()
+if src != orig.read_text():
+    raise SystemExit(f"startup source differs from {orig}; leaving {p} untouched")
 
 helper = '''
 /* TEMPORARY BRING-UP PROBE -- remove before committing upstream.
- * The chip header points BK7258_UART1_BASE at 0x45830000, but the firmware
- * console on this board is the UART at 0x44810000; the register offsets in
- * hardware/bk7258_uart.h match the vendor driver.
+ * Reuse UART0 if the CP has enabled its transmitter. Leave the clock,
+ * pinmux and interrupt configuration with the CP.
  */
 
-#define AP_PROBE_UART_BASE    0x44810000u
+#define AP_PROBE_UART_BASE    0x44820000u
 #define AP_PROBE_FIFO_STATUS  (AP_PROBE_UART_BASE + 0x18u)
 #define AP_PROBE_FIFO_PORT    (AP_PROBE_UART_BASE + 0x1cu)
 
@@ -24,9 +24,12 @@ ap_probe(const char *s)
   while (*s != '\\0')
     {
       int guard = 1000000;
-      while ((getreg32(AP_PROBE_FIFO_STATUS) & (1u << 20)) == 0 &&
-             --guard > 0)
+      while ((getreg32(AP_PROBE_FIFO_STATUS) & BK7258_UART_FIFO_WR_READY) == 0)
         {
+          if (--guard == 0)
+            {
+              return;
+            }
         }
 
       putreg32((uint32_t)(unsigned char)*s++, AP_PROBE_FIFO_PORT);
