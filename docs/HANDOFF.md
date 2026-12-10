@@ -75,16 +75,19 @@ SSH 偶尔会报 `kex_exchange_identification: Connection closed`，重试即可
 
 | 脚本 | 作用 |
 | --- | --- |
-| `/tmp/relink.sh` | 删掉 ELF/bin 后全量重建，改链接脚本或改源码后用 |
-| `/tmp/cleanbuild.sh` | 删 `cmake_out/configs_nsh` 后重新 configure，改 defconfig 后用 |
-| `/tmp/pack2.sh` | 按真实分区表打包 + 校验 + 跑自测 |
-| `/tmp/flash2.sh` | 烧录并采集启动日志 |
-| `/tmp/restore2.sh` | 恢复原厂固件并验证 |
-| `/tmp/catch2.py` | 找到 bootrom、发重启帧、抓 30 秒控制台到 `/tmp/bootlog.txt` |
-| `/tmp/bk_run.py` | bk_loader 的包装补丁（握手修正），**烧录必须用它，不能用原版** |
-| `/tmp/recover.py` | 老版本的重启 + 抓日志 |
+| `relink.sh` | 删掉 ELF/bin 后全量重建，改链接脚本或改源码后用 |
+| `cleanbuild.sh` | 删 `cmake_out/configs_nsh` 后重新 configure，改 defconfig 后用 |
+| `pack2.sh` | 按真实分区表打包 + 校验 + 跑自测 |
+| `flash2.sh` | 烧录并采集启动日志 |
+| `restore2.sh` | 恢复原厂固件并验证 |
+| `catch2.py` | 找到 bootrom、发重启帧、抓 30 秒控制台到 `/tmp/bootlog.txt` |
+| `bk_run.py` | bk_loader 的包装补丁（握手修正），**烧录必须用它，不能用原版** |
+| `disasm.py` | 把 CP/AP 分区解码成载荷视图，供反汇编 |
+| `patch_flag.py` | 探针：往 CP 的启动标志写 1，用来验证 CPU1 是否在跑 |
+| `patch_bisect.py` | 把启动标志的写入点从 `__start` 挪到 `bk7258_start()` |
+| `patch_probe3.py` | 全套 UART 探针 + 启动标志，记录 AP 走到了哪一步 |
 
-`/tmp/bk_run.py` 修补了三处，缺一不可：
+`bk_run.py` 修补了三处，缺一不可：
 
 1. 先探测候选波特率 `(115200, 1000000, 1500000, 2000000, 921600, 460800)`，
    因为上一次会话可能把 bootrom 留在高波特率上。
@@ -173,7 +176,7 @@ CP_START, CP_SIZE = 0x11000, 0x2CA000
 AP_START, AP_SIZE = 0x2DB000, 0x176000
 ```
 
-`/tmp/pack2.sh` 会顺带调用校验脚本和 4 个自测用例，全部通过才继续。
+`tools/bringup/pack2.sh` 会顺带调用校验脚本和 4 个自测用例，全部通过才继续。
 
 ### 4.5 原厂备份
 
@@ -183,7 +186,7 @@ sha256 `3f9e0e41da53f8675225f035cf49df9a3c02498c0746a24fd06ebcbe43cfe39c`。
 
 ## 五、仓库与虚拟机的改动
 
-### 5.1 本仓库（已提交 `23b5b2e`，工作区干净）
+### 5.1 本仓库（代码改动在 `23b5b2e`，其后只有文档提交）
 
 1. `tools/build_image/make_bk7258_linear_crc_image.py`：分区常量改成真实值。
 2. `board/bk7258_devkit/scripts/bk7258_flash.ld`：
@@ -422,22 +425,25 @@ if (!g_initialized || !g_physical_started || message == NULL)
 ### 7.1 一轮改动的标准流程
 
 ```bash
+# 0. 在虚拟机里设一次脚本目录
+B=~/bk7258-ws/openvela_BK7258_lab/tools/bringup
+
 # 1. 传文件（Windows 侧）
 scp <改动文件> ubuntu@192.168.40.128:~/bk7258-ws/<对应路径>
 
 # 2. 重建（二选一）
-bash /tmp/relink.sh        # 改了源码或链接脚本
-bash /tmp/cleanbuild.sh    # 改了 defconfig，必须用这个
+bash $B/relink.sh        # 改了源码或链接脚本
+bash $B/cleanbuild.sh    # 改了 defconfig，必须用这个
 
 # 3. 打包 + 校验
-bash /tmp/pack2.sh
+bash $B/pack2.sh
 
 # 4. 烧录 + 抓 30 秒日志
-cd ~/tools/bk_loader && python3 -u /tmp/bk_run.py download \
+cd ~/tools/bk_loader && python3 -u $B/bk_run.py download \
   -p /dev/ttyUSB0 -b 460800 -s 0x0 \
   -i /home/ubuntu/flashdump/openvela-bk7258-8MB.bin -d 3
 sleep 3
-python3 -u /tmp/catch2.py      # 结果写到 /tmp/bootlog.txt
+python3 -u $B/catch2.py      # 结果写到 /tmp/bootlog.txt
 ```
 
 ### 7.2 两个会让改动「看起来没生效」的坑
@@ -450,7 +456,7 @@ python3 -u /tmp/catch2.py      # 结果写到 /tmp/bootlog.txt
 ### 7.3 恢复原厂固件
 
 ```bash
-bash /tmp/restore2.sh
+bash tools/bringup/restore2.sh
 ```
 
 看到 `FOUND: '$'` 就说明原厂固件跑起来了。
@@ -458,7 +464,7 @@ bash /tmp/restore2.sh
 ### 7.4 反汇编厂商固件
 
 ```bash
-python3 /tmp/disasm.py      # 把 CP/AP 分区解码到 ~/flashdump/factory_parts/
+python3 tools/bringup/disasm.py      # 把 CP/AP 分区解码到 ~/flashdump/factory_parts/
 ```
 
 解码后的文件是**载荷视图**（已去掉 CRC），偏移 0 对应 XIP 基址：
@@ -485,7 +491,7 @@ python3 /tmp/disasm.py      # 把 CP/AP 分区解码到 ~/flashdump/factory_part
 - 读整片 8 MB 最慢也要用 460800。1 Mbaud 会截断回复，读出来的数据是错的。
 - 完整 8 MiB 烧录约 120–150 秒。
 - 烧完芯片停在 bootrom（460800），要给重启帧 `01 e0 fc 02 0e a5` 或者
-  `reset\r\n` 才会跑固件。`/tmp/catch2.py` 已经做了这件事。
+  `reset\r\n` 才会跑固件。`tools/bringup/catch2.py` 已经做了这件事。
 - 写文件时不要引入 UTF-8 BOM 或 CRLF。之前 `.sh` 和 `Kconfig` 都因为这个炸过
   （`Kconfig:1: error: couldn't parse '\xef\xbb\xbf#...'`）。
   用 `write` 工具而不是 PowerShell 的 `Set-Content` 生成文件。
