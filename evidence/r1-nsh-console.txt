@@ -1,0 +1,37 @@
+BK7258 DevKit R1 v1.1 / USB 串口 115200 8N1
+两次从 bootrom 启动同一 AP。以下为原始串口的选行，去掉 ANSI 控制符和空行。
+原始文件位置见 docs/HANDOFF.md。
+
+boot1.uart  SHA256 d4cd541c7ab1ed02517ec4b947d93e3dd1a6218dba0f9218e5fff352d703775d
+PWC: CPU1 boot-ready acknowledged by CP transport
+BK7258 mailbox, heartbeat and CPU1 boot-ready services active
+NuttShell (NSH)
+cpu1 uname -a
+NuttX 0.0.0 ebd2bba167-dirty Dec  9 2026 23:22:41 arm bk7258-devkit
+VELA-R1-OK
+nsh> cpu1 echo R1-SECOND-OK
+R1-SECOND-OK
+nsh>
+
+reboot.uart  SHA256 a431f48c109e53fc1471531cc8fa3278d41e0c436015c945c28372f9577e710b
+NuttShell (NSH)
+nsh> media_ap:E(992):media_app_mailbox_check_cpu1_state, wait timeout
+cpu1 uname -a
+NuttX 0.0.0 ebd2bba167-dirty Dec  9 2026 23:22:41 arm bk7258-devkit
+BOOT-TWO-OK
+cpu1 ps
+1     0 105 RR       Kthread   - Waiting  Semaphore 0000000000000000 0002008 0000424  21.1%  mbox-v2
+3     0 106 RR       Kthread   - Waiting  Semaphore 0000000000000000 0002000 0000432  21.6%  r1-shell
+9     9 100 RR       Task      - Running            0000000000000000 0004048 0002064  50.9%  nsh_main
+nsh> cpu1 uname -s
+NuttX
+nsh>
+
+commands.uart  SHA256 5fea48957d2f76f0ef022cdabb5a5eb7552efc65f5f20649c2614ce343d21460
+连续发送 32 条带不同标记的 echo 命令；每条均收到只含预期标记的独立一行，并返回提示符。
+R1-9a931e4a-00
+nsh> cpu1 echo R1-9a931e4a-31
+R1-9a931e4a-31
+nsh> cpu1 uptime
+00:01:00 up  0:01, load average: 0.00, 0.00, 0.00
+nsh>

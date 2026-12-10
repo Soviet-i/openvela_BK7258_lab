@@ -33,11 +33,16 @@ class ImageTests(unittest.TestCase):
             ap = root / "ap.bin"
             output = root / "test.bin"
             update = root / "update.bin"
+            ap_only = root / "application1.bin"
             factory.write_bytes(base)
             ap.write_bytes(b"AP test payload")
             command = [sys.executable, str(Path(pack.__file__)),
                        "--factory", str(factory), "--ap", str(ap),
-                       "--output", str(output), "--update-output", str(update)]
+                       "--output", str(output), "--update-output", str(update),
+                       "--ap-output", str(ap_only)]
+            collision = command[:-1] + [str(output)]
+            self.assertNotEqual(subprocess.run(collision, capture_output=True).returncode, 0)
+            self.assertFalse(output.exists())
             subprocess.run(command, check=True, capture_output=True)
             image = output.read_bytes()
             self.assertEqual(len(image), pack.FLASH_SIZE)
@@ -45,6 +50,7 @@ class ImageTests(unittest.TestCase):
             end = pack.AP_START + pack.AP_SIZE
             self.assertEqual(image[end:], base[end:])
             self.assertEqual(update.read_bytes(), image[pack.BOOT_END:end])
+            self.assertEqual(ap_only.read_bytes(), image[pack.AP_START:end])
             encoded = pack.encode_partition(ap.read_bytes())
             self.assertEqual(image[pack.AP_START:end], encoded +
                              b"\xff" * (pack.AP_SIZE - len(encoded)))
@@ -52,8 +58,12 @@ class ImageTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(output.read_bytes(), image)
             verify = [sys.executable, str(Path(pack.__file__).with_name("verify_bk7258_linear_crc_image.py")),
-                      "--base", str(factory), "--ap", str(ap), "--image", str(output), "--update", str(update)]
+                      "--base", str(factory), "--ap", str(ap), "--image", str(output),
+                      "--update", str(update), "--ap-update", str(ap_only)]
             subprocess.run(verify, check=True, capture_output=True)
+            ap_only.write_bytes(image[pack.AP_START + 1:end])
+            self.assertNotEqual(subprocess.run(verify, capture_output=True).returncode, 0)
+            ap_only.write_bytes(image[pack.AP_START:end])
             update.write_bytes(b"bad")
             self.assertNotEqual(subprocess.run(verify, capture_output=True).returncode, 0)
 

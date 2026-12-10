@@ -1,32 +1,10 @@
 # 上板调试脚本
 
-这些脚本在虚拟机 `ubuntu@192.168.40.128` 上使用，操作对象是 BK7258 DevKit
-的串口和 `~/bk7258-ws` 里的构建树。它们只是把命令行串起来的薄包装，
-不参与编译，也不属于仓库的构建产物。
+当前 NSH 的构建、校验和单分区烧录以[板级说明](../../board/bk7258_devkit/README.md)为准。
+其中 `bk_run.py` 修正 R1 的 bootrom 握手，`catch2.py` 从烧录模式重启并采集日志。
+虚拟机目录、串口和原厂 AP 的恢复入口见[交接记录](../../docs/HANDOFF.md)。
 
-用法和每个脚本的作用见 `docs/HANDOFF.md`。拷贝到虚拟机后需要可执行权限：
-
-```bash
-chmod +x *.sh
-```
-
-## 依赖的路径
-
-脚本里写死了虚拟机的目录布局，换机器要改：
-
-| 变量 | 值 |
-| --- | --- |
-| 构建树 | `~/bk7258-ws` |
-| 本仓库 | `~/bk7258-ws/openvela_BK7258_lab` |
-| 构建输出 | `~/bk7258-ws/cmake_out/configs_nsh` |
-| 烧录工具 | `~/tools/bk_loader` |
-| 镜像目录 | `~/flashdump` |
-| 串口 | `/dev/ttyUSB0` |
-
-`bk_run.py` 和 `catch2.py` 必须运行在 `~/tools/bk_loader` 目录下或通过绝对路径调用，
-因为它们要导入该目录里的 `bkutils` 包。
-
-## 与 /tmp 的关系
-
-排查过程中这些脚本是从 `/tmp` 里跑的，`/tmp` 在虚拟机重启后会清空。
-仓库里的这份是权威副本，需要时重新拷过去即可。
+目录中还留有定位首次启动时的工具：`disasm.py` 读取原厂分区的载荷，
+`patch_*.py` 用于启动探针，`relink.sh` 和 `cleanbuild.sh` 使用早期的
+`configs_nsh` 构建目录。`pack2.sh` 的更新片段同时覆盖 CP、AP；
+`flash2.sh` 与 `restore2.sh` 操作整片 Flash。

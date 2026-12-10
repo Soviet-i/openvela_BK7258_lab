@@ -24,6 +24,7 @@ def main():
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--cp", type=Path, help="omit when preserving base CP")
     parser.add_argument("--update", type=Path, help="verify CP/AP-only slice for 0x11000")
+    parser.add_argument("--ap-update", type=Path, help="verify AP-only slice for 0x2db000")
     args = parser.parse_args()
     base = args.base.read_bytes()
     image = args.image.read_bytes()
@@ -41,6 +42,10 @@ def main():
     verify_partition(image, args.ap, pack.AP_START, pack.AP_SIZE)
     print("bootloader and all bytes outside CP/AP: unchanged")
     print(f"SHA256={hashlib.sha256(image).hexdigest()}")
+    if args.ap_update is not None:
+        if args.ap_update.read_bytes() != image[pack.AP_START:end]:
+            raise ValueError("AP-only update does not match application1")
+        print(f"AP-only update verified: start=0x{pack.AP_START:x} bytes={pack.AP_SIZE}")
     if args.update:
         update = args.update.read_bytes()
         if update != image[pack.BOOT_END:end]:

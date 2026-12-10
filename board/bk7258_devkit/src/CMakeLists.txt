@@ -7,5 +7,6 @@
 target_sources(board PRIVATE board_boot.c)
 
 if(CONFIG_ARCH_BOARD_BK7258_DEVKIT)
+  target_sources(board PRIVATE factory_shell.c)
   set_property(GLOBAL PROPERTY LD_SCRIPT "${NUTTX_BOARD_DIR}/scripts/bk7258_flash.ld")
 endif()

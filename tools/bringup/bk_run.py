@@ -25,7 +25,7 @@ REPLY_WINDOW = 0.002
 
 # A previous session can leave the bootrom parked at a raised baud rate, so the
 # handshake has to find whatever rate it is actually listening on.
-CANDIDATE_BAUDS = (115200, 1000000, 1500000, 2000000, 921600, 460800)
+CANDIDATE_BAUDS = (115200, 460800, 230400, 1000000, 1500000, 2000000, 921600)
 
 
 def read_exact(ser, count, timeout):

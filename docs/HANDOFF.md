@@ -1,480 +1,62 @@
-# 交接文档：BK7258 上的 openvela 启动（给 Codex）
+# 交接：BK7258 DevKit R1 的 openvela 启动
 
-本文件记录一个人的工作现场：做到了哪一步、卡在哪、哪些结论已经用真实硬件验证过。
-读完后应能直接接手，不需要重新推导地址。
+板上是原厂 CPU0（CP）和本项目的 openvela CPU1（AP）。串口已进入 NSH 并执行命令。
+使用方式、构建和 AP 单分区烧录命令见[板级说明](../board/bk7258_devkit/README.md)；
+本次上板的串口摘录见[验收记录](../evidence/r1-nsh-console.txt)。
 
-## 一、任务是什么
+## 接手现场
 
-把 openvela（NuttX）跑在 BK7258 DevKit R1 v1.1 上，让串口出现 `nsh>` 提示符，
-作为课程期末实验的基础。后续再按 `docs/BK7258-实时图像通路优化方案.md` 做 W1–W5 的
-图像通路优化。
+- Windows 仓库：`D:\233\code\openvelaLab\openvela_BK7258_lab`。
+- 编译机：`ubuntu@192.168.40.128`，工程在 `~/bk7258-ws/`；板子接在虚拟机的 `/dev/ttyUSB0`（CH340）。Windows 侧 SSH 使用仓库根目录的 `.vm_known_hosts`。
+- 本次独立构建目录：`~/bk7258-ws/cmake_out/configs_nsh_r1_verified/`。本轮实际使用的 apps 提交是 `dcc6a95c3b323e533c98fde8fb209f99e24f0fdd`。
+- 验收镜像、ELF、烧录及原始串口记录：`~/flashdump/nsh-shell.ir246z/accepted/`。现场的 `nuttx.bin` 为 205632 字节，链接时使用 32864 字节片上 RAM。构建时间会写入内核版本，新构建的哈希可能不同。
+- 该目录的 `ap-only.bin` 长 1531904 字节，SHA-256 是 `41d8c485dd6fd04b496dd2b45f41213011d854c4fef29f8de9e83a42b72a07af`。
 
-当前处于「最小 NSH 系统第一次上板」阶段，还没进过 shell。
+需要操作板子时，先确认没有别的程序占用串口。在虚拟机运行
+`python3 -m serial.tools.miniterm /dev/ttyUSB0 115200` 即可接入，`Ctrl+]` 退出。
 
-## 二、结论速览
+## 这块板的启动依据
 
-| 项 | 状态 |
-| --- | --- |
-| 镜像打包格式 | 已验证正确，回读逐字节一致 |
-| AP 镜像位置与链接地址 | 已验证正确，CP 打印的启动地址与我们镜像吻合 |
-| AP 的 RAM 布局 | 已验证正确，不再压 CP |
-| 芯片层编译 | 通过，产物 210752 字节 |
-| CPU1 是否执行我们的代码 | 已验证**是** |
-| AP 的控制台输出 | **看不到，卡点之一** |
-| AP ↔ CP 的 mailbox 握手 | **没建立，卡点之二** |
-| `nsh>` | 没出现过 |
+8 MiB Flash 每 32 字节载荷附 2 字节大端 CRC16。原厂分区表在物理地址 `0x8c28c`，
+引导程序位于 `0..0x11000`，CP 位于 `0x11000..0x2db000`，
+AP 位于 `0x2db000..0x451000`（均为左闭右开）。AP 向量的执行地址是
+`0x02000000 + 0x2db000 / 34 * 32 = 0x022b0000`，与 CP 的启动日志一致。
+AP 的片上 RAM 从 `0x28058000` 起共 110 KiB，交换区在 `0x2809f800`。
 
-板子现在是**原厂固件**，能正常启动到 `$` 提示符，随时可以重新烧。
+原厂 CP 的电源通知、命令转发走不同的邮箱通道。只有先按本机实测的 FIFO 深度和
+两个接收地址取到消息，CPU1 的启动通知才会得到回应。CP 的
+`cpu0 receive the cpu1 boot success event` 证明引导握手成功；
+板级驱动另外处理原厂 Shell 的输入与输出回执，才能进入可交互的 NSH。
+诊断时段里见到的原厂 `$` 或主核回显的命令本身，都不能代替 NSH 的执行结果。
 
-## 三、路径索引
+如果后续改动又造成静默，可先在 CP 的 `$` 下读 `memdump 0x022b0000 8`，
+与**同次构建**的 ELF 向量比较。用 `arm-none-eabi-nm -nS nuttx` 找
+`g_nx_initstate`：`06` 是内核进入空闲循环，`08` 是内核已进入致命错误处理。
+CP 的启动标志字节在 `0x28008d54`；直接改这个字节只适合诊断，不能建立握手。
+UART0 和 TIMER0 的基址分别为 `0x44820000`、`0x44810000`，可对照[厂商地址表](https://github.com/bekencorp/bk_avdk_smp/blob/4ca389311a7ef641f10b94d298dc07ee16b0f79c/ap/include/soc/bk7258/reg_base.h)。
 
-### Windows 侧（本仓库）
+## 恢复原厂 AP
 
-```
-D:\233\code\openvelaLab\openvela_BK7258_lab     ← 板级/应用仓库（本仓），工作区根
-  board\bk7258_devkit\scripts\bk7258_flash.ld   ← 链接脚本，地址基准
-  board\bk7258_devkit\src\board_boot.c          ← 板级启动，PWC 握手在这里
-  board\bk7258_devkit\configs\bk7258-devkit\nsh\defconfig
-  tools\build_image\make_bk7258_linear_crc_image.py
-  tools\build_image\verify_bk7258_linear_crc_image.py
-  tools\build_image\test_linear_crc_image.py
-  docs\ARCHITECTURE.md
-  docs\BK7258-实时图像通路优化方案.md
-  docs\reference\课程实验指导手册.md
-```
-
-### 虚拟机侧
-
-```
-ubuntu@192.168.40.128
-~/bk7258-ws/                         openvela 源码树（repo 管理）
-~/bk7258-ws/nuttx/                   nuttx，钉在 ebd2bba167
-~/bk7258-ws/apps/                    apps，钉在 dcc6a95c3
-~/bk7258-ws/openvela_BK7258_lab/     本仓库在虚拟机里的克隆
-~/bk7258-ws/cmake_out/configs_nsh/   构建输出，nuttx.bin 在这里
-~/tools/bk_loader/                   烧录工具 v1.1.0.2
-~/flashdump/                         镜像与备份
-```
-
-SSH 连接（Windows 侧 `~/.ssh` 不可写，必须指定已知主机文件）：
-
-```powershell
-ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new `
-    -o UserKnownHostsFile="D:\233\code\openvelaLab\openvela_BK7258_lab\.vm_known_hosts" `
-    ubuntu@192.168.40.128 "<命令>"
-```
-
-注意：这个虚拟机的 ping 是不通的（NAT 屏蔽 ICMP），只能用 SSH 测连通性。
-串口是 `192.168.40.128` 里的 `/dev/ttyUSB0`（CH340，`1a86:7523`）。
-SSH 偶尔会报 `kex_exchange_identification: Connection closed`，重试即可，虚拟机本身没挂。
-
-### 虚拟机内的辅助脚本
-
-仓库里 `tools/bringup/` 存了权威副本，虚拟机 `/tmp` 里跑的那份重启会丢。
-下表按用途说明，拷到虚拟机后 `chmod +x` 即可。
-
-| 脚本 | 作用 |
-| --- | --- |
-| `relink.sh` | 删掉 ELF/bin 后全量重建，改链接脚本或改源码后用 |
-| `cleanbuild.sh` | 删 `cmake_out/configs_nsh` 后重新 configure，改 defconfig 后用 |
-| `pack2.sh` | 按真实分区表打包 + 校验 + 跑自测 |
-| `flash2.sh` | 烧录默认整片镜像并采集启动日志；单分区实验用第九节的入口 |
-| `restore2.sh` | 恢复原厂固件并验证 |
-| `catch2.py` | 找到 bootrom、发重启帧、抓 30 秒控制台到 `/tmp/bootlog.txt` |
-| `bk_run.py` | bk_loader 的包装补丁（握手修正），**烧录必须用它，不能用原版** |
-| `disasm.py` | 把 CP/AP 分区解码成载荷视图，供反汇编 |
-| `patch_flag.py` | 探针：往 CP 的启动标志写 1，用来验证 CPU1 是否在跑 |
-| `patch_bisect.py` | 把启动标志的写入点从 `__start` 挪到 `bk7258_start()` |
-| `patch_probe3.py` | 全套 UART 探针 + 启动标志，记录 AP 走到了哪一步 |
-
-`bk_run.py` 修补了三处，缺一不可：
-
-1. 先探测候选波特率 `(115200, 1000000, 1500000, 2000000, 921600, 460800)`，
-   因为上一次会话可能把 bootrom 留在高波特率上。
-2. LinkCheck 必须匹配**完整 8 字节** `04 0e 05 01 e0 fc 01 00`，窗口 2 ms。
-   只匹配前 4 字节会让握手不完整，芯片随即跳回固件。
-3. `write_cmd_and_wait_response` 超时下限抬到 3.0 秒（读 flash MID 需要）。
-
-板子的 CH340 的 DTR/RTS **没有**接到芯片复位脚，所以不需要手按 RST；
-用软件 `reset` 命令进 bootrom。
-
-## 四、已经验证过的硬事实
-
-以下数值全部来自真机回读或真机日志，**不要重新推导**。
-
-### 4.1 真实分区表
-
-在 8 MB 镜像的物理地址 `0x8c28c`，20 字节步长的条目：
-
-| 分区 | 起始 | 大小 | 结束 |
-| --- | --- | --- | --- |
-| `bootloader` | `0x0` | `0x11000` | `0x11000` |
-| `application`（CP） | `0x11000` | `0x2ca000` | `0x2db000` |
-| `ota` | `0x4c8000` | `0x31f000` | `0x7e7000` |
-| `application1`（AP） | `0x2db000` | `0x176000` | `0x451000` |
-
-**分区表里的地址是编码地址，载荷/XIP 地址 = 编码地址 ÷ 34 × 32。**
-（每 32 字节载荷后跟 2 字节大端 CRC16。）
-
-AP：`0x2db000 ÷ 34 × 32 = 0x2b0000`，XIP 即 `0x022b0000`。
-`0x2db000 mod 34 == 0`，整除。CP 日志打印的 `reset_cpu1_core at: 022b0000`
-与此精确吻合，这是最强的一致性证据。
-
-**参考实现（470 那套）的打包脚本是错的**：它把 AP 写到 `0x165000`，
-而 CP 占 `0x11000..0x2db000`，等于把 CP 从中间斩断。症状是烧完串口全静默。
-本仓库已经把常量改对了。
-
-### 4.2 内存布局
-
-芯片 640 KiB SRAM，窗口 `0x28000000`–`0x280a0000`。
-
-官方布局顺序：`|spinlock|hardware acc|ap sram|cp sram|pwr-mng|swap|`
-
-实测：厂商 CP 的向量表 SP = `0x2803c800`；厂商 AP 的向量表 SP = `0x28090000`。
-按 1 KiB 直方图统计厂商固件的访存，CP 占 `0x28010000..0x2805f800`，
-AP 占 `0x28058400..0x28061c00`。
-
-最终选定 **AP RAM = `0x28058000`，长 `0x1b800`（110 KiB）**，SWAP 在 `0x2809f800`。
-原来用 `0x28010000` 会压掉 CP 288 KB，症状是 `stack overflow: main` 和 `malloc_risk`。
-
-### 4.3 芯片内的其它关键地址
-
-| 名字 | 值 | 来源 |
-| --- | --- | --- |
-| flash XIP 基址 | `0x02000000` | — |
-| AP XIP 基址 | `0x022b0000` | 分区表推算，CP 日志印证 |
-| CP XIP 基址 | `0x02010000` | CP 向量表 RV `0x020dafa1` 反推 |
-| CPU1 启动地址寄存器 | CP 打印 `reset_cpu1_core at: 022b0000` | 串口 |
-| `0x20000000` | `BK7258_DTCM_CPU_ID` | 芯片头文件 |
-| UART0 / UART1 / UART2 | `0x44820000` / `0x45830000` / `0x45840000` | 原厂 CP 的三项 UART 描述符从 `0x02252d04` 起，间隔 44 字节 |
-| TIMER0 | `0x44810000` | 原厂 CP 在 `0x020e0310` 按 26 个计数每微秒做延时 |
-| 芯片 ID | `0x72360101` | 串口 |
-| flash MID | `0x1765c8` = GD25WQ64E，8 MB | 串口 |
-| flash UID | `3136165330` | 串口 |
-
-[厂商地址表](https://github.com/bekencorp/bk_avdk_smp/blob/4ca389311a7ef641f10b94d298dc07ee16b0f79c/ap/include/soc/bk7258/reg_base.h)
-与上述四个基址一致。按[寄存器定义](https://github.com/bekencorp/bk_avdk_smp/blob/4ca389311a7ef641f10b94d298dc07ee16b0f79c/ap/middleware/soc/bk7258_ap/soc/uart_struct.h)，
-UART 的 `+0x18` 第 20 位为 1 时可写，发送字节放在 `+0x1c` 的低 8 位。
-
-### 4.4 镜像格式与打包
+原厂整片备份在 `~/flashdump/FACTORY_BACKUP_8MB.bin`，其校验值见板级说明。
+本轮只烧 AP，恢复时用同一地址写回已验证的原厂 AP 片段：
 
 ```bash
-python3 ~/bk7258-ws/openvela_BK7258_lab/tools/build_image/make_bk7258_linear_crc_image.py \
-  --factory ~/flashdump/FACTORY_BACKUP_8MB.bin \
-  --ap ~/bk7258-ws/cmake_out/configs_nsh/nuttx.bin \
-  --output ~/flashdump/openvela-bk7258-8MB.bin \
-  --update-output ~/flashdump/openvela-ap-update.bin
+set -e
+factory_ap=/home/ubuntu/flashdump/nsh-clean.wSkvNt/factory-ap-only.bin
+echo "5d183221537fce4bb4c91b24186d2415d88001d8dde94e89ee83c75fe1c2f4d7  $factory_ap" | sha256sum -c -
+lab=/home/ubuntu/bk7258-ws/openvela_BK7258_lab
+cd /home/ubuntu/tools/bk_loader
+python3 -u "$lab/tools/bringup/bk_run.py" download -p /dev/ttyUSB0 -b 460800 -s 0x2db000 -i "$factory_ap" -d 3
+python3 "$lab/tools/bringup/catch2.py"
 ```
 
-打包脚本的常量必须是：
-
-```
-CP_START, CP_SIZE = 0x11000, 0x2CA000
-AP_START, AP_SIZE = 0x2DB000, 0x176000
-```
-
-`tools/bringup/pack2.sh` 会顺带调用校验脚本和 4 个自测用例，全部通过才继续。
-
-### 4.5 原厂备份
-
-`~/flashdump/FACTORY_BACKUP_8MB.bin`，8388608 字节，
-sha256 `3f9e0e41da53f8675225f035cf49df9a3c02498c0746a24fd06ebcbe43cfe39c`。
-任何把板子搞坏的情况都可以用它 120 秒恢复。已被反复验证有效。
-
-## 五、仓库与虚拟机的改动
-
-### 5.1 本仓库的板级基准（`23b5b2e`）
-
-1. `tools/build_image/make_bk7258_linear_crc_image.py`：分区常量改成真实值。
-2. `board/bk7258_devkit/scripts/bk7258_flash.ld`：
-   - `FLASH ORIGIN = 0x022b0000, LENGTH = 0x00160000`
-   - `RAM ORIGIN = 0x28058000, LENGTH = 0x0001b800`
-   - `SWAP = 0x2809f800 / 0x800`
-   - `.cpu1_stack (NOLOAD)`（`0x400`）挪到 `.idle_stack`（`0x1000`）**之前**，
-     因为 `__heap_start` 是按 `.idle_stack` 末尾推出来的，原来堆和 CPU1 栈重叠。
-3. `board/bk7258_devkit/configs/bk7258-devkit/nsh/defconfig`：
-   裁掉全部 `CONFIG_NET*`、`CONFIG_MBEDTLS*`、`CONFIG_NETUTILS_CJSON`、
-   `CONFIG_NETUTILS_NTPCLIENT*`、`CONFIG_IOB_*`、`CONFIG_WIRELESS*`；
-   `CONFIG_RAM_START=0x28058000`、`CONFIG_RAM_SIZE=112640`。
-   裁剪原因：RAM 只有 110 KiB，不裁的话需求 159680 字节放不下。
-4. `board/bk7258_devkit/src/board_boot.c`：
-   `board_early_initialize()` 里补了一句
-   `(void)bk7258_mailbox_send_pwc(0x05, 1, 0, 0);`，
-   `#define BK7258_BOARD_PWC_CPU1_BOOT_READY 0x05u`。
-5. `README.md`、`docs/ARCHITECTURE.md` 里的地址同步更新。
-
-远端 `https://github.com/Soviet-i/openvela_BK7258_lab` 的 `main`/`develop`
-**还停在 `0a5dd03`，`23b5b2e` 没有推上去**。Windows 侧没有 GitHub 凭据，
-推送必须走虚拟机（私钥 `~/.ssh/id_ed25519_github`，`~/.ssh/config` 把
-`github.com` 指向 `ssh.github.com:443`，因为本网络 22 端口不通）：
-
-```
-git bundle create lab.bundle --all
-scp lab.bundle → 虚拟机
-虚拟机内 git fetch ./lab.bundle 之后 push
-```
-
-### 5.2 虚拟机里的 nuttx 改动（唯一一处，**没有**进本仓库）
-
-`~/bk7258-ws/nuttx/arch/arm/src/bk7258/hardware/bk7258_memorymap.h`
-（原文件备份为同目录 `bk7258_memorymap.h.orig`）：
-
-```diff
--#define BK7258_AP_FLASH_BASE       0x02150000u
--#define BK7258_AP_FLASH_SIZE       0x003d0000u
-+#define BK7258_AP_FLASH_BASE       0x022b0000u
-+#define BK7258_AP_FLASH_SIZE       0x00160000u
-
--#define BK7258_AP_RAM_BASE         0x28010000u
--#define BK7258_AP_RAM_SIZE         0x00054000u
-+#define BK7258_AP_RAM_BASE         0x28058000u
-+#define BK7258_AP_RAM_SIZE         0x0001b800u
-```
-
-这处改动只影响 MPU 区域表。**但当前 `CONFIG_ARM_MPU` 没打开**，所以它其实没生效
-（见卡点三）。
-
-`bk7258_start.c` 已恢复原样。需要物理 UART 诊断时，从干净启动源码运行本仓的
-`patch_probe3.py`；同目录的 `.probe_keep` 是定时器地址实验的历史样本。
-
-### 5.3 构建产物的基准值
-
-干净重建后：`nuttx.bin` 210752 字节，
-sha256 `879c0326d7d55c7e0a16ff5710075f8cf5e51f12ba3e68efcf032b404cb2069b`，
-向量 `SP=0x280600c8 RV=0x022b0341`，FLASH 14.62%，RAM 29.27%。
-如果重建后 hash 变了而你没改源码，说明构建缓存没清干净。
-
-## 六、卡在哪
-
-有三个卡点，按重要性排序。
-
-### 卡点一：看不到 AP 的任何输出
-
-NSH 的控制台走 mailbox，由 CP 转发。物理 UART0 是独立的诊断路径；
-AP 能否通过它直接在这根 USB 线上输出，还有待上板确认。
-
-已经在原厂板的 `$` 下验证了另一条观察路径：发送
-`memdump 0x022b0000 8`，CP 返回 `00 00 09 28 c9 a9 2c 02`，
-即原厂 AP 的栈顶和复位入口，与备份一致。这样即使 AP 没有输出，
-也可以尝试从 CP 读取 AP 的启动现场。
-
-### 卡点二：AP 与 CP 的 mailbox 握手建不起来
-
-这是主卡点。现象（烧好固件后 30 秒日志）：
-
-```
-(382):boot_cp1 2 0 0x0 [0][0x28008d74]E_1
-(382):boot_cp1 2 0 0x0 [0]E_2
-(382):reset_cpu1_core at: 022b0000, start=1
-(882):cp0 boot cp1[0] time out, boot cp1 fail!!!
-(1382):cp0 boot cp1[1] time out, boot cp1 fail!!!
-(1882):cp0 boot cp1[2] time out, boot cp1 fail!!!
-```
-
-CP 引导 CPU1 后等 500 ms，看不到 AP 的「启动就绪」就报超时，重试 3 次后放弃，
-再往后每 500 ms 打一条
-`media_app:E(...):media_app_mailbox_check_cpu1_state, wait timeout`，
-2382 ms 时打 `hrt:E(...):IPC retry to start core1`，
-10384 ms 时用 `boot_cp1 2 0 0x4` 再引导一次，最后整颗芯片重启，进入循环。
-
-**已经查清 CP 侧的判据**（从原厂固件反汇编，函数在 `0x02131500` 附近）：
-
-1. `boot_cp1` 先打印 `boot_cp1 get sema[%d][0x%x]`，然后在 `0x28008d74`
-   这个信号量上等，超时值 20000（实际观测 500 ms）。
-2. 醒来后读 **`0x28008d54` 这一个字节**：
-   - 非 0 → 判定 CPU1 启动成功，不打印任何东西，继续往下走；
-   - 为 0 → 打印 `cp0 boot cp1[%d] time out, boot cp1 fail!!!`，
-     重试，第 3 次失败后调用 `0x020dbd90` 放弃。
-3. 写这个字节的代码在 `0x021312d0`：`ldr r3, [pc, #4]`（`0x28008d54`）+ `strb r0, [r3]`，
-   说明 CP 内部有个函数负责置位，正常应该由 mailbox 收到 AP 的消息后调用。
-
-**已经用它验证出的关键结论：CPU1 在执行我们的镜像。**
-
-把
-```c
-*(volatile uint8_t *)0x28008d54u = 1;
-```
-放进我们的启动代码后，`cp0 boot cp1[...] time out` 这三行**消失了**。
-整个 30 秒只出现 `reset_cpu1_core`，没有超时。因为这个字节只有 CPU1 会写，
-所以 CPU1 必然执行到了那一行。
-
-进一步做了二分：把这行从 `__start` 的最前面挪到 `bk7258_start()` 的第一句，
-也就是放到
-
-```asm
-str r0, [r1]        ; r1 = 0x20000000 (BK7258_DTCM_CPU_ID)
-msr msplim, r0      ; r0 = __idle_stack_base = 0x2805f0c8
-```
-
-之后，**超时依然没有出现**。所以这两条指令和 MSPLIM 的设置都是安全的，
-AP 能走到 `bk7258_start()`。
-
-**但把这个 hack 留在里面会造成重启循环**：CP 认为 CPU1 已经起来了，
-可 media mailbox 和 hrt IPC 从来没握手成功，10 秒后 CP 重新引导 CPU1，
-最后整颗芯片重启。所以这是诊断手段，不是解决方案。
-
-**正常的设计意图**（芯片层源码里的注释已经写清楚）：
-
-- `bk7258_mailbox_channel.c:51` 附近定义 `MB_PWC_CPU1_BOOT_READY 0x05u`，
-  注释说「CP 在把 CPU1 标记为就绪之前会等这个 AP 启动通知」。
-- `is_boot_ready_message()` 让这条 PWC 帧在链路还在 PROBING 时就允许发出，
-  专门用来打破循环依赖。
-- `arm_serialinit()`（在 `up_initialize()` 里被调用）依次执行
-  `bk7258_mailbox_init()` → `bk7258_mb_uart_init()` → `bk7258_mailbox_start()`。
-- `board_early_initialize()`（在 `up_initialize()` 之后、`nx_bringup()` 之前）
-  发 `bk7258_mailbox_send_pwc(0x05, 1, 0, 0)`。
-
-**在一轮启动中读取现场**：烧入第九节的干净 AP 后，在 CP 的 `$` 下依次发送
-下面四条命令，保存同一轮 `reset_cpu1_core` 后的回复和时间戳。地址取自
-第 5.3 节基准构建的 ELF；换构建时用 `arm-none-eabi-nm -nS nuttx` 重新查符号。
-
-```text
-memdump 0x022b0000 8
-memdump 0x28058600 8
-memdump 0x2805bbe8 8
-memdump 0x28058f30 8
-```
-
-第一条预期为 `c8 00 06 28 41 03 2b 02`；第二条读 RAM 中的向量表
-（`_vectors`），这两个入口在启动代码完成复制后应与第一条相同。
-第三条的首字节是 NuttX 启动阶段（`g_nx_initstate`）：`03` 是内存已就绪，
-`04` 是板级早期初始化已返回，`06` 是已进入空闲循环。
-第四条的末三字节依次是 mailbox 链路状态、逻辑初始化完成、物理通道已启动。
-链路状态 `02` 表示探测中，`03` 表示就绪，后两字节各自以 `01` 表示成功。
-先对齐镜像、RAM 向量和重启时间再解释这些字节；单次读到零不能证明创建线程失败。
-
-### 卡点三：`CONFIG_ARM_MPU` 和 `CONFIG_ARMV8M_ICACHE` 都没打开
-
-`.config` 里：
-
-```
-# CONFIG_ARM_MPU is not set
-# CONFIG_ARMV8M_ICACHE is not set
-```
-
-后果：
-
-- `bk7258_cpu_private_initialize()` 里整块 `#ifdef CONFIG_ARM_MPU` 不编译，
-  MPU 从不初始化，`g_bk7258_mpu_regions` 被优化掉（ELF 里查不到这个符号）。
-- 编译时会警告 `bk7258_start.c:159: warning: unused variable 'region_count'`，
-  这就是证据。**看到这个警告就说明 MPU 是关的。**
-- I-Cache 也不会打开，代码在 flash 上 XIP 执行，每条指令一次 flash 访问。
-  芯片层注释里说实测慢到「每个像素约 1 ms」，差四个数量级。
-- 更重要的是：源码里大量关于 SWAP/CP RAM 必须保持 non-cacheable 的推理
-  （因为 CP 直接读这些内存，而 AP 的 cache 不会回写）都建立在这张 MPU 表上。
-  MPU 关掉时这些内存是默认的 cacheable Normal 属性，
-  **等链路通了以后很可能出现「AP 写了 CP 读不到旧值」的数据损坏**。
-
-不过要注意：这是**第二优先**的问题。现在 AP 连输出都没有，先解决可见性。
-等链路通了，再把 `CONFIG_ARM_MPU`（以及 `CONFIG_ARMV8M_ICACHE`）打开，
-那时 `bk7258_memorymap.h` 的改动才会真正生效。
-
-## 七、怎么干活
-
-### 7.1 一轮改动的标准流程
-
-```bash
-# 0. 在虚拟机里设一次脚本目录
-B=~/bk7258-ws/openvela_BK7258_lab/tools/bringup
-
-# 1. 传文件（Windows 侧）
-scp <改动文件> ubuntu@192.168.40.128:~/bk7258-ws/<对应路径>
-
-# 2. 重建（二选一）
-bash $B/relink.sh        # 改了源码或链接脚本
-bash $B/cleanbuild.sh    # 改了 defconfig，必须用这个
-
-# 3. 打包 + 校验（用于新的构建）
-bash $B/pack2.sh
-```
-
-`pack2.sh` 的 `openvela-ap-update.bin` 含 CP 和 AP，从 `0x11000` 起。
-本轮带回读的实验用第九节已校验的 AP 单分区文件。烧完后用同一串口会话
-从 bootrom 重启、记录 CP 日志并发送第六节的读取命令。
-
-### 7.2 两个会让改动「看起来没生效」的坑
-
-- **改 defconfig 后必须 `rm -rf cmake_out/configs_nsh`**，否则 CMake 缓存里的旧值
-  会覆盖新配置。
-- **改链接脚本后必须删掉 `nuttx`/`nuttx.bin`**，否则不会重新链接。
-  `relink.sh` 已经处理了。
-
-### 7.3 恢复原厂固件
-
-第九节的单分区实验用同一校验和起始地址，将烧录命令的输入改为同目录的
-`factory-ap-only.bin`。重启后在 `$` 下用第六节的向量读回确认原厂 AP。
-整片恢复使用第 4.5 节的备份：
-
-```bash
-bash tools/bringup/restore2.sh
-```
-
-看到 `FOUND: '$'` 就说明原厂固件跑起来了。
-
-### 7.4 反汇编厂商固件
-
-```bash
-python3 tools/bringup/disasm.py      # 把 CP/AP 分区解码到 ~/flashdump/factory_parts/
-```
-
-解码后的文件是**载荷视图**（已去掉 CRC），偏移 0 对应 XIP 基址：
-
-- `cp.bin` 基址 `0x02010000`
-- `ap.bin` 基址 `0x022b0000`
-
-反汇编命令（**必须强制 thumb**，`-m arm` 会得到垃圾）：
-
-```bash
-~/bk7258-ws/prebuilts/gcc/linux-x86_64/arm-none-eabi/bin/arm-none-eabi-objdump \
-  -D -b binary -m arm -M force-thumb \
-  --adjust-vma=0x02010000 \
-  --start-address=0x02131500 --stop-address=0x02131720 \
-  ~/flashdump/factory_parts/cp.bin
-```
-
-找字符串引用的套路：先 `cp.find(b"字符串")` 得到虚拟地址，
-再把该地址按小端 4 字节打包去 `cp.find()`，命中的位置就是文字池里的字面量；
-紧邻它前面的代码就是要分析的函数。
-
-### 7.5 烧录相关的硬约束
-
-- 读整片 8 MB 最慢也要用 460800。1 Mbaud 会截断回复，读出来的数据是错的。
-- 完整 8 MiB 烧录约 120–150 秒。
-- 烧完芯片停在 bootrom（460800），要给重启帧 `01 e0 fc 02 0e a5` 或者
-  `reset\r\n` 才会跑固件。`tools/bringup/catch2.py` 已经做了这件事。
-- 写文件时不要引入 UTF-8 BOM 或 CRLF。之前 `.sh` 和 `Kconfig` 都因为这个炸过
-  （`Kconfig:1: error: couldn't parse '\xef\xbb\xbf#...'`）。
-  用 `write` 工具而不是 PowerShell 的 `Set-Content` 生成文件。
-- 通过 `ssh "多行命令"` 传含 `"` 的字符串很容易被转义搞坏。
-  稳妥做法：写一个 `.sh` 文件，`scp` 过去，再 `bash 文件`。
-
-## 八、下一步的优先级建议
-
-先按第六节「卡点二」读取干净镜像的启动现场，据此定位是启动、mailbox 初始化，
-还是 CP 收发协议的问题。第一次启动的验收标准是串口出现 `nsh>` 并能执行命令。
-之后再验证 MPU、指令缓存，并按图像实验的需要恢复组件。
-
-## 九、接手时的当前状态
-
-- 板子：**原厂固件**，本轮实测 `$` 能响应 `help` 和 `memdump`。
-- 本仓库：板级代码基准是 `23b5b2e`；本轮改动在交接和调试工具，未推远端。
-- 虚拟机 nuttx：`bk7258_start.c` 已恢复原样，
-  只剩 `hardware/bk7258_memorymap.h` 一处改动（另有 `.orig` 备份）。
-- 本轮上板候选从第 5.3 节的干净构建生成，同目录的 `factory-ap-only.bin` 用于恢复。
-  两者都是只写 AP 的分区片段。
-  已逐字节验证替换 AP 可以从备份重建目标整片镜像，反向替换能精确还原原厂备份。
-  `~/flashdump/openvela-bk7258-8MB.bin` 在本轮检查中与干净 AP 不匹配。
-
-确认上板后，在虚拟机内执行以下命令。先把本仓的 `tools/bringup/` 同步到虚拟机
-板级克隆的同一路径，再使用其中的烧录工具：
-
-```bash
-candidate=/home/ubuntu/flashdump/nsh-clean.wSkvNt
-cd "$candidate" &&
-printf '%s  %s\n' \
-  d8b350c85f930cb8e76758d96f556ee888de3c0056cf57dd36411a7efbb3737c openvela-ap-only.bin \
-  5d183221537fce4bb4c91b24186d2415d88001d8dde94e89ee83c75fe1c2f4d7 factory-ap-only.bin | sha256sum -c - &&
-cd /home/ubuntu/tools/bk_loader &&
-python3 -u /home/ubuntu/bk7258-ws/openvela_BK7258_lab/tools/bringup/bk_run.py download \
-  -p /dev/ttyUSB0 -b 460800 -s 0x2db000 -i "$candidate/openvela-ap-only.bin" -d 3
-```
+原厂 AP 的向量前八字节为 `00 00 09 28 c9 a9 2c 02`。烧录工具通过运行中固件的
+`reset` 命令进入 bootrom，CH340 的 DTR/RTS 未接芯片复位。本次 AP 全分区回读使用
+230400，逐字节与烧录输入一致。
+
+## 接下来
+
+最小 NSH 使用片上 RAM；原厂媒体服务仍会报告等待 CPU1 超时，外部 RAM 的
+上电回包尚未核对。MPU 和指令缓存仍处于关闭状态。虚拟机芯片头文件里已有的
+AP 地址改动属于此前的 MPU 准备工作，开启 MPU 前要连同 CP 共享区重新验证。
+进入[图像实验](BK7258-实时图像通路优化方案.md)前，先在这版可交互固件上验证外部 RAM 的上电与读写。

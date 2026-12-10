@@ -1,0 +1,350 @@
+diff --git a/arch/arm/src/bk7258/CMakeLists.txt b/arch/arm/src/bk7258/CMakeLists.txt
+index f8c4987..68b906e 100644
+--- a/arch/arm/src/bk7258/CMakeLists.txt
++++ b/arch/arm/src/bk7258/CMakeLists.txt
+@@ -29,11 +29,13 @@ set(SRCS
+     bk7258_syslog.c
+     bk7258_mbox0.c
+     bk7258_mailbox_channel.c
+-    bk7258_mb_uart.c
+     bk7258_idle.c
+     bk7258_ipc_heartbeat.c
+-    bk7258_pm_pwc.c
+-    bk7258_wifi_probe.c)
++    bk7258_pm_pwc.c)
++
++if(NOT CONFIG_ARCH_BOARD_BK7258_DEVKIT)
++  list(APPEND SRCS bk7258_mb_uart.c bk7258_wifi_probe.c)
++endif()
+ 
+ if(CONFIG_BK7258_WIFI)
+   list(APPEND SRCS bk7258_wifi.c)
+diff --git a/arch/arm/src/bk7258/Kconfig b/arch/arm/src/bk7258/Kconfig
+index 3dd1609..5328842 100644
+--- a/arch/arm/src/bk7258/Kconfig
++++ b/arch/arm/src/bk7258/Kconfig
+@@ -77,7 +77,7 @@ config BK7258_MB_UART0_SERIAL_TXBUFSIZE
+ config BK7258_WIFI
+ 	bool "BK7258 AP Wi-Fi IPC driver"
+ 	default n
+-	depends on NET
++	depends on NET && !ARCH_BOARD_BK7258_DEVKIT
+ 	select DRIVERS_WIRELESS
+ 	select DRIVERS_IEEE80211
+ 	select NETDEV_WIRELESS_IOCTL
+diff --git a/arch/arm/src/bk7258/Make.defs b/arch/arm/src/bk7258/Make.defs
+index fa9113e..33ca99a 100644
+--- a/arch/arm/src/bk7258/Make.defs
++++ b/arch/arm/src/bk7258/Make.defs
+@@ -25,7 +25,10 @@ include armv8-m/Make.defs
+ CHIP_CSRCS += bk7258_start.c bk7258_vectors.c bk7258_irq.c bk7258_serial.c
+ CHIP_CSRCS += bk7258_allocateheap.c bk7258_timer.c bk7258_lowputc.c
+ CHIP_CSRCS += bk7258_syslog.c bk7258_mbox0.c bk7258_mailbox_channel.c
+-CHIP_CSRCS += bk7258_mb_uart.c bk7258_idle.c bk7258_ipc_heartbeat.c
++CHIP_CSRCS += bk7258_idle.c bk7258_ipc_heartbeat.c
++ifneq ($(CONFIG_ARCH_BOARD_BK7258_DEVKIT),y)
++CHIP_CSRCS += bk7258_mb_uart.c bk7258_wifi_probe.c
++endif
+ CHIP_CSRCS += bk7258_pm_pwc.c
+ ifeq ($(CONFIG_BK7258_PSRAM),y)
+ CHIP_CSRCS += bk7258_psram.c
+@@ -36,7 +39,6 @@ endif
+ ifeq ($(CONFIG_BK7258_PCM),y)
+ CHIP_CSRCS += bk7258_pcm.c
+ endif
+-CHIP_CSRCS += bk7258_wifi_probe.c
+ ifeq ($(CONFIG_BK7258_WIFI),y)
+ CHIP_CSRCS += bk7258_wifi.c
+ endif
+diff --git a/arch/arm/src/bk7258/bk7258_mailbox_channel.c b/arch/arm/src/bk7258/bk7258_mailbox_channel.c
+index bdb81ae..2101c71 100644
+--- a/arch/arm/src/bk7258/bk7258_mailbox_channel.c
++++ b/arch/arm/src/bk7258/bk7258_mailbox_channel.c
+@@ -19,6 +19,7 @@
+ #include <stdbool.h>
+ #include <stdio.h>
+ #include <stdint.h>
++#include <sys/param.h>
+ #include <syslog.h>
+ #include <string.h>
+ 
+@@ -37,8 +38,6 @@
+  * Pre-processor Definitions
+  ****************************************************************************/
+ 
+-#define MB_CHANNEL_COUNT       7u
+-#define MB_RX_CHANNEL_COUNT    6u
+ #define MB_ACK_SLOT_COUNT      8u
+ #define MB_ACK_HIGH_WATER      3u
+ #define MB_TIMEOUT             MSEC2TICK(200)
+@@ -141,27 +140,36 @@ struct transport_stats
+   uint32_t last_tx_error;
+ };
+ 
+-static const uint8_t g_channel_ids[MB_CHANNEL_COUNT] =
++static const uint8_t g_channel_ids[] =
+ {
+   BK7258_MB_CHAN_HW_CTRL_TX,
+   BK7258_MB_CHAN_IPC_TX,
+   BK7258_MB_CHAN_PWC_TX,
++#ifndef CONFIG_ARCH_BOARD_BK7258_DEVKIT
+   BK7258_MB_CHAN_BT_TX,
+   BK7258_MB_CHAN_WIFI_CMD_TX,
+   BK7258_MB_CHAN_WIFI_DATA_TX,
+-  BK7258_MB_CHAN_UART0_TX
++#endif
++  BK7258_MB_CONSOLE_TX
+ };
+ 
+-static const uint8_t g_rx_channel_ids[MB_RX_CHANNEL_COUNT] =
++static const uint8_t g_rx_channel_ids[] =
+ {
+   BK7258_MB_CHAN_IPC_RX,
++#ifdef CONFIG_ARCH_BOARD_BK7258_DEVKIT
++  BK7258_R1_LOG_RX
++#else
+   BK7258_MB_CHAN_BT_RX,
+   BK7258_MB_CHAN_WIFI_CMD_RX,
+   BK7258_MB_CHAN_WIFI_DATA_RX,
+   BK7258_MB_CHAN_UART0_RX,
+   BK7258_MB_CHAN_SARADC_RX
++#endif
+ };
+ 
++#define MB_CHANNEL_COUNT    nitems(g_channel_ids)
++#define MB_RX_CHANNEL_COUNT nitems(g_rx_channel_ids)
++
+ static struct logical_channel g_channels[MB_CHANNEL_COUNT];
+ static struct active_transaction g_active;
+ static struct recovery_epoch g_recovery[MB_RECOVERY_SLOT_COUNT];
+@@ -583,9 +591,9 @@ static int dispatch_locked(void)
+ 
+       if (g_link_state == BK7258_MB_LINK_PROBING)
+         {
+-          if (g_channel_ids[i] == BK7258_MB_CHAN_UART0_TX &&
++          if (g_channel_ids[i] == BK7258_MB_CONSOLE_TX &&
+               bk7258_mb_header_cmd(&channel->pending) ==
+-              BK7258_MB_UART_STATE)
++              BK7258_MB_PROBE_CMD)
+             {
+               active = &epoch->probe;
+             }
+@@ -714,6 +722,7 @@ static uint32_t ack_header_reason(
+   return reason;
+ }
+ 
++#ifndef CONFIG_ARCH_BOARD_BK7258_DEVKIT
+ static bool valid_uart_ack(const struct bk7258_mb_wire_message *message)
+ {
+   /* Armino reuses the transmitted UART command buffer as its response.  It
+@@ -724,6 +733,7 @@ static bool valid_uart_ack(const struct bk7258_mb_wire_message *message)
+ 
+   return message != NULL;
+ }
++#endif
+ 
+ static void handle_ack(const struct bk7258_mb_wire_message *message)
+ {
+@@ -749,6 +759,7 @@ static void handle_ack(const struct bk7258_mb_wire_message *message)
+       return;
+     }
+ 
++#ifndef CONFIG_ARCH_BOARD_BK7258_DEVKIT
+   if (bk7258_mb_header_channel(message) == BK7258_MB_CHAN_UART0_TX &&
+       !valid_uart_ack(message))
+     {
+@@ -758,6 +769,7 @@ static void handle_ack(const struct bk7258_mb_wire_message *message)
+       g_stats.bad_ack_reason |= 32u;
+       return;
+     }
++#endif
+ 
+   if ((bk7258_mb_header_state(message) & ~BK7258_MB_STATE_COM_FAIL) != 0)
+     {
+@@ -770,8 +782,13 @@ static void handle_ack(const struct bk7258_mb_wire_message *message)
+     (bk7258_mb_header_state(message) & BK7258_MB_STATE_COM_FAIL) != 0 ?
+     -EREMOTEIO : OK;
+ 
++#ifdef CONFIG_ARCH_BOARD_BK7258_DEVKIT
++  if (bk7258_mb_header_channel(message) == BK7258_R1_LOG_TX &&
++      result == OK && !bk7258_r1_log_accepted(message->reserved))
++#else
+   if (bk7258_mb_header_channel(message) == BK7258_MB_CHAN_UART0_TX &&
+       result == OK && (message->payload_address & 2u) != 0)
++#endif
+     {
+       result = -EREMOTEIO;
+     }
+@@ -808,7 +825,11 @@ static void handle_ack(const struct bk7258_mb_wire_message *message)
+ 
+   if (active == &epoch->probe)
+     {
+-      if (result == OK && (message->flags & 2u) == 0)
++      if (result == OK
++#ifndef CONFIG_ARCH_BOARD_BK7258_DEVKIT
++          && (message->flags & 2u) == 0
++#endif
++         )
+         {
+           release_recovery_slots();
+           g_recovery_index = 0;
+@@ -830,7 +851,7 @@ static void handle_ack(const struct bk7258_mb_wire_message *message)
+         }
+     }
+ 
+-  else if (bk7258_mb_header_channel(message) == BK7258_MB_CHAN_UART0_TX)
++  else if (bk7258_mb_header_channel(message) == BK7258_MB_CONSOLE_TX)
+     {
+       /* One unanswered console frame is not evidence of a broken link, for
+        * the
+@@ -942,6 +963,7 @@ static int handle_command(const struct bk7258_mb_wire_message *message)
+           state = BK7258_MB_STATE_COM_FAIL;
+         }
+     }
++#ifndef CONFIG_ARCH_BOARD_BK7258_DEVKIT
+   else if (channel == BK7258_MB_CHAN_SARADC_RX &&
+            (bk7258_mb_header_cmd(message) == 0u ||
+             bk7258_mb_header_cmd(message) == 1u) &&
+@@ -954,6 +976,7 @@ static int handle_command(const struct bk7258_mb_wire_message *message)
+       ack_flags = 2u;
+       ret = OK;
+     }
++#endif
+   else if (channel == BK7258_MB_CHAN_FLASH_RX &&
+            (bk7258_mb_header_cmd(message) == FLASH_OP_START ||
+             bk7258_mb_header_cmd(message) == FLASH_OP_END) &&
+@@ -1021,10 +1044,20 @@ static int handle_command(const struct bk7258_mb_wire_message *message)
+    * and keeps the ack a faithful copy.
+    */
+ 
+-  if (channel == BK7258_MB_CHAN_IPC_RX)
++  if (channel == BK7258_MB_CHAN_IPC_RX
++#ifdef CONFIG_ARCH_BOARD_BK7258_DEVKIT
++      || channel == BK7258_R1_LOG_RX
++#endif
++     )
+     {
+       slot->message.payload_address = message->payload_address;
+       slot->message.payload_length = message->payload_length;
++#ifdef CONFIG_ARCH_BOARD_BK7258_DEVKIT
++      if (channel == BK7258_R1_LOG_RX)
++        {
++          slot->message.flags = message->flags;
++        }
++#endif
+       slot->message.crc8 = message->crc8;
+     }
+   else
+@@ -1210,7 +1243,7 @@ static int mailbox_tx_worker(int argc, char **argv)
+           g_probe_requested = false;
+         }
+ 
+-      uart_index = channel_index(BK7258_MB_CHAN_UART0_TX);
++      uart_index = channel_index(BK7258_MB_CONSOLE_TX);
+       request_probe = g_probe_requested &&
+                       g_link_state == BK7258_MB_LINK_READY &&
+                       uart_index < MB_CHANNEL_COUNT &&
+@@ -1364,8 +1397,8 @@ int bk7258_mailbox_send_wire(uint8_t logical_channel,
+ 
+   if (g_link_state != BK7258_MB_LINK_READY &&
+       !(g_link_state == BK7258_MB_LINK_PROBING &&
+-        (logical_channel == BK7258_MB_CHAN_UART0_TX &&
+-         bk7258_mb_header_cmd(message) == BK7258_MB_UART_STATE)) &&
++        (logical_channel == BK7258_MB_CONSOLE_TX &&
++         bk7258_mb_header_cmd(message) == BK7258_MB_PROBE_CMD)) &&
+       !is_boot_ready_message(logical_channel, message) &&
+       !is_boot_ipc_message(logical_channel, message))
+     {
+diff --git a/arch/arm/src/bk7258/bk7258_mbox0.c b/arch/arm/src/bk7258/bk7258_mbox0.c
+index 2823de1..0af5412 100644
+--- a/arch/arm/src/bk7258/bk7258_mbox0.c
++++ b/arch/arm/src/bk7258/bk7258_mbox0.c
+@@ -103,8 +103,12 @@ static bool mbox_valid_envelope(uint8_t source, uint32_t address,
+       return false;
+     }
+ 
++#ifdef CONFIG_ARCH_BOARD_BK7258_DEVKIT
++  if (address != BK7258_R1_CP_BOX0 && address != BK7258_R1_CP_BOX1)
++#else
+   if ((address & 3u) != 0 || address < BK7258_CP_RAM_START ||
+       address > BK7258_CP_RAM_END - BK7258_MB_MESSAGE_SIZE)
++#endif
+     {
+       g_stats.bad_address++;
+       return false;
+@@ -340,7 +344,7 @@ int bk7258_mbox_init(void)
+   g_processing_order = 0;
+   memset(&g_stats, 0, sizeof(g_stats));
+ 
+-  /* CPU1 owns channel 1 and FIFO entries 2..4.  Install the callback and
++  /* CPU1 owns channel 1, starting at FIFO entry 2. Install the callback and
+    * descriptors before enabling the route; pre-existing FIFO entries are
+    * then processed normally instead of being blindly discarded.
+    */
+@@ -348,7 +352,11 @@ int bk7258_mbox_init(void)
+   putreg32(2u | BK7258_MBOX_CFG_INT_EN | BK7258_MBOX_CFG_WRERR_EN |
+             BK7258_MBOX_CFG_RDERR_EN | BK7258_MBOX_CFG_WRFULL_EN,
+             BK7258_MBOX_CH1_CFG);
++#ifdef CONFIG_ARCH_BOARD_BK7258_DEVKIT
++  putreg32(1u | (4u << 1), BK7258_MBOX_CH1_FIFO_CFG);
++#else
+   putreg32(1u | (3u << 1), BK7258_MBOX_CH1_FIFO_CFG);
++#endif
+   modifyreg32(BK7258_MBOX_CTRL, 0, 1u << 2);
+   mbox_clear_errors();
+ 
+diff --git a/arch/arm/src/bk7258/hardware/bk7258_mbox.h b/arch/arm/src/bk7258/hardware/bk7258_mbox.h
+index 3b2c310..72d91a3 100644
+--- a/arch/arm/src/bk7258/hardware/bk7258_mbox.h
++++ b/arch/arm/src/bk7258/hardware/bk7258_mbox.h
+@@ -101,7 +101,20 @@ static_assert((BK7258_MB_HEADER_STATE_MASK &
+  */
+ 
+ #define BK7258_MB_CHAN_IPC_TX       0x11u
+-#define BK7258_MB_CHAN_PWC_TX       0x12u
++#ifdef CONFIG_ARCH_BOARD_BK7258_DEVKIT
++#  include <arch/board/factory_shell.h>
++#  define BK7258_MB_CHAN_PWC_TX     0x14u
++#  define BK7258_MB_CHAN_PWC_RX     0x44u
++#  define BK7258_MB_CHAN_FLASH_RX   0x4du
++#  define BK7258_MB_CONSOLE_TX      BK7258_R1_LOG_TX
++#  define BK7258_MB_PROBE_CMD       BK7258_R1_LOG_OUT
++#else
++#  define BK7258_MB_CHAN_PWC_TX     0x12u
++#  define BK7258_MB_CHAN_PWC_RX     0x42u
++#  define BK7258_MB_CHAN_FLASH_RX   0x4bu
++#  define BK7258_MB_CONSOLE_TX      BK7258_MB_CHAN_UART0_TX
++#  define BK7258_MB_PROBE_CMD       BK7258_MB_UART_STATE
++#endif
+ #define BK7258_MB_CHAN_BT_TX        0x13u
+ #define BK7258_MB_CHAN_WIFI_CMD_TX  0x14u
+ #define BK7258_MB_CHAN_WIFI_DATA_TX 0x15u
+@@ -118,12 +131,10 @@ static_assert((BK7258_MB_HEADER_STATE_MASK &
+ 
+ #define BK7258_MB_CHAN_FLASH_TX     0x1bu
+ #define BK7258_MB_CHAN_IPC_RX       0x41u
+-#define BK7258_MB_CHAN_PWC_RX       0x42u
+ #define BK7258_MB_CHAN_BT_RX        0x43u
+ #define BK7258_MB_CHAN_WIFI_CMD_RX  0x44u
+ #define BK7258_MB_CHAN_WIFI_DATA_RX 0x45u
+ #define BK7258_MB_CHAN_UART0_RX     0x49u
+-#define BK7258_MB_CHAN_FLASH_RX     0x4bu
+ #define BK7258_MB_CHAN_SARADC_RX    0x4cu
+ 
+ #define BK7258_MB_UART_DATA         0u
+@@ -134,8 +145,13 @@ static_assert((BK7258_MB_HEADER_STATE_MASK &
+  * independently asserts the complete SWAP reservation.
+  */
+ 
+-#define BK7258_CP_RAM_START         0x28064000u
+-#define BK7258_CP_RAM_END           0x2809f700u
++#ifdef CONFIG_ARCH_BOARD_BK7258_DEVKIT
++#  define BK7258_CP_RAM_START       BK7258_R1_CP_RAM_BASE
++#  define BK7258_CP_RAM_END         CONFIG_RAM_START
++#else
++#  define BK7258_CP_RAM_START       0x28064000u
++#  define BK7258_CP_RAM_END         0x2809f700u
++#endif
+ #define BK7258_SWAP_BASE            0x2809f800u
+ #define BK7258_SWAP_SIZE            0x00000800u
+ #define BK7258_IPC_TX_ADDRESS       0x2809f900u

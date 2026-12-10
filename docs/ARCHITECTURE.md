@@ -11,6 +11,7 @@
 | `board/bk7258_devkit/` | BK7258 DevKit 板级适配，详见下表 |
 | `app/` | 板上应用（性能压测、显示、摄像头示例） |
 | `tools/build_image/` | 生成 BK7258 CRC 烧录镜像的脚本与自测 |
+| `tools/bringup/` | 虚拟机串口、烧录与启动诊断工具 |
 | `evidence/` | 构建日志、串口日志、xTS 原始输出 |
 | `skills/` | 可复用操作指导 |
 | `docs/` | 设计、方案与报告 |
@@ -22,6 +23,8 @@
 | `Kconfig` | 板级选项 `ARCH_BOARD_BK7258_DEVKIT` |
 | `CMakeLists.txt` | 板级构建入口 |
 | `include/board.h` | 晶振频率、UART0 引脚、状态灯引脚与 GPIO 寄存器掩码 |
+| `include/factory_shell.h`、`src/factory_shell.c` | R1 原厂 Shell 通道、按行收命令和串口输出回执 |
+| `patches/nuttx-r1-mailbox.patch` | 让固定版本的芯片层按 R1 的 FIFO、邮箱地址和通道表收发 |
 | `scripts/bk7258_flash.ld` | 链接脚本：AP XIP `0x022b0000` + AP SRAM `0x28058000` |
 | `src/board_boot.c` | 板级早期初始化、CP/AP 握手与 PSRAM 启动、procfs 挂载 |
 | `src/CMakeLists.txt` | 板级源文件登记与链接脚本传递 |
@@ -33,6 +36,7 @@
 | --- | --- |
 | `docs/ARCHITECTURE.md` | 本索引 |
 | `docs/PROVENANCE.md` | 代码来源、提交号与许可 |
+| `docs/HANDOFF.md` | 实板现场、串口证据、原厂恢复入口 |
 | `docs/BK7258-实时图像通路优化方案.md` | 项目方案：基础通路、双屏、摄像头、性能优化 |
 | `docs/reference/课程实验指导手册.md` | 课程验收要求、xTS 子集与评分表 |
 
@@ -50,6 +54,6 @@
 
 ## 版本固定
 
-nuttx 固定在 `YangMaxpro/nuttx@ebd2bba1677d695586860ee7050f987b60bdfe06`，即 470 队完成 BK7258 芯片层适配的那个提交。板级代码与 defconfig 只在本仓演进，芯片层改动到 W1 后期再决定是提 fork 还是就地维护。
+nuttx 固定在 `YangMaxpro/nuttx@ebd2bba1677d695586860ee7050f987b60bdfe06`。R1 的适配随板级仓库维护，应用补丁和编译命令见[板级说明](../board/bk7258_devkit/README.md)。
 
 首次 `repo sync` 成功后立即保存 `version-lock.txt` 与 `manifest-pinned.xml`（课程手册 2.2 要求）。

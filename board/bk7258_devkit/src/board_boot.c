@@ -188,10 +188,8 @@ int bk7258_board_set_feedback(enum bk7258_board_feedback_e feedback)
  * Name: openvela_board_initialize
  *
  * Description:
- *   The chip reset entry configures the UART0 clock and GPIO matrix before
- *   early serial initialization.  This board hook is intentionally kept free
- *   of console register writes so GPIO11 TX / GPIO10 RX are not reprogrammed
- *   after the chip-level setup.
+ *   Set the initial AP-owned outputs. The factory CP handles the USB serial
+ *   console and forwards CPU1 commands over the mailbox.
  *
  ****************************************************************************/
 
@@ -200,8 +198,7 @@ void openvela_board_initialize(void)
 #ifdef CONFIG_BK7258_AUDIO
   bk7258_board_audio_pa(false);
 #endif
-  /* UART0 is configured earlier in bk7258_start.c.  Leave both status LEDs
-   * off until an application state claims them. */
+  /* Leave both status LEDs off until an application state claims them. */
   (void)bk7258_board_set_feedback(BK7258_BOARD_FEEDBACK_OFF);
 }
 
@@ -245,9 +242,7 @@ void board_late_initialize(void)
       return;
     }
 
-  /* Start HW_CTRL IPC before waiting for the UART link. The CP only marks
-   * the AP console ready after it receives this power-up indication; waiting
-   * for the link first would deadlock with ready_flags stuck at 0x5. */
+  /* Start the CP heartbeat before waiting for the shell's mailbox ACK. */
   ret = bk7258_ipc_heartbeat_start();
   if (ret < 0)
     {

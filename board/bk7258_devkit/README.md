@@ -1,65 +1,47 @@
-# bk7258_devkit — BK7258 DevKit 板级适配
+# BK7258 DevKit R1 板级适配
 
-目标硬件：声网 & 博通「对话式 AI 开发套件 R1」（Beken BK7258，双核 Armv8-M）。
+CPU1 运行 openvela，CPU0 保留原厂固件并管理 USB 串口。打开 115200、8N1 的串口，
+在原厂 `$` 后输入 `cpu1 uname -a`，会看到 NuttX 返回 `arm bk7258-devkit` 和 `nsh>`。
+每条发给 NSH 的命令都加 `cpu1 ` 前缀；直接输入的命令交给原厂控制台。
 
-板级骨架派生自 470 队公开适配 `open-vela/contest2026_470_huanledoudizhu`，本仓在其基础上加入屏幕、摄像头与性能压测。
+## 构建最小 NSH
 
-## 目录结构
-
-```text
-board/bk7258_devkit/
-├── Kconfig                     # 板级选项 ARCH_BOARD_BK7258_DEVKIT
-├── CMakeLists.txt              # 板级构建入口
-├── include/board.h             # 晶振、UART0 引脚、状态灯引脚、GPIO 寄存器掩码
-├── scripts/bk7258_flash.ld     # AP Flash XIP @0x022db000 + SRAM @0x28010000
-├── src/
-│   ├── board_boot.c            # 板级早期初始化、CP/AP 握手、PSRAM 启动、procfs
-│   └── CMakeLists.txt          # 板级源文件登记与链接脚本传递
-└── configs/bk7258-devkit/nsh/defconfig
-```
-
-板级目录通过 `CONFIG_ARCH_BOARD_CUSTOM_DIR="../openvela_BK7258_lab/board/bk7258_devkit"` 挂载，芯片层通过 `CONFIG_ARCH_CHIP_CUSTOM_DIR="arch/arm/src/bk7258"` 使用 nuttx 内的 BK7258 芯片实现。
-
-## 硬件要点
-
-| 项 | 值 |
-| --- | --- |
-| 应用核 | CPU1（AP），Cortex-M33F @480 MHz；CPU0 为 CP，跑厂商固件 |
-| 片上 SRAM | 336 KB @ `0x28010000`，`0x28000000-0x2800ffff` 为 AP spinlock 保留区 |
-| PSRAM | `0x60000000` 起，容量待实测确认（470 记录 8 MB，方案中记为 16 MB） |
-| Flash | 8 MB；AP 分区（`application1`）物理 `0x2db000`、长 `0x176000`，XIP 虚拟地址 `0x022db000` |
-| 控制台 | UART0 @115200 8N1，TX=GPIO11、RX=GPIO10 |
-| UART 时钟 | 26 MHz 晶振，`baud = 26MHz / (clk_div + 1)` |
-| 状态灯 | 红灯 GPIO40、绿灯 GPIO41，高电平点亮 |
-| 中断 | NVIC 64 条外设中断线，`CONFIG_BK7258_NR_IRQS=80` |
-
-## 构建与烧录
+以下命令在 Linux 的 openvela 工作区根目录执行。板级仓库和芯片补丁需要来自同一版。
+首次准备工作区时用本仓的 `openvela_BK7258_lab.xml` 初始化 `repo` 并同步。
 
 ```bash
-# 1. 拉取工作区（workspace 为 openvela 工作目录，本仓会被拉到其下 openvela_BK7258_lab/）
-repo init -u https://github.com/Soviet-i/openvela_BK7258_lab -b main -m openvela_BK7258_lab.xml
-repo sync -c -j8
-
-# 2. 编译 NSH 配置
-cd <workspace>
-./build.sh openvela_BK7258_lab/board/bk7258_devkit/configs/bk7258-devkit/nsh --cmake
-# 产物：cmake_out/configs_nsh/nuttx.bin
-
-# 3. 打包烧录镜像（BK7258 要求 CP/AP 分区按 32+2 字节 CRC16 编码）
-python3 openvela_BK7258_lab/tools/build_image/make_bk7258_linear_crc_image.py \
-  --factory bk7258_original_8MB_backup.bin \
-  --cp app.bin --ap app1.bin --output openvela-bk7258-8MB.bin
-
-# 4. 烧录，BKFIL 握手 1500000，控制台 115200
-bk_loader download -p 0 -b 1500000 -s 0x0 -i openvela-bk7258-8MB.bin
+set -e
+lab="$PWD/openvela_BK7258_lab"
+patch="$lab/board/bk7258_devkit/patches/nuttx-r1-mailbox.patch"
+test "$(git -C nuttx rev-parse HEAD)" = ebd2bba1677d695586860ee7050f987b60bdfe06
+if ! git -C nuttx apply --reverse --check "$patch" 2>/dev/null; then
+  git -C nuttx apply --check "$patch"
+  git -C nuttx apply "$patch"
+fi
+./build.sh openvela_BK7258_lab/board/bk7258_devkit/configs/bk7258-devkit/nsh --cmake -b cmake_out/configs_nsh_r1_verified -j3
 ```
 
-`nuttx.bin` 不能直接当完整 Flash 镜像烧，必须走第 3 步；镜像保留原厂 bootloader，只替换 CP/AP 分区。
+产物是 `cmake_out/configs_nsh_r1_verified/nuttx.bin`。更改板级配置后，给 `-b` 选一个新的构建目录，避免旧配置覆盖新值。
+R1 的芯片补丁选择原厂命令转发通道；串口缓冲、命令行和延迟回执由板级驱动处理。
 
-## 已知约束
+## 打包和烧录
 
-1. Custom chip/board 的关键布尔开关必须原文写在 defconfig 里，`savedefconfig` 会删掉被 `select` 的项，导致重新配置失败。
-2. 板级 Kconfig 不能加 `if` 守卫：它以 `boards/dummy/Kconfig` 方式挂载，选项必须全局可见。
-3. `board` 库由 `boards/CMakeLists.txt` 预先创建，板级 `src/CMakeLists.txt` 只能 `target_sources(board ...)` 追加。
-4. 链接脚本靠 `set_property(GLOBAL PROPERTY LD_SCRIPT ...)` 传递，且必须在对应 Kconfig 项被选中时执行。
-5. vela 分支移除了全局 `OK` 宏，芯片/板级代码用 `return 0` 代替。
+继续在同一个终端执行。这套固件与当前 R1 的原厂 CP 配套，烧写范围是一个 AP 分区。
+先检查原厂备份，再生成并核对即将交给烧录器的文件：
+
+```bash
+factory=/home/ubuntu/flashdump/FACTORY_BACKUP_8MB.bin
+echo "3f9e0e41da53f8675225f035cf49df9a3c02498c0746a24fd06ebcbe43cfe39c  $factory" | sha256sum -c -
+image_dir=$(mktemp -d /home/ubuntu/flashdump/nsh-r1.XXXXXX)
+ap="$PWD/cmake_out/configs_nsh_r1_verified/nuttx.bin"
+python3 "$lab/tools/build_image/make_bk7258_linear_crc_image.py" \
+  --factory "$factory" --ap "$ap" --output "$image_dir/full.bin" --ap-output "$image_dir/ap-only.bin"
+python3 "$lab/tools/build_image/verify_bk7258_linear_crc_image.py" \
+  --base "$factory" --ap "$ap" --image "$image_dir/full.bin" --ap-update "$image_dir/ap-only.bin"
+cd /home/ubuntu/tools/bk_loader
+python3 -u "$lab/tools/bringup/bk_run.py" download \
+  -p /dev/ttyUSB0 -b 460800 -s 0x2db000 -i "$image_dir/ap-only.bin" -d 3
+python3 "$lab/tools/bringup/catch2.py"
+```
+
+`catch2.py` 让芯片退出烧录模式，采集 30 秒日志后释放串口。板子的验证记录和恢复入口见[现场交接](../../docs/HANDOFF.md)。

@@ -62,13 +62,13 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--update-output", type=Path,
                         help="optional CP/AP-only update for address 0x11000")
+    parser.add_argument("--ap-output", type=Path,
+                        help="encoded AP partition for a write at 0x2db000")
     args = parser.parse_args()
 
-    if args.output.exists():
-        raise FileExistsError(f"refusing to overwrite {args.output}")
-    if args.update_output is not None:
-        if args.update_output.exists() or args.update_output.resolve() == args.output.resolve():
-            raise FileExistsError("update output must be a distinct new file")
+    outputs = [p for p in (args.output, args.update_output, args.ap_output) if p is not None]
+    if len({p.resolve() for p in outputs}) != len(outputs) or any(p.exists() for p in outputs):
+        raise FileExistsError("outputs must be distinct new files")
 
     factory = args.factory.read_bytes()
     if len(factory) != FLASH_SIZE:
@@ -83,12 +83,18 @@ def main() -> None:
         raise AssertionError("factory bootloader was modified")
     if image[AP_START + AP_SIZE:] != factory[AP_START + AP_SIZE:]:
         raise AssertionError("data outside firmware partitions was modified")
-    args.output.write_bytes(image)
+    with args.output.open("xb") as stream:
+        stream.write(image)
     if args.output.stat().st_size != FLASH_SIZE:
         raise AssertionError("output is not exactly 8 MiB")
     print(f"output={args.output} size={args.output.stat().st_size}")
     print(f"cp_encoded={cp_len} ap_encoded={ap_len} bootloader=preserved")
     print(f"image_sha256={hashlib.sha256(image).hexdigest()}")
+    if args.ap_output is not None:
+        part = image[AP_START:AP_START + AP_SIZE]
+        with args.ap_output.open("xb") as stream:
+            stream.write(part)
+        print(f"ap_update={args.ap_output} start=0x{AP_START:x} bytes={len(part)} SHA256={hashlib.sha256(part).hexdigest()}")
     if args.update_output is not None:
         update = image[BOOT_END:AP_START + AP_SIZE]
         with args.update_output.open("xb") as stream:
