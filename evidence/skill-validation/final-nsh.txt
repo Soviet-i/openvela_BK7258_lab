@@ -1,0 +1,8 @@
+BOOT_OK 2578
+CMD_OK 110
+[Kcpu1 uname -a
+
+$
+$uname -a 
+NuttX 0.0.0 ebd2bba167-dirty Dec 10 2026 01:34:34 arm bk7258-devkit
+nsh> 

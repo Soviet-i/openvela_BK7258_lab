@@ -70,6 +70,10 @@ python3 -m serial.tools.miniterm "$port" 115200
 
 在提示符下输入 `cpu1 uname -a`；必须返回 `arm bk7258-devkit`，`Ctrl+]` 退出 miniterm。每条发给 NSH 的命令都带 `cpu1 ` 前缀，不带前缀的命令交给原厂控制台；只看到原厂 `$` 或原厂命令回显，不能算进入 NSH。
 
+## 复位
+
+板子正在运行、需要重启时，在 115200 控制台的原厂 `$` 下输入 `reset`（不带 `cpu1 ` 前缀）。原厂 Shell 的 `help` 列出 `reset: reboot device (software reset)`；正常会看到 `reset_cpu1_core at: 022b0000`、`NuttShell (NSH)` 和 `nsh>`。`bk_run.py` 在烧录握手前会自动发送同一个 `reset`，`catch2.py` 只在 bootrom 阶段发送 REBOOT，`run_perfbench.py` 的软件复位也使用它；CH340 的 DTR/RTS 没有接芯片复位，不要依赖。
+
 ## 预期证据
 
 - 镜像校验通过，记录 `ap-only.bin` 和 `full.bin` 的 SHA-256。
@@ -82,6 +86,7 @@ python3 -m serial.tools.miniterm "$port" 115200
 ### 串口不存在或被占用
 
 - 设备不存在时换数据线，确认是 CH340 的 USB 串口，并检查 `/dev/ttyUSB*` 是否出现。
+- 串口打不开、报 EIO 或节点消失时，先重新确认 `/dev/ttyUSB*`；CH340 可能重新枚举成另一个编号（实测 `/dev/ttyUSB1` 变成 `/dev/ttyUSB0`），用新节点继续，不要改板子。
 - `fuser` 显示占用时关闭占用程序；不要同时开两个终端操作同一端口。
 - 权限不足时补齐 `dialout` 组并重新登录。端口不是 `/dev/ttyUSB0` 时，改上面的 `port` 和 `BK7258_PORT`。
 

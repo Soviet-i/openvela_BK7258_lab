@@ -1,0 +1,136 @@
+bootrom at 460800, sending reboot
+listening 30s at 115200
+captured 5504 bytes -> /tmp/bootlog.txt
+============================================================
+(104):rf_partition_start_addr=7fe000
+(104):rf_partition_start_addr=7fe000
+(104):rf_partition_start_addr=7fe000
+(104):rf_partition_start_addr=7fe000
+(104):rf_partition_start_addr=7fe000
+(104):rf_partition_start_addr=7fe000
+(104):rf_partition_start_addr=7fe000
+(104):rf_partition_start_addr=7fe000
+(104):rf_partition_start_addr=7fe000
+(106):rf_partition_start_addr=7fe000
+(106):rf_partition_start_addr=7fe000
+(106):rf_partition_start_addr=7fe000
+(106):rf_partition_start_addr=7fe000
+(106):rf_partition_start_addr=7fe000
+(106):rf_partition_start_addr=7fe000
+(106):rf_partition_start_addr=7fe000
+(106):rf_partition_start_addr=7fe000
+(106):rf_partition_start_addr=7fe000
+(106):rf_partition_start_addr=7fe000
+rwnx_cal_set_rfconfig(0x101) phy on; rf off
+mac:E(116):get_base_mac_record, read flash failed.
+mac:E(116):get_base_mac_record, read flash failed.
+(126):rf_partition_start_addr=7fe000
+(126):rf_partition_start_addr=7fe000
+(126):rf_partition_start_addr=7fe000
+bt:E(186):BT_smp_set_local_identity_addr:[SMP] Received Set Local ID Address :- ADDR: C8:47:8C:4F:A3:9C, TYPE: 00
+
+bt:E(186):gatt_init:size gatt_ctx 60 count 1
+bt:E(188):gatt_db_dyn_search_and_add_uuid:[GATT] Match Found for UUID. At offset: 0x0004
+
+bt:E(188):gatt_db_dyn_search_and_add_uuid:[GATT] Match Found for UUID. At offset: 0x0000
+
+bt:E(188):gatt_db_dyn_search_and_add_uuid:[GATT] Match Found for UUID. At offset: 0x0004
+
+(376):user app entry(0x20e71e1)
+wakeup
+
+$(378):SL_Read_Reg = 17
+PSRAM:W(380):bk_psram_id_auto_detect, 8 ret:0 read error
+hal:W(380):[gpio_log]:gpio:52 was busy: device num:0x98!
+hal:E(380):Abnormal gpio cfg detected.Please review the previous log to identify the issue
+media_ap:W(386):media app thread startup complete
+media_ap:W(386):media_app_mailbox_init sema ok 0x2802e1e8
+media_ap:W(386):media_app_mailbox_message_handle
+media_ap:W(386):mailbox app thread startup complete
+key_serv:W(388):volume mute flag flash read, len=0, muted=0
+key_serv:W(388):volume flash read, len=4, volume=7
+(388):boot_cp1 2 0 0x0 [0][0x28008d74]E_1
+(388):boot_cp1 2 0 0x0 [0]E_2
+(390):reset_cpu1_core at: 022b0000, start=1
+cpu1:(0):driver_init end
+(394):cpu0 receive the cpu1 boot success event [1]
+cpu1:(0):cp1 vote freq_B[174313696]
+cpu1:(0):cp1 vote freq_E[174313696]
+wakeup
+cpu1:media_ma:W(2):media_major_mailbox_init
+cpu1:media_ma:W(2):media_major_mailbox_message_handle
+(396):cp1 rev 0xffffffffffffefff 1 0 4
+cpu1:(2):cp1 send data 0
+cpu1:(2):cp1 vote psram_P B:0
+cpu1:(2):cp1 vote psram_P E
+cpu1:media_ma:W(2):mailboxs major thread startup complete
+cpu1:(2):cp1 vote ctr_extLdo
+media_ap:W(396):cpu1 start up
+cpu1:(4):audio_para_init ok
+cpu1:(4):aec_init
+cpu1:(6):eq_coe_ptr->filters = 2 id:0
+cpu1:(6):eq_coe_ptr->globle_gain = 18350
+cpu1:(6):eq_para[0].a[0] = 1668050
+cpu1:(6):eq_para[1].b[2] = 799312
+cpu1:(6):eq_coe_ptr->filters = 2 id:1
+cpu1:(6):eq_coe_ptr->globle_gain = 18350
+cpu1:(6):eq_para[0].a[0] = 1668050
+cpu1:(6):eq_para[1].b[2] = 799312
+aud_intf:E(400):bk_aud_intf_voc_start:status:1,size:6400
+(412):boot_cp1 2 0 0x4 [0][0x28008d74]E_1
+(412):boot_cp1 2 0 0x4 [0]E_2
+db-core:E(412):bk_genie_core_init success
+(412):lvgl_app_deinit has deinited or init failed
+main:W(412):convoai has not started. just return
+bkmodem:E(412):bk modem already close, no need close again
+db-bd:W(412):bk_genie_boarding_init141
+bt:E(412):gatt_db_dyn_search_and_add_uuid:[GATT] Match Found for UUID. At offset: 0x0000
+
+bt:E(412):gatt_db_dyn_search_and_add_uuid:[GATT] Match Found for UUID. At offset: 0x0004
+
+bt:E(412):gatt_db_dyn_search_and_add_uuid:[GATT] Match Found for UUID. At offset: 0x000E
+
+bt:E(412):gatt_db_dyn_search_and_add_uuid:[GATT] Match Found for UUID. At offset: 0x0004
+
+bt:E(412):gatt_db_dyn_search_and_add_uuid:[GATT] Match Found for UUID. At offset: 0x0004
+
+bt:E(412):gatt_db_dyn_search_and_add_uuid:[GATT] Match Found for UUID. At offset: 0x0004
+
+bt:E(412):gatt_db_dyn_search_and_add_uuid:[GATT] Match Found for UUID. At offset: 0x0004
+
+bt:E(412):gatt_db_dyn_search_and_add_uuid:[GATT] Match Found for UUID. At offset: 0x0004
+
+bt:E(412):gatt_db_dyn_search_and_add_uuid:[GATT] Match Found for UUID. At offset: 0x0004
+
+bt:E(414):BT_dbase_change_attr_value:[SDDB] Record: (0x00090005) AttrID: (0x0200) NOT PRESENT
+
+bt:E(414):BT_dbase_change_attr_value:[SDDB] Record: (0x00090005) AttrID: (0x0208) NOT PRESENT
+
+bt:E(414):BT_dbase_change_attr_value:[SDDB] Record: (0x00090005) AttrID: (0x020B) NOT PRESENT
+
+app_evt:W(414):APP_EVT_NETWORK_PROVISIONING
+cpu1:rt_play:W(22):prompt_tone_play_stop, 551, prompt_tone_play already stop
+cpu1:(22):cp1 vote ctr_extLdo
+media_ap:W(416):media_app_lvgl_switch_ui complete 0
+bk-gen:E(452):dm_ble_gap_common_cb:set adv disable err 66
+bk-gen:E(460):dm_ble_gap_common_cb:remove adv set err 66
+(486):INITED
+(486):key_item_configure
+(486):key_item_configure
+(486):key_item_configure
+(486):Battery monitor initialized.
+(486):Battery info: Type=0, MinVolt=3000, MaxVolt=4100
+(486):Device is charging...
+app_evt:W(486):APP_EVT_CHARGING
+(490):Supply voltage: 4444 mV
+cpu1:sd_card:W(396):card ver=1.0,block_len=1024, block_nr= 123904, total_size = 126877696.
+cpu1:(396):components/bk_usb/CherryUSB/class/msc/usbd_msc.c ,line:1153,block_num:247808,block_size:200
+cpu1:(396):cp1 vote freq_B[174326332]
+cpu1:(396):cp1 vote freq_E[174326332]
+cpu1:(400):fmt=2
+cpu1:(400):fmt2=0
+cpu1:(456):usbd suspend int triggered
+hrt:E(2394):IPC retry to start core1
+cpu1:(6498):cp1 vote ctr_extLdo
+
+============================================================
