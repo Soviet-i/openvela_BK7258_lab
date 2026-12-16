@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Reboot the chip out of the bootrom and capture 30 s of console to a file."""
+import os
 import sys
 import time
 
 import serial
 
-PORT = "/dev/ttyUSB0"
+PORT = os.environ.get("BK7258_PORT", "/dev/ttyUSB0")
 LINK_CHECK = bytes([0x01, 0xE0, 0xFC, 0x01, 0x00])
 LINK_REPLY = bytes([0x04, 0x0E, 0x05, 0x01, 0xE0, 0xFC, 0x01, 0x00])
 REBOOT = bytes([0x01, 0xE0, 0xFC, 0x02, 0x0E, 0xA5])

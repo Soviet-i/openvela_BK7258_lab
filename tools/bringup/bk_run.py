@@ -10,10 +10,12 @@ the LinkCheck reply is eight bytes and the bootrom abandons the handshake if it
 is not consumed whole within about two milliseconds, and the flash-MID query
 needs a three second window rather than the stock tenth of a second.
 """
+import os
 import sys
 import time
 
-sys.path.insert(0, "/home/ubuntu/tools/bk_loader")
+default_loader = os.path.expanduser("~/tools/bk_loader")
+sys.path.insert(0, os.environ.get("BK7258_BK_LOADER", default_loader))
 
 from bkutils.chip_controller.base_controller import BaseController
 from bkutils.chip_controller.serial_helper import SerialHelper

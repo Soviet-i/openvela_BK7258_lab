@@ -7,7 +7,7 @@
 
 - Windows 仓库：`D:\233\code\openvelaLab\openvela_BK7258_lab`。
 - 编译机：`ubuntu@192.168.40.128`，工程在 `~/bk7258-ws/`；板子接在虚拟机的 `/dev/ttyUSB0`（CH340）。Windows 侧 SSH 使用仓库根目录的 `.vm_known_hosts`。
-- perfbench 构建目录：`~/bk7258-ws/cmake_out/configs_nsh_perfbench_dwt/`。apps 提交为 `dcc6a95c3b323e533c98fde8fb209f99e24f0fdd`，固件未启用编译优化。`nuttx.bin` 为 212800 字节，链接时使用 32872 字节片上 RAM。
+- perfbench 构建目录：`~/bk7258-ws/cmake_out/configs_nsh_perfbench_dwt/`（历史目录；当前按板级说明用 `cmake_out/r1_nsh_perf`）。apps 提交为 `dcc6a95c3b323e533c98fde8fb209f99e24f0fdd`，固件未启用编译优化。`nuttx.bin` 为 212800 字节，链接时使用 32872 字节片上 RAM。
 - 本轮镜像、ELF 和烧录日志在 `~/flashdump/perfbench.N3586F/w1.Yn9bvw/`，其中 `acceptance/` 存放原始串口与主机时间记录。AP 烧录文件的 SHA-256 为 `85eb8e10cf3b1a2875cf1ca742f5a203bb1fa495345e5a1b9c1353c09fcf9ae1`。
 - 可回退的最小 NSH 镜像为 `~/flashdump/nsh-shell.ir246z/accepted/ap-only.bin`，SHA-256 为 `41d8c485dd6fd04b496dd2b45f41213011d854c4fef29f8de9e83a42b72a07af`。
 
@@ -33,7 +33,7 @@ AP 的片上 RAM 从 `0x28058000` 起共 110 KiB，交换区在 `0x2809f800`。
 诊断时段里见到的原厂 `$` 或主核回显的命令本身，都不能代替 NSH 的执行结果。
 
 如果后续改动又造成静默，可先在 CP 的 `$` 下读 `memdump 0x022b0000 8`，
-与**同次构建**的 ELF 向量比较。用 `arm-none-eabi-nm -nS nuttx` 找
+与**同次构建**的 ELF 向量比较。用工作区 `prebuilts/gcc/linux-x86_64/arm-none-eabi/bin/arm-none-eabi-nm`（arm64 主机把 `linux-x86_64` 换成 `linux-aarch64`）执行 `-nS nuttx` 找
 `g_nx_initstate`：`06` 是内核进入空闲循环，`08` 是内核已进入致命错误处理。
 CP 的启动标志字节在 `0x28008d54`；直接改这个字节只适合诊断，不能建立握手。
 UART0 和 TIMER0 的基址分别为 `0x44820000`、`0x44810000`，可对照[厂商地址表](https://github.com/bekencorp/bk_avdk_smp/blob/4ca389311a7ef641f10b94d298dc07ee16b0f79c/ap/include/soc/bk7258/reg_base.h)。

@@ -6,7 +6,7 @@
 
 | 路径 | 内容 |
 | --- | --- |
-| `openvela.xml` | openvela 基线工程清单，固定 nuttx 提交 |
+| `openvela.xml` | openvela 基线工程清单，固定 nuttx、apps 提交 |
 | `openvela_BK7258_lab.xml` | 工作区入口清单，包含上一项并把本仓拉取到工作区根目录 |
 | `board/bk7258_devkit/` | BK7258 DevKit 板级适配，详见下表 |
 | `app/perfbench/` | NSH 基础压测，由工作区清单接入 apps 的 examples 目录 |
@@ -54,6 +54,6 @@
 
 ## 版本固定
 
-nuttx 固定在 `YangMaxpro/nuttx@ebd2bba1677d695586860ee7050f987b60bdfe06`。R1 的适配随板级仓库维护，应用补丁和编译命令见[板级说明](../board/bk7258_devkit/README.md)。
+nuttx 固定在 `YangMaxpro/nuttx@ebd2bba1677d695586860ee7050f987b60bdfe06`，apps 固定在 `open-vela/nuttx-apps@dcc6a95c3b323e533c98fde8fb209f99e24f0fdd`。R1 的适配随板级仓库维护，应用补丁和编译命令见[板级说明](../board/bk7258_devkit/README.md)。
 
-首次 `repo sync` 成功后立即保存 `version-lock.txt` 与 `manifest-pinned.xml`（课程手册 2.2 要求）。
+首次 `repo sync` 成功后立即保存 `version-lock.txt` 与 `manifest-pinned.xml`（课程手册 2.1 要求）。

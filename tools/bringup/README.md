@@ -2,6 +2,7 @@
 
 当前 NSH 的构建、校验和单分区烧录以[板级说明](../../board/bk7258_devkit/README.md)为准。
 其中 `bk_run.py` 修正 R1 的 bootrom 握手，`catch2.py` 从烧录模式重启并采集日志。
+`bk_run.py` 用 `BK7258_BK_LOADER` 指定烧录库目录，`catch2.py` 用 `BK7258_PORT` 指定串口；设置后覆盖脚本内的默认值。
 虚拟机目录、串口和原厂 AP 的恢复入口见[交接记录](../../docs/HANDOFF.md)。
 
 目录中还留有定位首次启动时的工具：`disasm.py` 读取原厂分区的载荷，

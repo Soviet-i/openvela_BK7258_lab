@@ -11,8 +11,8 @@ CPU1 运行 openvela，CPU0 保留原厂固件并管理 USB 串口。打开 1152
 
 ```bash
 set -e
-lab="$PWD/openvela_BK7258_lab"
-out=cmake_out/r1_nsh_perf
+lab="${lab:-$PWD/openvela_BK7258_lab}"
+out="${out:-cmake_out/r1_nsh_perf}"
 test -f apps/examples/perfbench/perfbench_main.c
 patch="$lab/board/bk7258_devkit/patches/nuttx-r1-mailbox.patch"
 test "$(git -C nuttx rev-parse HEAD)" = ebd2bba1677d695586860ee7050f987b60bdfe06
@@ -33,18 +33,24 @@ R1 的芯片补丁选择原厂命令转发通道；串口缓冲、命令行和�
 先检查原厂备份，再生成并核对即将交给烧录器的文件：
 
 ```bash
-factory=/home/ubuntu/flashdump/FACTORY_BACKUP_8MB.bin
+set -e
+lab="${lab:-$PWD/openvela_BK7258_lab}"
+out="${out:-cmake_out/r1_nsh_perf}"
+factory="${factory:-$HOME/flashdump/FACTORY_BACKUP_8MB.bin}"
+image_dir="${image_dir:-$(mktemp -d "$HOME/flashdump/nsh-r1.XXXXXX")}"
+nuttx_image="${nuttx_image:-$PWD/$out/nuttx.bin}"
+port="${port:-${BK7258_PORT:-/dev/ttyUSB0}}"
 echo "3f9e0e41da53f8675225f035cf49df9a3c02498c0746a24fd06ebcbe43cfe39c  $factory" | sha256sum -c -
-image_dir=$(mktemp -d /home/ubuntu/flashdump/nsh-r1.XXXXXX)
-ap="$PWD/$out/nuttx.bin"
 python3 "$lab/tools/build_image/make_bk7258_linear_crc_image.py" \
-  --factory "$factory" --ap "$ap" --output "$image_dir/full.bin" --ap-output "$image_dir/ap-only.bin"
+  --factory "$factory" --ap "$nuttx_image" --output "$image_dir/full.bin" --ap-output "$image_dir/ap-only.bin"
 python3 "$lab/tools/build_image/verify_bk7258_linear_crc_image.py" \
-  --base "$factory" --ap "$ap" --image "$image_dir/full.bin" --ap-update "$image_dir/ap-only.bin"
-cd /home/ubuntu/tools/bk_loader
+  --base "$factory" --ap "$nuttx_image" --image "$image_dir/full.bin" --ap-update "$image_dir/ap-only.bin"
+loader="${BK7258_BK_LOADER:-$HOME/tools/bk_loader}"
+export BK7258_BK_LOADER="$loader"
+cd "$loader"
 python3 -u "$lab/tools/bringup/bk_run.py" download \
-  -p /dev/ttyUSB0 -b 460800 -s 0x2db000 -i "$image_dir/ap-only.bin" -d 3
-python3 "$lab/tools/bringup/catch2.py"
+  -p "$port" -b 460800 -s 0x2db000 -i "$image_dir/ap-only.bin" -d 3
+BK7258_PORT="$port" python3 "$lab/tools/bringup/catch2.py"
 ```
 
 `catch2.py` 让芯片退出烧录模式，采集 30 秒日志后释放串口。板子的验证记录和恢复入口见[现场交接](../../docs/HANDOFF.md)。

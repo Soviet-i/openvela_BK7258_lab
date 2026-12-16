@@ -1,0 +1,123 @@
+---
+name: bk7258-flash-recover
+description: 用 Beken UART Downloader、pyserial 和 R1 串口把 BK7258 的 nuttx.bin 打包成 AP 单分区镜像并烧录，验证可交互 NSH；烧录失败或启动无输出时恢复原厂 AP。
+---
+
+# 烧录和恢复
+
+## 输入
+
+- `nuttx_image`：待烧录的 `nuttx.bin`，由 `bk7258-env-build` 或同版本构建产生，与当前 R1 的原厂 CP 配套。
+- `port`：R1 的 CH340 在虚拟机中通常为 `/dev/ttyUSB0`，用 `ls /dev/ttyUSB*` 确认；控制台为 115200、8N1。
+- `workspace`，本仓在 `$workspace/openvela_BK7258_lab`。
+- `factory`：原厂整片备份，8 MiB，**板卡专属，不能换板使用**；SHA-256 必须是 `3f9e0e41da53f8675225f035cf49df9a3c02498c0746a24fd06ebcbe43cfe39c`。
+- `image_dir`：空目录，用于生成镜像和保存烧录、启动日志。
+- 烧录库目录 `bk_loader_dir`：Beken UART Downloader `bk_flash` v1.1.0.2（含 `bk_loader.py`、`bkutils`、`config`，`bk_loader.py --version` 应为 `v1.1.0.2`）；`bk_run.py` 从该目录导入 `bkutils`，换版本前先验证握手。新机器从团队已验证的虚拟机复制整个目录。
+- `python3-serial`、`python3-click`、`python3-yaml`、`psmisc`（`fuser`），由 `bk7258-env-build` 安装。
+
+在 `$workspace` 下用同一个 shell 设置变量，并在同一 shell 中执行 README 的命令块；不要拆到两个终端。
+
+```bash
+workspace="$HOME/bk7258-ws"   # 换成实际工作区
+lab="$workspace/openvela_BK7258_lab"
+nuttx_image="$workspace/cmake_out/r1_nsh_perf/nuttx.bin"   # 换成实际镜像；若 skill 1 改过 out，这里同步改
+factory=/path/to/FACTORY_BACKUP_8MB.bin   # 换成实际备份
+image_dir=$(mktemp -d)
+port=/dev/ttyUSB0   # 换成实际串口
+bk_loader_dir=/path/to/bk_loader   # 换成实际烧录库目录
+export workspace lab nuttx_image factory image_dir port bk_loader_dir
+export BK7258_PORT="$port"
+export BK7258_BK_LOADER="$bk_loader_dir"
+```
+
+README 的命令块读取 `lab`、`factory`、`image_dir`、`nuttx_image`、`port`；`catch2.py` 读取 `BK7258_PORT`，`bk_run.py` 读取 `BK7258_BK_LOADER`。
+
+输出：串口出现 `nsh>`，执行 `cpu1 uname -a` 返回 `arm bk7258-devkit`。恢复时原厂 AP 片段校验值一致，烧录后串口回到原厂 `$`。
+
+## 正常流程
+
+1. 确认串口存在且没有程序占用：
+
+```bash
+ls -l "$port"
+fuser -v "$port" || true
+id -nG | grep -qw dialout
+```
+
+`fuser` 有输出时先关闭占用程序（例如 miniterm、catch2 或其他烧录进程）。没有 `dialout` 组时，执行 `sudo usermod -aG dialout "$USER"` 后重新登录。
+
+2. 核对输入：
+
+```bash
+test -s "$nuttx_image"
+test -d "$lab"
+test -f "$factory"
+test -d "$image_dir"
+test -d "$BK7258_BK_LOADER"
+```
+
+README 的打包块会用 `sha256sum -c` 校验 `factory`，必须通过；不一致时停止。
+
+3. 按[板级说明](../../../board/bk7258_devkit/README.md)的“打包和烧录”生成 `full.bin` 和 `ap-only.bin`，并运行镜像校验。校验必须输出 `AP-only update verified`，退出码非 0 时停止。
+
+4. 只把 `ap-only.bin` 写到 AP 分区 `0x2db000`。不要烧 `full.bin`，不要写 CP 或引导程序；README 块中的 `-p "$port"`、`-b 460800`、`-s 0x2db000`、`-i "$image_dir/ap-only.bin"` 必须保持一致。
+
+5. README 块中的 `catch2.py` 退出烧录模式并采集 30 秒日志；它只监听并释放串口，不是交互终端。确认日志出现 `nsh>` 后，在同一个终端执行：
+
+```bash
+python3 -m serial.tools.miniterm "$port" 115200
+```
+
+在提示符下输入 `cpu1 uname -a`；必须返回 `arm bk7258-devkit`，`Ctrl+]` 退出 miniterm。每条发给 NSH 的命令都带 `cpu1 ` 前缀，不带前缀的命令交给原厂控制台；只看到原厂 `$` 或原厂命令回显，不能算进入 NSH。
+
+## 预期证据
+
+- 镜像校验通过，记录 `ap-only.bin` 和 `full.bin` 的 SHA-256。
+- `bk_run.py download` 退出码为 0，日志中有 bootrom 握手成功和写入 AP 分区的内容。
+- `catch2.py` 的日志包含 `nsh>`；miniterm 中 `cpu1 uname -a` 返回 `arm bk7258-devkit`。
+- 恢复原厂后，串口回到原厂 `$`，日志包含 `cpu0 receive the cpu1 boot success event`，原厂 AP 片段校验值一致。
+
+## 失败分支
+
+### 串口不存在或被占用
+
+- 设备不存在时换数据线，确认是 CH340 的 USB 串口，并检查 `/dev/ttyUSB*` 是否出现。
+- `fuser` 显示占用时关闭占用程序；不要同时开两个终端操作同一端口。
+- 权限不足时补齐 `dialout` 组并重新登录。端口不是 `/dev/ttyUSB0` 时，改上面的 `port` 和 `BK7258_PORT`。
+
+### 烧录失败
+
+- 先确认镜像校验通过、`factory` 校验值正确、`nuttx_image` 与当前 CP 配套；不要用 `full.bin` 代替。
+- 查看 `bk_run.py` 是否出现 `[handshake] bootrom ready` 或 `[handshake] bootrom already resident`。没有握手时，确认 CP 仍在运行，然后最多重试一次；连续失败不要反复写，转恢复流程。
+- 出现 `import bkutils` 或找不到 `bk_loader` 时，检查 `BK7258_BK_LOADER`、`bk_loader_dir`、目录中的 `bkutils` 和版本；不要只拷 `bk_loader.py`。
+
+### 启动无输出
+
+- 先看 `/tmp/bootlog.txt` 是否包含 `cpu0 receive the cpu1 boot success event`。没有该行时先查 CP 对 CPU1 的启动握手；有该行但没有 `nsh>` 时查 AP 向量和内核初始化。
+- 按[交接记录](../../../docs/HANDOFF.md)的“这块板的启动依据”，用**同一次构建**的 ELF 比较向量并查 `g_nx_initstate`（`06` 表示进入空闲循环，`08` 表示进入致命错误处理）；只改 CP 的启动标志字节不能建立握手，不能作为修复。无法定位时先刷回原厂 AP，恢复可启动状态后再分析；不要在无输出的板上继续改固件。
+
+### 刷回原厂
+
+1. 准备原厂 AP 片段并校验：
+
+```bash
+set -euo pipefail
+: "${factory:?}" "${image_dir:?}"
+factory_ap="$image_dir/factory-ap-only.bin"
+if [ ! -f "$factory_ap" ]; then
+  dd if="$factory" of="$factory_ap" bs=1 skip=$((0x2db000)) count=$((0x176000)) status=none
+fi
+echo "5d183221537fce4bb4c91b24186d2415d88001d8dde94e89ee83c75fe1c2f4d7  $factory_ap" | sha256sum -c -
+```
+
+校验失败时 `set -e` 会停止，不要继续执行写入。也可以使用[交接记录](../../../docs/HANDOFF.md)中已有的 `factory-ap-only.bin`；校验值必须相同。不要把其他板子的备份或 AP 片段写进来。
+
+2. 用 README 中相同的 `bk_run.py download` 参数，只把 `-i` 换成 `$factory_ap`，地址仍为 `0x2db000`。写入后运行 `catch2.py`，确认原厂 `$` 和 CP 启动日志恢复。
+
+3. 恢复后仍无串口输出时，停止烧录；问题已不在 AP，检查供电、串口和 CP，不要整片擦除。
+
+## 适用边界
+
+- 适用于 BK7258 DevKit R1 的原厂 CP 配合 openvela AP 的场景；换板、换 CP 或分区布局变化后要重新验证。
+- 原厂整片备份是板卡专属数据；恢复必须使用本板备份或其 AP 片段。
+- 只烧 AP 分区；整片擦除、CP 更新和厂商 SDK 烧录不在本 skill 内。串口、烧录库路径和 `bk_loader` 版本以现场为准。
