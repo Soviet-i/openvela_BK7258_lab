@@ -15,7 +15,7 @@
 | `evidence/` | 构建日志、串口日志、xTS 原始输出 |
 | `evidence/r1-nsh-console/` | 最早进入 NSH 的串口摘录 |
 | `evidence/r1-perfbench/` | perfbench 两轮压测结果与原始串口 |
-| `.agents/skills/` | 可复用操作指导 |
+| `.agents/skills/` | 可复用操作指导与脚本 |
 | `docs/` | 设计、方案、经验与报告 |
 
 ## 板级 `board/bk7258_devkit/`

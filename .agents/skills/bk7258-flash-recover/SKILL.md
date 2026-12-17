@@ -10,21 +10,35 @@ description: 用 Beken UART Downloader、pyserial 和 R1 串口把 BK7258 的 nu
 - `nuttx_image`：待烧录的 `nuttx.bin`，由 `bk7258-env-build` 或同版本构建产生，与当前 R1 的原厂 CP 配套。
 - `port`：R1 的 CH340 在虚拟机中通常为 `/dev/ttyUSB0`，用 `ls /dev/ttyUSB*` 确认；控制台为 115200、8N1。
 - `workspace`，本仓在 `$workspace/openvela_BK7258_lab`。
-- `factory`：原厂整片备份，8 MiB，**板卡专属，不能换板使用**；SHA-256 必须是 `3f9e0e41da53f8675225f035cf49df9a3c02498c0746a24fd06ebcbe43cfe39c`。
+- `factory`：原厂整片备份，8 MiB，**板卡专属，不能换板使用**；由用户从本板备份取得；SHA-256 必须是 `3f9e0e41da53f8675225f035cf49df9a3c02498c0746a24fd06ebcbe43cfe39c`。
 - `image_dir`：空目录，用于生成镜像和保存烧录、启动日志。
-- 烧录库目录 `bk_loader_dir`：Beken UART Downloader `bk_flash` v1.1.0.2（含 `bk_loader.py`、`bkutils`、`config`，`bk_loader.py --version` 应为 `v1.1.0.2`）；`bk_run.py` 从该目录导入 `bkutils`，换版本前先验证握手。新机器从团队已验证的虚拟机复制整个目录。
+- 烧录库目录 `bk_loader_dir`：Beken UART Downloader `bk_flash` v1.1.0.2；本 skill 自带源码副本 `scripts/bk_loader/`（含 `bk_loader.py`、`bkutils`、`config`，`bk_loader.py --version` 应为 `v1.1.0.2`）。`bk_run.py` 从该目录导入 `bkutils`，按下面的“准备烧录库”复制，换版本前先验证握手。
 - `python3-serial`、`python3-click`、`python3-yaml`、`psmisc`（`fuser`），由 `bk7258-env-build` 安装。
+
+## 准备烧录库
+
+skill 自带已验证的 `scripts/bk_loader/`。在仓库根执行：
+
+```bash
+mkdir -p "$HOME/tools/bk_loader"
+cp -a .agents/skills/bk7258-flash-recover/scripts/bk_loader/. "$HOME/tools/bk_loader/"
+python3 "$HOME/tools/bk_loader/bk_loader.py" --version
+```
+
+看到 `v1.1.0.2` 后，用 `bk_loader_dir="$HOME/tools/bk_loader"`。不复制也可以，直接把 `bk_loader_dir` 指向 skill 内的 `scripts/bk_loader` 的绝对路径。这个目录只有源码，运行日志和缓存没有复制。
+
+`docs/path/local.md` 记录当前开发机路径；换机器时不要把其中的绝对路径当成自己的，按本机实际路径设置 `workspace` 和 `factory`。
 
 在 `$workspace` 下用同一个 shell 设置变量，并在同一 shell 中执行 README 的命令块；不要拆到两个终端。
 
 ```bash
-workspace="<虚拟机工作区>"   # 取 docs/path/local.md
+workspace="<虚拟机工作区>"   # 本机实际路径；示例见 docs/path/local.md
 lab="$workspace/openvela_BK7258_lab"
 nuttx_image="$workspace/cmake_out/r1_nsh_perf/nuttx.bin"   # 换成实际镜像；若 skill 1 改过 out，这里同步改
-factory="<原厂备份>"   # 取 docs/path/local.md
+factory="<原厂备份>"   # 本机实际路径；示例见 docs/path/local.md
 image_dir=$(mktemp -d)
 port=/dev/ttyUSB0   # 换成实际串口
-bk_loader_dir="<烧录库>"   # 取 docs/path/local.md
+bk_loader_dir="$HOME/tools/bk_loader"   # 由 skill 的 scripts/bk_loader 拷贝到这里
 export workspace lab nuttx_image factory image_dir port bk_loader_dir
 export BK7258_PORT="$port"
 export BK7258_BK_LOADER="$bk_loader_dir"
