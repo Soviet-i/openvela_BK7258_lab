@@ -43,7 +43,7 @@
 | `docs/reference/课程实验指导手册.md` | 课程验收要求、xTS 子集与评分表 |
 | `docs/path/local.example.md` | 本机路径模板，复制为同目录 `local.md` 后填写 |
 
-## 同级参考仓库
+## 参考仓库
 
 以下目录在 openvela 工作区之外，仅供阅读，不进本仓、不参与编译。
 
