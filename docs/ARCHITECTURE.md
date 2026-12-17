@@ -13,6 +13,7 @@
 | `tools/build_image/` | 生成 BK7258 CRC 烧录镜像的脚本与自测 |
 | `tools/bringup/` | 虚拟机串口、烧录与启动诊断工具 |
 | `evidence/` | 构建日志、串口日志、xTS 原始输出 |
+| `evidence/r1-perfbench/` | perfbench 两轮压测结果与原始串口 |
 | `.agents/skills/` | 可复用操作指导 |
 | `docs/` | 设计、方案、经验与报告 |
 
@@ -36,7 +37,6 @@
 | --- | --- |
 | `docs/ARCHITECTURE.md` | 本索引 |
 | `docs/PROVENANCE.md` | 代码来源、提交号与许可 |
-| `docs/PERFBENCH-TEST.md` | perfbench 两轮真板结果、重复性判断与复算入口 |
 | `docs/experience/bk7258-r1-bringup.md` | CP/AP 启动、握手和诊断经验 |
 | `docs/BK7258-实时图像通路优化方案.md` | 项目方案：基础通路、双屏、摄像头、性能优化 |
 | `docs/reference/课程实验指导手册.md` | 课程验收要求、xTS 子集与评分表 |

@@ -1,6 +1,6 @@
 # perfbench 测试结果
 
-2026-12-10 在 BK7258 DevKit R1 上通过原厂 CP 串口跑了两轮 `perfbench all 1805`。每轮先做 10 次软件复位启动测试，再用同一次负载测调度、片上 RAM 拷贝和 1805 秒内存分配；固件未启用编译优化。原始主机事件和串口字节流见 [events.txt](../evidence/r1-perfbench/events.txt)、[console.uart](../evidence/r1-perfbench/console.uart)。
+2026-12-10 在 BK7258 DevKit R1 上通过原厂 CP 串口跑了两轮 `perfbench all 1805`。每轮先做 10 次软件复位启动测试，再用同一次负载测调度、片上 RAM 拷贝和 1805 秒内存分配；固件未启用编译优化。原始主机事件和串口字节流见 [events.txt](events.txt)、[console.uart](console.uart)。
 
 当前 perfbench 测的是启动、调度、内存和拷贝四项，混合压测 `stress` 尚未实现。
 
