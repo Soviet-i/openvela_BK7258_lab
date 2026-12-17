@@ -11,5 +11,7 @@ Thumbs.db
 .tmp_*
 .vm_known_hosts
 .ssh_*
+# 本机路径参数，每台电脑各自填写
+/docs/path/local.md
 # Full factory UART captures include the board's Bluetooth address.
 /evidence/r1-perfbench/console.uart

@@ -41,6 +41,7 @@
 | `docs/experience/bk7258-r1-bringup.md` | CP/AP 启动、握手和诊断经验 |
 | `docs/BK7258-实时图像通路优化方案.md` | 项目方案：基础通路、双屏、摄像头、性能优化 |
 | `docs/reference/课程实验指导手册.md` | 课程验收要求、xTS 子集与评分表 |
+| `docs/path/local.example.md` | 本机路径模板，复制为同目录 `local.md` 后填写 |
 
 ## 同级参考仓库
 

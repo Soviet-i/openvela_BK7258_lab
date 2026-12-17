@@ -32,21 +32,21 @@
 
 ## 编译环境（Ubuntu 虚拟机）
 
-openvela 只能在 Linux 上编译，本项目的编译机是课程实验一装好的 VMware 虚拟机。
+openvela 只能在 Linux 上编译，本项目的编译机是课程实验一装好的 VMware 虚拟机。本机的虚拟机配置和 SSH 登录在 `docs/path/local.md`。
 
 | 项 | 值 |
 | --- | --- |
-| 虚拟机配置 | `D:\VMs\Ubuntu_22.04_VM_openvela_t113s3\Ubuntu_22.04_VM_LinuxVMImages.COM.vmx` |
+| 虚拟机配置 | `<虚拟机配置>` |
 | 系统 | Ubuntu 22.04，4 vCPU / 8 GB 内存（手册建议 16 GB，编译时把 `-j` 调低） |
-| 网络 | VMware NAT，SSH 地址 `192.168.40.128`，用户名 `ubuntu`（DHCP 分配，重启后可能变化） |
+| 网络 | VMware NAT，SSH 登录 `<SSH 登录>`（DHCP 分配，重启后可能变化） |
 | 已有工程 | `~/vela-opensource/`，实验一用于 Allwinner T113-S3，本项目不改动、不复用 |
 | 本项目工作区 | 在虚拟机内另建目录拉取，克隆本仓到工作区根下 `openvela_BK7258_lab/` |
 
 在 Windows 侧操作虚拟机：
 
 ```bash
-ssh ubuntu@192.168.40.128 '<命令>'                    # 执行命令
-scp -r <本地文件> ubuntu@192.168.40.128:~/<路径>       # 传文件
+ssh <SSH 登录> '<命令>'                    # 执行命令
+scp -r <本地文件> <SSH 登录>:~/<路径>       # 传文件
 ```
 
 SSH 走密钥免密登录。本机 `~/.ssh` 在工作区外不可写，连接时加 `-o UserKnownHostsFile=<工作区内文件>` 指定已知主机文件。虚拟机内执行 `hostname -I` 可取当前地址。
