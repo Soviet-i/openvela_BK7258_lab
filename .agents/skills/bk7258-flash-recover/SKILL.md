@@ -18,13 +18,13 @@ description: 用 Beken UART Downloader、pyserial 和 R1 串口把 BK7258 的 nu
 在 `$workspace` 下用同一个 shell 设置变量，并在同一 shell 中执行 README 的命令块；不要拆到两个终端。
 
 ```bash
-workspace="$HOME/bk7258-ws"   # 换成实际工作区
+workspace="<虚拟机工作区>"   # 取 docs/path/local.md
 lab="$workspace/openvela_BK7258_lab"
 nuttx_image="$workspace/cmake_out/r1_nsh_perf/nuttx.bin"   # 换成实际镜像；若 skill 1 改过 out，这里同步改
-factory=/path/to/FACTORY_BACKUP_8MB.bin   # 换成实际备份
+factory="<原厂备份>"   # 取 docs/path/local.md
 image_dir=$(mktemp -d)
 port=/dev/ttyUSB0   # 换成实际串口
-bk_loader_dir=/path/to/bk_loader   # 换成实际烧录库目录
+bk_loader_dir="<烧录库>"   # 取 docs/path/local.md
 export workspace lab nuttx_image factory image_dir port bk_loader_dir
 export BK7258_PORT="$port"
 export BK7258_BK_LOADER="$bk_loader_dir"

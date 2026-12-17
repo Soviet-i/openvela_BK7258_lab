@@ -8,7 +8,7 @@ description: 在 Ubuntu 22.04 上用 git、repo、git-lfs 和 CMake 拉取 BK725
 ## 输入
 
 - 可登录的 Ubuntu 22.04 编译机（物理机或 VMware 虚拟机）；手册建议 16 GB 内存，本项目的 8 GB 虚拟机编译时用 `-j3`，可用磁盘至少 40 GB。
-- 工作区路径 `workspace`，例如 `$HOME/bk7258-ws`，目录应为空或不存在。
+- 工作区路径 `workspace`，取 `docs/path/local.md` 的“虚拟机工作区”，目录应为空或不存在。
 - 构建目录 `out`，默认 `cmake_out/r1_nsh_perf`；改目录时后续命令同步使用。
 - 仓库 `https://github.com/Soviet-i/openvela_BK7258_lab.git`，分支 `main`。
 
@@ -32,7 +32,7 @@ repo --version
 2. 用本仓清单初始化工作区，不要用 openvela 官方清单代替：
 
 ```bash
-workspace="$HOME/bk7258-ws"   # 换成实际工作区
+workspace="<虚拟机工作区>"   # 取 docs/path/local.md
 out=cmake_out/r1_nsh_perf     # 换构建目录时同步改
 mkdir -p "$workspace"
 cd "$workspace"

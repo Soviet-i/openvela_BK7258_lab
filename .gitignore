@@ -15,3 +15,4 @@ Thumbs.db
 /docs/path/local.md
 # Full factory UART captures include the board's Bluetooth address.
 /evidence/r1-perfbench/console.uart
+/docs/tmp_dont_see.md
