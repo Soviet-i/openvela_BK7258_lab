@@ -24,7 +24,11 @@
 
 ## 修改代码后请使用Git
 - 优先从本质、架构层面考虑问题，而非底层细节。请采用最小、最有效的修改方案进行修改，而不是堆砌代码
-- 完成后请使用git，用`git add -A && git commit -m "关键决策说明"`来commit，失败后立刻用`git revert <commit-id>`或`git restore <出错文件>`回滚
+- 开发改动使用 `feature/<组号>-<简述>` 分支（如 `feature/g03-dma-desc-boundary`）；只小幅修改文档之类的改动不必新建分支
+- 每次提交应可独立编译，避免“最后一次性提交”
+- 涉及公共驱动（`nuttx/drivers`、`arch/`）的修改，必须在提交说明中列出可能受影响的其他开发板及回归范围
+- 不得提交包含本机绝对路径、密钥、明文账号的代码或日志
+- 完成后请使用git，用`git add -A && git commit -m "[模块] 简述"`来commit，提交信息如 `[bk7258_uart] 修正早期串口时钟配置`；失败后立刻用`git revert <commit-id>`或`git restore <出错文件>`回滚
 - **DEBUG失败一定要用git完全回滚本次修改！恢复到干净状态重试，不要留下任何无效补丁，保持代码简洁**
 
 ## 编译环境（Ubuntu 虚拟机）
