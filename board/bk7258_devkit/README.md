@@ -53,7 +53,7 @@ python3 -u "$lab/tools/bringup/bk_run.py" download \
 BK7258_PORT="$port" python3 "$lab/tools/bringup/catch2.py"
 ```
 
-`catch2.py` 让芯片退出烧录模式，采集 30 秒日志后释放串口。板子的验证记录和恢复入口见[现场交接](../../docs/HANDOFF.md)。
+`catch2.py` 让芯片退出烧录模式，采集 30 秒日志后释放串口。板子的测试结果、启动诊断和恢复入口见 [perfbench 测试结果](../../docs/PERFBENCH-TEST.md)、[启动经验](../../docs/experience/bk7258-r1-bringup.md)、[烧录和恢复 skill](../../.agents/skills/bk7258-flash-recover/SKILL.md)。
 
 在原厂串口运行 `cpu1 perfbench all 3` 可短测四项；最后的数字是内存负载秒数，省略时为 1800。
 要做两轮完整验收，先退出串口终端，再在虚拟机运行：

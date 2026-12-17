@@ -1,6 +1,5 @@
 BK7258 DevKit R1 v1.1 / USB 串口 115200 8N1
 两次从 bootrom 启动同一 AP。以下为原始串口的选行，去掉 ANSI 控制符和空行。
-原始文件位置见 docs/HANDOFF.md。
 
 boot1.uart  SHA256 d4cd541c7ab1ed02517ec4b947d93e3dd1a6218dba0f9218e5fff352d703775d
 PWC: CPU1 boot-ready acknowledged by CP transport

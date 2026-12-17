@@ -99,7 +99,7 @@ python3 -m serial.tools.miniterm "$port" 115200
 ### 启动无输出
 
 - 先看 `/tmp/bootlog.txt` 是否包含 `cpu0 receive the cpu1 boot success event`。没有该行时先查 CP 对 CPU1 的启动握手；有该行但没有 `nsh>` 时查 AP 向量和内核初始化。
-- 按[交接记录](../../../docs/HANDOFF.md)的“这块板的启动依据”，用**同一次构建**的 ELF 比较向量并查 `g_nx_initstate`（`06` 表示进入空闲循环，`08` 表示进入致命错误处理）；只改 CP 的启动标志字节不能建立握手，不能作为修复。无法定位时先刷回原厂 AP，恢复可启动状态后再分析；不要在无输出的板上继续改固件。
+- 按[启动经验](../../../docs/experience/bk7258-r1-bringup.md)的“启动依据”，用**同一次构建**的 ELF 比较向量并查 `g_nx_initstate`（`06` 表示进入空闲循环，`08` 表示进入致命错误处理）；只改 CP 的启动标志字节不能建立握手，不能作为修复。无法定位时先刷回原厂 AP，恢复可启动状态后再分析；不要在无输出的板上继续改固件。
 
 ### 刷回原厂
 
@@ -115,7 +115,7 @@ fi
 echo "5d183221537fce4bb4c91b24186d2415d88001d8dde94e89ee83c75fe1c2f4d7  $factory_ap" | sha256sum -c -
 ```
 
-校验失败时 `set -e` 会停止，不要继续执行写入。也可以使用[交接记录](../../../docs/HANDOFF.md)中已有的 `factory-ap-only.bin`；校验值必须相同。不要把其他板子的备份或 AP 片段写进来。
+校验失败时 `set -e` 会停止，不要继续执行写入。已有的、校验值相同的原厂 AP 片段也可直接使用。不要把其他板子的备份或 AP 片段写进来。
 
 2. 用 README 中相同的 `bk_run.py download` 参数，只把 `-i` 换成 `$factory_ap`，地址仍为 `0x2db000`。写入后运行 `catch2.py`，确认原厂 `$` 和 CP 启动日志恢复。
 
