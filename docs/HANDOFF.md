@@ -11,9 +11,7 @@
 - 本轮镜像、ELF 和烧录日志在 `~/flashdump/perfbench.N3586F/w1.Yn9bvw/`，其中 `acceptance/` 存放原始串口与主机时间记录。AP 烧录文件的 SHA-256 为 `85eb8e10cf3b1a2875cf1ca742f5a203bb1fa495345e5a1b9c1353c09fcf9ae1`。
 - 可回退的最小 NSH 镜像为 `~/flashdump/nsh-shell.ir246z/accepted/ap-only.bin`，SHA-256 为 `41d8c485dd6fd04b496dd2b45f41213011d854c4fef29f8de9e83a42b72a07af`。
 
-[两轮实测事件](../evidence/r1-perfbench/events.txt)记录了共 20 次软件复位和两次长测。每轮校验并释放 224512 个内存块；主机分别观察到 1805.472 秒和 1805.477 秒的内存负载。两轮都返回 0，随后 `ps`、`free` 和带不同标记的 `echo` 均由 NSH 执行。原始 `console.uart` 共 84385 字节，SHA-256 为 `19a4a74c46e8676e9af72a2a779b3cd31596e280318a717786a381a01e8dd6a6`。
-
-按第一轮为基准复算，81 个比较项中 23 个偏差达到或超过 5%：7 个分配耗时峰值、10 个带载空闲块快照、6 个调度指标。交互和持续负载已通过，性能重复性门槛未通过。长测结束后单独连续两次跑调度的串口记录在同级 `postcheck/`。
+两轮实测结果、原始记录和复算方式见[perfbench 测试结果](PERFBENCH-TEST.md)。长测结束后单独连续两次跑调度的串口记录在同级 `postcheck/`。
 
 需要操作板子时，先确认没有别的程序占用串口。在虚拟机运行
 `python3 -m serial.tools.miniterm /dev/ttyUSB0 115200` 即可接入，`Ctrl+]` 退出。

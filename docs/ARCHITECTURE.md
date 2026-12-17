@@ -37,6 +37,7 @@
 | `docs/ARCHITECTURE.md` | 本索引 |
 | `docs/PROVENANCE.md` | 代码来源、提交号与许可 |
 | `docs/HANDOFF.md` | 实板现场、串口证据、原厂恢复入口 |
+| `docs/PERFBENCH-TEST.md` | perfbench 两轮真板结果、重复性判断与复算入口 |
 | `docs/BK7258-实时图像通路优化方案.md` | 项目方案：基础通路、双屏、摄像头、性能优化 |
 | `docs/reference/课程实验指导手册.md` | 课程验收要求、xTS 子集与评分表 |
 
