@@ -10,10 +10,15 @@ description: 用 Beken UART Downloader、pyserial 和 R1 串口把 BK7258 的 nu
 - `nuttx_image`：待烧录的 `nuttx.bin`，由 `bk7258-env-build` 或同版本构建产生，与当前 R1 的原厂 CP 配套。
 - `port`：R1 的 CH340 在虚拟机中通常为 `/dev/ttyUSB0`，用 `ls /dev/ttyUSB*` 确认；控制台为 115200、8N1。
 - `workspace`，本仓在 `$workspace/openvela_BK7258_lab`。
-- `factory`：原厂整片备份，8 MiB，**板卡专属，不能换板使用**；由用户从本板备份取得；SHA-256 必须是 `3f9e0e41da53f8675225f035cf49df9a3c02498c0746a24fd06ebcbe43cfe39c`。
+- `factory`：原厂整片备份，8 MiB，**板卡专属，不能换板使用**；获取方式见下面“原厂备份”；作者同板备份的 SHA-256 必须是 `3f9e0e41da53f8675225f035cf49df9a3c02498c0746a24fd06ebcbe43cfe39c`。
 - `image_dir`：空目录，用于生成镜像和保存烧录、启动日志。
 - 烧录库目录 `bk_loader_dir`：Beken UART Downloader `bk_flash` v1.1.0.2；本 skill 自带源码副本 `scripts/bk_loader/`（含 `bk_loader.py`、`bkutils`、`config`，`bk_loader.py --version` 应为 `v1.1.0.2`）。`bk_run.py` 从该目录导入 `bkutils`，按下面的“准备烧录库”复制，换版本前先验证握手。
 - `python3-serial`、`python3-click`、`python3-yaml`、`psmisc`（`fuser`），由 `bk7258-env-build` 安装。
+
+## 原厂备份
+
+- 与项目作者使用同一块板：从[网盘](https://pan.baidu.com/s/1ZPFRCJt3ZmDj_XmxPWBOdQ?pwd=1234)下载 `FACTORY_BACKUP_8MB.bin`（提取码 `1234`），或向作者索取，放入 `~/flashdump/`。
+- 使用其他板：自行备份本板的整片 8 MiB 镜像，放入 `~/flashdump/`，并将 `factory` 指向该文件；不能使用上面的备份。本 skill 和板级 README 里的固定校验值只对应作者的板子，换板后按本板备份核对。
 
 ## 准备烧录库
 
