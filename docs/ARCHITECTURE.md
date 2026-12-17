@@ -13,6 +13,7 @@
 | `tools/build_image/` | 生成 BK7258 CRC 烧录镜像的脚本与自测 |
 | `tools/bringup/` | 虚拟机串口、烧录与启动诊断工具 |
 | `evidence/` | 构建日志、串口日志、xTS 原始输出 |
+| `evidence/r1-nsh-console/` | 最早进入 NSH 的串口摘录 |
 | `evidence/r1-perfbench/` | perfbench 两轮压测结果与原始串口 |
 | `.agents/skills/` | 可复用操作指导 |
 | `docs/` | 设计、方案、经验与报告 |

@@ -1,6 +1,6 @@
 # BK7258 R1 上电启动经验
 
-板上是原厂 CPU0（CP）和带 perfbench 的 openvela CPU1（AP）。构建、烧录和交互步骤见[板级说明](../../board/bk7258_devkit/README.md)，恢复原厂 AP 见[烧录和恢复 skill](../../.agents/skills/bk7258-flash-recover/SKILL.md)，两轮实测结果见[perfbench 测试结果](../../evidence/r1-perfbench/README.md)。最早的 NSH 交互记录见[串口摘录](../../evidence/r1-nsh-console.txt)。
+板上是原厂 CPU0（CP）和带 perfbench 的 openvela CPU1（AP）。构建、烧录和交互步骤见[板级说明](../../board/bk7258_devkit/README.md)，恢复原厂 AP 见[烧录和恢复 skill](../../.agents/skills/bk7258-flash-recover/SKILL.md)，两轮实测结果见[perfbench 测试结果](../../evidence/r1-perfbench/README.md)。最早的 NSH 交互记录见[串口摘录](../../evidence/r1-nsh-console/console.txt)。
 
 ## 启动依据
 
