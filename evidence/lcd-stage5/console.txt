@@ -1,0 +1,74 @@
+Date: 2026-12-18
+Config: cmake_out/r1_ui (CONFIG_LCD=y, CONFIG_LCD_DEV=y,
+        CONFIG_BK7258_LCD=y, CONFIG_BK7258_LCD_SPI_CLK_DIV=3,
+        CONFIG_GRAPHICS_LVGL=y, CONFIG_LV_USE_NUTTX=y,
+        CONFIG_LV_USE_NUTTX_LCD=y, CONFIG_LV_NUTTX_LCD_CUSTOM_BUFFER=y,
+        CONFIG_LV_NUTTX_LCD_BUFFER_SIZE=16, CONFIG_LV_USE_CLIB_MALLOC=y,
+        CONFIG_EXAMPLES_LCDUI=y)
+Image: ap-only.bin flashed at 0x2db000 against FACTORY_BACKUP_8MB.bin
+       FLASH 244032 B / RAM 35336 B
+
+Boot excerpt:
+lcd: GC9D01 left panel initialized (bit-bang)
+lcd: GC9D01 right panel initialized (SPI1)
+BK7258 LCD /dev/lcd0 registered
+BK7258 LCD /dev/lcd1 registered
+NuttShell (NSH)
+nsh>
+
+Serial commands (factory CP shell, commands forwarded with cpu1 prefix):
+### cpu1 lcdtest info
+lcd0: 160x160 fmt=11 nplanes=1 bpp=16 putarea=yes putrun=yes getrun=yes power=0
+### cpu1 lcdtest -d 1 info
+lcd1: 160x160 fmt=11 nplanes=1 bpp=16 putarea=yes putrun=yes getrun=yes power=0
+### cpu1 lcdui 10
+lcdui: /dev/lcd0 (left, bit-bang) lcd=0x28063448 /dev/lcd1 (right, SPI1) lcd=0x2806b3e0 duration=10s
+lcdui: lcd0 (left) initial refresh 1727.3 ms
+lcdui: lcd1 (right) initial refresh 416.3 ms
+lcdui: done after 10s, left_updates=9 [interval 1010..1010 ms], right_updates=9 [interval 1010..1010 ms]
+### cpu1 cat /proc/meminfo
+      total       used       free    maxused    maxfree  nused  nfree name
+      77304      20440      56864      53616      55432     41      2 Umem
+### cpu1 lcdtest calib
+lcdtest: setpower(1) -> 0
+lcdtest: setpower(1) -> 0
+lcdtest: solid 0x0000 done (0)
+lcdtest: solid 0x0000 done (0)
+lcdtest: calib ring on /dev/lcd0, radius on /dev/lcd1, hold 700 ms
+lcdtest: calib radius=40
+lcdtest: calib radius=42
+lcdtest: calib radius=44
+lcdtest: calib radius=46
+lcdtest: calib radius=48
+lcdtest: calib radius=50
+lcdtest: calib radius=52
+lcdtest: calib radius=54
+lcdtest: calib radius=56
+lcdtest: calib radius=58
+lcdtest: calib radius=60
+lcdtest: calib radius=62
+lcdtest: calib radius=64
+lcdtest: calib radius=66
+lcdtest: calib radius=68
+lcdtest: calib radius=70
+lcdtest: calib radius=72
+lcdtest: calib radius=74
+lcdtest: calib radius=76
+lcdtest: calib radius=78
+lcdtest: calib radius=80
+lcdtest: calib done (0)
+
+Notes:
+- Physical left/right mapping corrected: /dev/lcd0 is the physical left
+  panel (bit-bang on P22/P24) and /dev/lcd1 is the physical right panel
+  (SPI1 on P2/P4).  The previous mapping was inverted relative to the
+  front view of the R1 board.
+- lcdui now uses 1000 ms for both displays, starts its uptime clock after
+  both initial refreshes, and keeps all widgets inside the circular safe
+  area.  Measured callback intervals were 1010 ms on both displays.
+- lcdtest calib expands the left-screen ring from r=40 to r=80 in 2 px
+  steps and prints the radius on the right screen; it holds each radius
+  for 700 ms by default and repeats the radius over serial.
+- Touch: the R1 dual-screen assembly uses two 12-pin display-only GC9D01
+  connectors; reference hardware notes record "双屏方案无触摸", with the
+  touch signals present only on the single-screen 24-pin variant.

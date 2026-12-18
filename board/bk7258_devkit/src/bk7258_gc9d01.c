@@ -270,7 +270,7 @@ static void lcd_gpio_set_second_func(int pin, uint32_t func)
 
   /* Drive capacity 1 on SCK (matches the reference SPI pin mux). */
 
-  if (pin == BK7258_BOARD_LCD_LEFT_SCLK_PIN)
+  if (pin == BK7258_BOARD_LCD_RIGHT_SCLK_PIN)
     {
       cfg &= ~(3u << 8);
       cfg |= (1u << 8);
@@ -339,8 +339,8 @@ static int lcd_spi_hw_init(FAR struct bk7258_lcd_s *priv)
   uint32_t readback;
   uint32_t div = CONFIG_BK7258_LCD_SPI_CLK_DIV;
 
-  if (BK7258_BOARD_LCD_LEFT_SCLK_PIN != 2 ||
-      BK7258_BOARD_LCD_LEFT_MOSI_PIN != 4)
+  if (BK7258_BOARD_LCD_RIGHT_SCLK_PIN != 2 ||
+      BK7258_BOARD_LCD_RIGHT_MOSI_PIN != 4)
     {
       return -EINVAL;
     }
@@ -1143,7 +1143,11 @@ int board_lcd_initialize(void)
 
       lcd_pins_setup(priv, &g_panel_pins[devno]);
 
-      if (devno == 0)
+      /* The right panel is wired to SPI1 on P2/P4; the left panel is
+       * bit-banged on P22/P24.
+       */
+
+      if (devno == 1)
         {
           ret = lcd_spi_hw_init(priv);
           if (ret < 0)
