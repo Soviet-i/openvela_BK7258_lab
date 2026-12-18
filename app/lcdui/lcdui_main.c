@@ -8,6 +8,7 @@
 
 #include <errno.h>
 #include <fcntl.h>
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -184,14 +185,17 @@ static void ui_track_interval(uint32_t now, uint32_t updates,
   *last_ms = now;
 }
 
-static void ui_update_left(void)
+static void ui_update_left(bool track)
 {
   uint32_t uptime = ui_uptime_s();
   char text[16];
 
-  ui_track_interval(lv_tick_get(), g_ui.left_updates,
-                    &g_ui.left_last_ms, &g_ui.left_min_interval,
-                    &g_ui.left_max_interval);
+  if (track)
+    {
+      ui_track_interval(lv_tick_get(), g_ui.left_updates,
+                        &g_ui.left_last_ms, &g_ui.left_min_interval,
+                        &g_ui.left_max_interval);
+    }
 
   g_ui.color_idx = (g_ui.color_idx + 1U) %
                    (uint32_t)(sizeof(g_palette) / sizeof(g_palette[0]));
@@ -204,15 +208,18 @@ static void ui_update_left(void)
   g_ui.left_updates++;
 }
 
-static void ui_update_right(void)
+static void ui_update_right(bool track)
 {
   uint32_t uptime = ui_uptime_s();
   char text[16];
   int32_t value = (int32_t)((uptime * 5U) % 100U);
 
-  ui_track_interval(lv_tick_get(), g_ui.right_updates,
-                    &g_ui.right_last_ms, &g_ui.right_min_interval,
-                    &g_ui.right_max_interval);
+  if (track)
+    {
+      ui_track_interval(lv_tick_get(), g_ui.right_updates,
+                        &g_ui.right_last_ms, &g_ui.right_min_interval,
+                        &g_ui.right_max_interval);
+    }
 
   snprintf(text, sizeof(text), "UP %04us", (unsigned)uptime);
   lv_label_set_text(g_ui.right_uptime, text);
@@ -224,13 +231,13 @@ static void ui_update_right(void)
 static void ui_left_timer_cb(lv_timer_t *timer)
 {
   (void)timer;
-  ui_update_left();
+  ui_update_left(true);
 }
 
 static void ui_right_timer_cb(lv_timer_t *timer)
 {
   (void)timer;
-  ui_update_right();
+  ui_update_right(true);
 }
 
 static int ui_power_on(const char *path)
@@ -301,6 +308,7 @@ int main(int argc, char *argv[])
   struct timespec t0;
   struct timespec t1;
   uint32_t loop_start;
+  uint32_t done_ms;
   int seconds = CONFIG_EXAMPLES_LCDUI_DURATION;
 
   if (argc > 2)
@@ -369,16 +377,20 @@ int main(int argc, char *argv[])
          "/dev/lcd1 (right, SPI1) lcd=%p duration=%ds\n",
          (void *)g_ui.left, (void *)g_ui.right, seconds);
 
-  clock_gettime(CLOCK_MONOTONIC, &t0);
-  lv_refr_now(g_ui.left);
-  clock_gettime(CLOCK_MONOTONIC, &t1);
-  printf("lcdui: lcd0 (left) initial refresh %.1f ms\n",
-         timespec_ms(&t0, &t1));
+  /* Refresh the fast SPI1 right display first so it shows UP 0000s
+   * promptly; the bit-bang left panel follows with its slower full scan.
+   */
 
   clock_gettime(CLOCK_MONOTONIC, &t0);
   lv_refr_now(g_ui.right);
   clock_gettime(CLOCK_MONOTONIC, &t1);
   printf("lcdui: lcd1 (right) initial refresh %.1f ms\n",
+         timespec_ms(&t0, &t1));
+
+  clock_gettime(CLOCK_MONOTONIC, &t0);
+  lv_refr_now(g_ui.left);
+  clock_gettime(CLOCK_MONOTONIC, &t1);
+  printf("lcdui: lcd0 (left) initial refresh %.1f ms\n",
          timespec_ms(&t0, &t1));
   fflush(stdout);
 
@@ -407,9 +419,24 @@ int main(int argc, char *argv[])
       usleep((idle > 0U ? idle : 5U) * 1000U);
     }
 
+  done_ms = lv_tick_get() - loop_start;
+
+  /* Paint one final frame at exactly the requested duration so a 10 s run
+   * ends on UP 0010s instead of stopping at the last 1 s timer tick.
+   */
+
+  if (seconds > 0)
+    {
+      g_ui.start_ms = lv_tick_get() - (uint32_t)seconds * 1000U;
+      ui_update_left(false);
+      ui_update_right(false);
+      lv_refr_now(g_ui.left);
+      lv_refr_now(g_ui.right);
+    }
+
   printf("lcdui: done after %us, left_updates=%u [interval %u..%u ms], "
          "right_updates=%u [interval %u..%u ms]\n",
-         (unsigned)((lv_tick_get() - loop_start) / 1000U),
+         (unsigned)(done_ms / 1000U),
          (unsigned)g_ui.left_updates,
          (unsigned)(g_ui.left_updates > 1U ? g_ui.left_min_interval : 0U),
          (unsigned)(g_ui.left_updates > 1U ? g_ui.left_max_interval : 0U),

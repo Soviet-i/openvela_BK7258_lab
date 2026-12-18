@@ -22,6 +22,7 @@
 | `evidence/lcd-stage3/` | 双屏 LVGL 界面与刷新、内存测试输出 |
 | `evidence/lcd-stage4/` | 界面性能实验与 lcdtest 修复验证输出 |
 | `evidence/lcd-stage5/` | 圆形屏幕校准、左右屏映射与 1 秒同步刷新验证输出 |
+| `evidence/lcd-stage6/` | 界面最终帧与单窗口圆环校准验证输出 |
 | `.agents/skills/` | 可复用操作指导与脚本 |
 | `docs/` | 设计、方案、经验与报告 |
 
