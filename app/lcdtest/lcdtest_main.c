@@ -8,6 +8,7 @@
 
 #include <errno.h>
 #include <fcntl.h>
+#include <pthread.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -422,6 +423,218 @@ static int lcd_timing(int fd, int frames)
   return ret;
 }
 
+#define DUAL_BAND_ROWS 16
+
+struct dual_ctx_s
+{
+  int fd;
+  fb_coord_t width;
+  fb_coord_t height;
+  uint8_t *band;
+  int frames;
+  double elapsed_ms;
+  int ret;
+};
+
+static void fill_dual_band(uint8_t *band, size_t bytes, uint16_t color)
+{
+  size_t i;
+
+  for (i = 0; i < bytes; i += 2)
+    {
+      band[i] = (uint8_t)(color & 0xff);
+      band[i + 1] = (uint8_t)(color >> 8);
+    }
+}
+
+static void *dual_thread(void *arg)
+{
+  struct dual_ctx_s *ctx = (struct dual_ctx_s *)arg;
+  struct timespec start;
+  struct timespec end;
+  int frame;
+  int y;
+
+  ctx->ret = 0;
+  clock_gettime(CLOCK_MONOTONIC, &start);
+
+  for (frame = 0; frame < ctx->frames && ctx->ret == 0; frame++)
+    {
+      for (y = 0; y < ctx->height; y += DUAL_BAND_ROWS)
+        {
+          fb_coord_t rows = ctx->height - y;
+
+          if (rows > DUAL_BAND_ROWS)
+            {
+              rows = DUAL_BAND_ROWS;
+            }
+
+          ctx->ret = put_band(ctx->fd, y, y + rows - 1, ctx->band,
+                              ctx->width);
+          if (ctx->ret < 0)
+            {
+              break;
+            }
+        }
+    }
+
+  clock_gettime(CLOCK_MONOTONIC, &end);
+  ctx->elapsed_ms =
+      (double)(end.tv_sec - start.tv_sec) * 1000.0 +
+      (double)(end.tv_nsec - start.tv_nsec) / 1.0e6;
+  return NULL;
+}
+
+static int lcd_dual(int right_frames)
+{
+  struct fb_videoinfo_s vinfo_left;
+  struct fb_videoinfo_s vinfo_right;
+  struct dual_ctx_s left;
+  struct dual_ctx_s right;
+  struct timespec start;
+  struct timespec end;
+  pthread_t tid_left;
+  pthread_t tid_right;
+  size_t left_bytes;
+  size_t right_bytes;
+  double wall_ms;
+  int fd_left;
+  int fd_right;
+  int err;
+  int ret = 0;
+  bool left_started = false;
+  bool right_started = false;
+
+  if (right_frames <= 0)
+    {
+      right_frames = 10;
+    }
+
+  fd_left = lcd_open(0);
+  if (fd_left < 0)
+    {
+      return -1;
+    }
+
+  fd_right = lcd_open(1);
+  if (fd_right < 0)
+    {
+      close(fd_left);
+      return -1;
+    }
+
+  lcd_show_power(fd_left, 1);
+  lcd_show_power(fd_right, 1);
+
+  memset(&vinfo_left, 0, sizeof(vinfo_left));
+  memset(&vinfo_right, 0, sizeof(vinfo_right));
+  ret = ioctl(fd_left, LCDDEVIO_GETVIDEOINFO,
+              (unsigned long)&vinfo_left);
+  if (ret >= 0)
+    {
+      ret = ioctl(fd_right, LCDDEVIO_GETVIDEOINFO,
+                  (unsigned long)&vinfo_right);
+    }
+
+  if (ret < 0)
+    {
+      close(fd_right);
+      close(fd_left);
+      return ret;
+    }
+
+  left_bytes = (size_t)vinfo_left.xres * DUAL_BAND_ROWS * 2;
+  right_bytes = (size_t)vinfo_right.xres * DUAL_BAND_ROWS * 2;
+  memset(&left, 0, sizeof(left));
+  memset(&right, 0, sizeof(right));
+  left.band = malloc(left_bytes);
+  right.band = malloc(right_bytes);
+  if (left.band == NULL || right.band == NULL)
+    {
+      printf("lcdtest: no memory for dual bands\n");
+      free(left.band);
+      free(right.band);
+      close(fd_right);
+      close(fd_left);
+      return -ENOMEM;
+    }
+
+  fill_dual_band(left.band, left_bytes, 0xf800);
+  fill_dual_band(right.band, right_bytes, 0x001f);
+  left.fd = fd_left;
+  left.width = vinfo_left.xres;
+  left.height = vinfo_left.yres;
+  left.frames = 1;
+  right.fd = fd_right;
+  right.width = vinfo_right.xres;
+  right.height = vinfo_right.yres;
+  right.frames = right_frames;
+
+  printf("lcdtest: dual start (left 1 frame, right %d frames)\n",
+         right_frames);
+  fflush(stdout);
+
+  clock_gettime(CLOCK_MONOTONIC, &start);
+  err = pthread_create(&tid_left, NULL, dual_thread, &left);
+  if (err == 0)
+    {
+      left_started = true;
+    }
+  else
+    {
+      printf("lcdtest: left thread create failed: %d\n", err);
+      ret = -err;
+    }
+
+  err = pthread_create(&tid_right, NULL, dual_thread, &right);
+  if (err == 0)
+    {
+      right_started = true;
+    }
+  else
+    {
+      printf("lcdtest: right thread create failed: %d\n", err);
+      ret = -err;
+    }
+
+  if (left_started)
+    {
+      pthread_join(tid_left, NULL);
+    }
+
+  if (right_started)
+    {
+      pthread_join(tid_right, NULL);
+    }
+
+  clock_gettime(CLOCK_MONOTONIC, &end);
+  wall_ms = (double)(end.tv_sec - start.tv_sec) * 1000.0 +
+            (double)(end.tv_nsec - start.tv_nsec) / 1.0e6;
+
+  if (ret == 0)
+    {
+      ret = left.ret < 0 ? left.ret : right.ret;
+    }
+
+  if (ret == 0)
+    {
+      printf("lcdtest: dual done: left %.1f ms, right %.1f ms "
+             "(%d frames), wall %.1f ms\n",
+             left.elapsed_ms, right.elapsed_ms, right_frames, wall_ms);
+    }
+  else
+    {
+      printf("lcdtest: dual failed (%d): left %d, right %d\n",
+             ret, left.ret, right.ret);
+    }
+
+  free(right.band);
+  free(left.band);
+  close(fd_right);
+  close(fd_left);
+  return ret;
+}
+
 static int lcd_rot(int fd, int rot)
 {
   int ret;
@@ -767,11 +980,14 @@ static void usage(void)
          "  checker [size]\n"
          "  rot <0..3>\n"
          "  timing [frames]\n"
+         "  dual [right_frames]\n"
          "  calib [hold_ms]\n"
          "  all\n"
          "Default device is /dev/lcd0; -d 1 selects /dev/lcd1.\n"
-         "calib draws an expanding ring (r=40..80, step 4) on /dev/lcd0\n"
-         "and the radius on /dev/lcd1; hold_ms defaults to 700.\n");
+         "dual refreshes /dev/lcd0 and /dev/lcd1 concurrently (left one\n"
+         "frame, right right_frames frames, default 10) and reports the\n"
+         "wall time. calib draws an expanding ring (r=40..80, step 4) on\n"
+         "/dev/lcd0 and the radius on /dev/lcd1; hold_ms defaults to 700.\n");
 }
 
 static int lcd_all(int fd, int devno)
@@ -820,6 +1036,15 @@ int main(int argc, char *argv[])
     {
       usage();
       return 1;
+    }
+
+  if (strcmp(argv[argi], "dual") == 0)
+    {
+      int right_frames = argc > argi + 1 ? atoi(argv[argi + 1]) : 10;
+
+      ret = lcd_dual(right_frames);
+      fflush(stdout);
+      return ret < 0 ? 1 : 0;
     }
 
   if (strcmp(argv[argi], "calib") == 0)
