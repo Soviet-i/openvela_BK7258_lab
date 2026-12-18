@@ -20,6 +20,7 @@
 | `evidence/lcd-stage1/` | 左屏 GC9D01 初始化与测试输出 |
 | `evidence/lcd-stage2/` | 双屏 GC9D01 初始化与测试输出 |
 | `evidence/lcd-stage3/` | 双屏 LVGL 界面与刷新、内存测试输出 |
+| `evidence/lcd-stage4/` | 界面性能实验与 lcdtest 修复验证输出 |
 | `.agents/skills/` | 可复用操作指导与脚本 |
 | `docs/` | 设计、方案、经验与报告 |
 
