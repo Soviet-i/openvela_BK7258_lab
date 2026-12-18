@@ -7,3 +7,23 @@
 config ARCH_BOARD_BK7258_DEVKIT
     bool "BK7258 DevKit (Agora & Broadcom Conversational AI Dev Kit R1)"
     default n
+
+if LCD
+config BK7258_LCD
+    bool "BK7258 DevKit GC9D01 LCD driver"
+    default n
+
+config BK7258_LCD_BGR
+    bool "Use BGR panel color order"
+    default n
+    depends on BK7258_LCD
+
+config BK7258_LCD_SPI_CLK_DIV
+    int "SPI1 clock divider (clk_rate field)"
+    range 0 255
+    default 3
+    depends on BK7258_LCD
+    ---help---
+        SPI1 clock = XTAL (26 MHz) / (clk_div + 1).
+        3 gives 6.5 MHz for better signal integrity under load.
+endif

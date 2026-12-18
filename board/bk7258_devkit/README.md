@@ -27,6 +27,19 @@ grep -x 'CONFIG_EXAMPLES_PERFBENCH=y' "$out/.config"
 产物是 `$out/nuttx.bin`。更改板级配置后，给 `out` 选一个新的构建目录，避免旧配置覆盖新值。
 R1 的芯片补丁选择原厂命令转发通道；串口缓冲、命令行和延迟回执由板级驱动处理。
 
+## 构建 LCD 测试与 /dev/lcd0
+
+左屏 GC9D01 由 `bk7258_gc9d01.c` 通过 SPI1 驱动，启动时初始化为 `/dev/lcd0`。
+`lcd` 配置在 `nsh` 基础上打开 `CONFIG_LCD`、`CONFIG_LCD_DEV`、`CONFIG_BK7258_LCD` 和 `lcdtest`，并启用编译器优化以缩短整屏刷新时间。
+
+```bash
+set -e
+out="${out:-cmake_out/r1_lcd}"
+./build.sh openvela_BK7258_lab/board/bk7258_devkit/configs/bk7258-devkit/lcd --cmake -b "$out" -j3
+```
+
+打包和烧录沿用下面流程，把 `out` 改为 `cmake_out/r1_lcd`。启动日志出现 `lcd: GC9D01 left panel initialized (SPI1)` 和 `BK7258 LCD /dev/lcd0 registered` 后，在原厂串口运行 `cpu1 lcdtest info`、`cpu1 lcdtest power 1`、`cpu1 lcdtest bars`、`cpu1 lcdtest timing 3`。
+
 ## 打包和烧录
 
 继续在同一个终端执行。这套固件与当前 R1 的原厂 CP 配套，烧写范围是一个 AP 分区。
