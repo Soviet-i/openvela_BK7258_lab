@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: Apache-2.0
+include $(APPDIR)/Make.defs
+PROGNAME = lcdui
+PRIORITY = $(CONFIG_EXAMPLES_LCDUI_PRIORITY)
+STACKSIZE = $(CONFIG_EXAMPLES_LCDUI_STACKSIZE)
+MODULE = $(CONFIG_EXAMPLES_LCDUI)
+MAINSRC = lcdui_main.c
+include $(APPDIR)/Application.mk

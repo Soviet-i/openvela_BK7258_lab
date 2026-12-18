@@ -11,6 +11,7 @@
 | `board/bk7258_devkit/` | BK7258 DevKit 板级适配，详见下表 |
 | `app/perfbench/` | NSH 基础压测，由工作区清单接入 apps 的 examples 目录 |
 | `app/lcdtest/` | 双屏 GC9D01 命令行测试，由工作区清单接入 apps 的 examples 目录 |
+| `app/lcdui/` | 双屏 LVGL 界面示例，由工作区清单接入 apps 的 examples 目录 |
 | `tools/build_image/` | 生成 BK7258 CRC 烧录镜像的脚本与自测 |
 | `tools/bringup/` | 虚拟机串口、烧录与启动诊断工具 |
 | `evidence/` | 构建日志、串口日志、xTS 原始输出 |
@@ -18,6 +19,7 @@
 | `evidence/r1-perfbench/` | perfbench 两轮压测结果与原始串口 |
 | `evidence/lcd-stage1/` | 左屏 GC9D01 初始化与测试输出 |
 | `evidence/lcd-stage2/` | 双屏 GC9D01 初始化与测试输出 |
+| `evidence/lcd-stage3/` | 双屏 LVGL 界面与刷新、内存测试输出 |
 | `.agents/skills/` | 可复用操作指导与脚本 |
 | `docs/` | 设计、方案、经验与报告 |
 
@@ -36,6 +38,7 @@
 | `src/CMakeLists.txt` | 板级源文件登记与链接脚本传递 |
 | `configs/bk7258-devkit/nsh/defconfig` | NSH 配置 |
 | `configs/bk7258-devkit/lcd/defconfig` | 双屏 LCD 与 lcdtest 配置 |
+| `configs/bk7258-devkit/ui/defconfig` | 双屏 LCD、LVGL 与 lcdui 配置 |
 
 ## 文档
 

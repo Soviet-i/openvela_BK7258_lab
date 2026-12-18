@@ -40,6 +40,20 @@ out="${out:-cmake_out/r1_lcd}"
 
 打包和烧录沿用下面流程，把 `out` 改为 `cmake_out/r1_lcd`。启动日志出现两屏初始化和注册信息后，在原厂串口运行 `cpu1 lcdtest info`、`cpu1 lcdtest power 1`、`cpu1 lcdtest bars`；指定右屏时在命令前加 `-d 1`。
 
+## 构建双屏 LVGL 界面
+
+`ui` 配置在 `lcd` 基础上打开 `CONFIG_GRAPHICS_LVGL`、LVGL 的 NuttX LCD 适配和 `lcdui`，
+用 16 行局部缓冲同时刷新 `/dev/lcd0` 与 `/dev/lcd1`，退出时释放显示缓冲并保留 `lcdtest`。
+
+```bash
+set -e
+out="${out:-cmake_out/r1_ui}"
+./build.sh openvela_BK7258_lab/board/bk7258_devkit/configs/bk7258-devkit/ui --cmake -b "$out" -j3
+```
+
+打包和烧录沿用下面流程，把 `out` 改为 `cmake_out/r1_ui`。启动后运行 `cpu1 lcdui 8`
+显示 8 秒双屏界面并打印左右屏首次刷新耗时；省略秒数默认 10 秒，0 表示持续运行直到终止。
+
 ## 打包和烧录
 
 继续在同一个终端执行。这套固件与当前 R1 的原厂 CP 配套，烧写范围是一个 AP 分区。

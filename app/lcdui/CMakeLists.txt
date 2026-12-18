@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+if(CONFIG_EXAMPLES_LCDUI)
+  nuttx_add_application(NAME lcdui
+    PRIORITY ${CONFIG_EXAMPLES_LCDUI_PRIORITY}
+    STACKSIZE ${CONFIG_EXAMPLES_LCDUI_STACKSIZE}
+    MODULE ${CONFIG_EXAMPLES_LCDUI}
+    DEPENDS lvgl
+    SRCS lcdui_main.c)
+endif()
