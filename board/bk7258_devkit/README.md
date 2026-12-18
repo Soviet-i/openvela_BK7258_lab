@@ -30,17 +30,18 @@ R1 的芯片补丁选择原厂命令转发通道；串口缓冲、命令行和�
 ## 打包和烧录
 
 继续在同一个终端执行。这套固件与当前 R1 的原厂 CP 配套，烧写范围是一个 AP 分区。
-先检查原厂备份，再生成并核对即将交给烧录器的文件：
+`factory_sha256` 默认是作者同板备份的校验值，换板时导出本板备份的 SHA-256；先检查原厂备份，再生成并核对即将交给烧录器的文件：
 
 ```bash
 set -e
 lab="${lab:-$PWD/openvela_BK7258_lab}"
 out="${out:-cmake_out/r1_nsh_perf}"
 factory="${factory:-$HOME/flashdump/FACTORY_BACKUP_8MB.bin}"
+factory_sha256="${factory_sha256:-3f9e0e41da53f8675225f035cf49df9a3c02498c0746a24fd06ebcbe43cfe39c}"
 image_dir="${image_dir:-$(mktemp -d "$HOME/flashdump/nsh-r1.XXXXXX")}"
 nuttx_image="${nuttx_image:-$PWD/$out/nuttx.bin}"
 port="${port:-${BK7258_PORT:-/dev/ttyUSB0}}"
-echo "3f9e0e41da53f8675225f035cf49df9a3c02498c0746a24fd06ebcbe43cfe39c  $factory" | sha256sum -c -
+echo "$factory_sha256  $factory" | sha256sum -c -
 python3 "$lab/tools/build_image/make_bk7258_linear_crc_image.py" \
   --factory "$factory" --ap "$nuttx_image" --output "$image_dir/full.bin" --ap-output "$image_dir/ap-only.bin"
 python3 "$lab/tools/build_image/verify_bk7258_linear_crc_image.py" \
