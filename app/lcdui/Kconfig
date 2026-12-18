@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0
+config EXAMPLES_LCDUI
+	bool "BK7258 dual LCD LVGL UI"
+	depends on ARCH_BOARD_BK7258_DEVKIT && LCD_DEV && BK7258_LCD
+	depends on GRAPHICS_LVGL && LV_USE_NUTTX && LV_USE_NUTTX_LCD
+	depends on SYSTEM_NSH && !SMP
+	default n
+
+if EXAMPLES_LCDUI
+
+config EXAMPLES_LCDUI_PRIORITY
+	int "lcdui task priority"
+	default 100
+
+config EXAMPLES_LCDUI_STACKSIZE
+	int "lcdui task stack size"
+	default 16384
+
+config EXAMPLES_LCDUI_DURATION
+	int "Default run duration in seconds (0 runs until killed)"
+	default 10
+
+endif # EXAMPLES_LCDUI
