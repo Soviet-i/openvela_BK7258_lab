@@ -46,3 +46,17 @@ Notes:
   past its end for multi-row PUTAREA bands.
 - LVGL software rendering dominates full-screen initial refresh (~350 ms on
   lcd0); partial-buffer dirty updates keep the 1 s / 2 s UI timers on time.
+
+Power-on verification (lcdui opens both panels and backlight itself):
+### cpu1 lcdui 8
+lcdui: left lcd=0x28063430 right lcd=0x2806b3c8 duration=8s
+lcdui: lcd0 initial refresh 467.3 ms
+lcdui: lcd1 initial refresh 1731.3 ms
+lcdui: done after 8s, left_updates=7 right_updates=3
+### cpu1 lcdtest info
+lcd0: 160x160 fmt=11 nplanes=1 bpp=16 putarea=yes putrun=yes getrun=yes power=1
+### cpu1 lcdtest -d 1 info
+lcd1: 160x160 fmt=11 nplanes=1 bpp=16 putarea=yes putrun=yes getrun=yes power=1
+### cpu1 cat /proc/meminfo
+      total       used       free    maxused    maxfree  nused  nfree name
+      77328      20440      56888      53640      55456     41      2 Umem

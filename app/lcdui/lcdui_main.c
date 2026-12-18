@@ -7,14 +7,17 @@
 #include <nuttx/config.h>
 
 #include <errno.h>
+#include <fcntl.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/ioctl.h>
 #include <time.h>
 #include <unistd.h>
 
 #include <lvgl/lvgl.h>
+#include <nuttx/lcd/lcd_dev.h>
 
 #define LCDUI_LEFT_PATH  "/dev/lcd0"
 #define LCDUI_RIGHT_PATH "/dev/lcd1"
@@ -190,6 +193,28 @@ static void ui_right_timer_cb(lv_timer_t *timer)
   ui_update_right();
 }
 
+static int ui_power_on(const char *path)
+{
+  int fd;
+  int ret;
+
+  fd = open(path, O_RDWR);
+  if (fd < 0)
+    {
+      printf("lcdui: open %s failed: %d\n", path, errno);
+      return -errno;
+    }
+
+  ret = ioctl(fd, LCDDEVIO_SETPOWER, 1);
+  close(fd);
+  if (ret < 0)
+    {
+      printf("lcdui: setpower(%s) failed: %d\n", path, ret);
+    }
+
+  return ret;
+}
+
 static void ui_release_display_buffers(lv_display_t *disp)
 {
   lv_draw_buf_t *buf;
@@ -258,6 +283,13 @@ int main(int argc, char *argv[])
       printf("lcdui: LVGL is already initialized\n");
       return 1;
     }
+
+  /* The board initializes both panels with display off and backlight off.
+   * Power both panels before drawing so the demo is visible immediately.
+   */
+
+  ui_power_on(LCDUI_LEFT_PATH);
+  ui_power_on(LCDUI_RIGHT_PATH);
 
   memset(&g_ui, 0, sizeof(g_ui));
   memset(&result, 0, sizeof(result));

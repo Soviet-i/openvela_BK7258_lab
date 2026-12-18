@@ -53,6 +53,7 @@ out="${out:-cmake_out/r1_ui}"
 
 打包和烧录沿用下面流程，把 `out` 改为 `cmake_out/r1_ui`。启动后运行 `cpu1 lcdui 8`
 显示 8 秒双屏界面并打印左右屏首次刷新耗时；省略秒数默认 10 秒，0 表示持续运行直到终止。
+`lcdui` 会自动打开两屏显示与共用背光，退出后保留最后画面。
 
 默认左屏使用 6.5 MHz SPI 时钟；追求吞吐时可在 `ui/defconfig` 将
 `CONFIG_BK7258_LCD_SPI_CLK_DIV` 改为 1（13 MHz）并用新构建目录重测。
