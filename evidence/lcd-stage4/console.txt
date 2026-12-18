@@ -1,0 +1,48 @@
+Date: 2026-12-18
+Config: cmake_out/r1_ui (CONFIG_LCD=y, CONFIG_LCD_DEV=y,
+        CONFIG_BK7258_LCD=y, CONFIG_BK7258_LCD_SPI_CLK_DIV=3,
+        CONFIG_GRAPHICS_LVGL=y, CONFIG_LV_USE_NUTTX=y,
+        CONFIG_LV_USE_NUTTX_LCD=y, CONFIG_LV_NUTTX_LCD_CUSTOM_BUFFER=y,
+        CONFIG_LV_NUTTX_LCD_BUFFER_SIZE=16, CONFIG_LV_USE_CLIB_MALLOC=y,
+        CONFIG_EXAMPLES_LCDUI=y)
+Image: ap-only.bin flashed at 0x2db000 against FACTORY_BACKUP_8MB.bin
+
+Boot excerpt:
+lcd: GC9D01 left panel initialized (SPI1)
+lcd: GC9D01 right panel initialized (bit-bang)
+BK7258 LCD /dev/lcd0 registered
+BK7258 LCD /dev/lcd1 registered
+NuttShell (NSH)
+nsh>
+
+Serial commands (factory CP shell, commands forwarded with cpu1 prefix):
+### cpu1 lcdtest info
+lcd0: 160x160 fmt=11 nplanes=1 bpp=16 putarea=yes putrun=yes getrun=yes power=0
+### cpu1 lcdui 8
+lcdui: left lcd=0x28063430 right lcd=0x2806b3c8 duration=8s
+lcdui: lcd0 initial refresh 467.4 ms
+lcdui: lcd1 initial refresh 1735.4 ms
+lcdui: done after 8s, left_updates=7 right_updates=3
+### cpu1 cat /proc/meminfo
+      total       used       free    maxused    maxfree  nused  nfree name
+      77328      20440      56888      53640      55456     41      2 Umem
+### cpu1 lcdtest solid ff0000
+lcdtest: solid 0xf800 done (0)
+### cpu1 lcdtest timing 1
+lcdtest: timing 1 frames, 118.4 ms/frame, 422.4 KB/s
+
+Performance experiments (not retained as defaults):
+- CONFIG_LV_DRAW_SW_COMPLEX disabled:
+  image FLASH 230,208 B / RAM 35,200 B (default 241,984 B / 35,312 B);
+  lcdui lcd0 initial refresh 469.0 ms, lcd1 1731.7 ms (-0.8 ms left,
+  no material refresh improvement), reverted to default complex renderer.
+- CONFIG_BK7258_LCD_SPI_CLK_DIV=1 (13 MHz left SPI clock):
+  lcdtest timing 3: 45.3 ms/frame, 1103.8 KB/s;
+  lcdui lcd0 initial refresh 396.5 ms;
+  kept default DIV=3 (6.5 MHz) for conservative panel timing.
+
+Notes:
+- lcdtest solid now fills a 16-row band; the earlier one-row buffer was read
+  past its end for multi-row PUTAREA bands.
+- LVGL software rendering dominates full-screen initial refresh (~350 ms on
+  lcd0); partial-buffer dirty updates keep the 1 s / 2 s UI timers on time.

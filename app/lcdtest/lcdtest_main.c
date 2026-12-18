@@ -158,10 +158,11 @@ static int lcd_solid(int fd, uint16_t color)
 {
   fb_coord_t width;
   fb_coord_t height;
-  fb_coord_t x;
   fb_coord_t y;
+  fb_coord_t r;
+  fb_coord_t c;
   int ret;
-  uint8_t *line;
+  uint8_t *band;
 
   ret = lcd_get_geometry(fd, &width, &height);
   if (ret < 0)
@@ -169,17 +170,22 @@ static int lcd_solid(int fd, uint16_t color)
       return ret;
     }
 
-  line = malloc((size_t)width * 2);
-  if (line == NULL)
+  band = malloc((size_t)width * 16 * 2);
+  if (band == NULL)
     {
-      printf("lcdtest: no memory for line buffer\n");
+      printf("lcdtest: no memory for solid buffer\n");
       return -ENOMEM;
     }
 
-  for (x = 0; x < width; x++)
+  for (r = 0; r < 16; r++)
     {
-      line[x * 2] = (uint8_t)(color & 0xff);      /* little-endian RGB565 */
-      line[x * 2 + 1] = (uint8_t)(color >> 8);
+      uint8_t *line = band + (size_t)r * width * 2;
+
+      for (c = 0; c < width; c++)
+        {
+          line[c * 2] = (uint8_t)(color & 0xff);    /* little-endian RGB565 */
+          line[c * 2 + 1] = (uint8_t)(color >> 8);
+        }
     }
 
   /* The driver consumes native little-endian RGB565. */
@@ -192,7 +198,7 @@ static int lcd_solid(int fd, uint16_t color)
           y1 = height - 1;
         }
 
-      ret = put_band(fd, y, y1, line, width);
+      ret = put_band(fd, y, y1, band, width);
       if (ret < 0)
         {
           printf("lcdtest: PUTAREA row %d failed: %d\n", (int)y, ret);
@@ -200,7 +206,7 @@ static int lcd_solid(int fd, uint16_t color)
         }
     }
 
-  free(line);
+  free(band);
   printf("lcdtest: solid 0x%04x done (%d)\n", color, ret);
   return ret;
 }
