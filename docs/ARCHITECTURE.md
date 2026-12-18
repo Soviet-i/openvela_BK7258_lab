@@ -10,11 +10,13 @@
 | `openvela_BK7258_lab.xml` | 工作区入口清单，包含上一项并把本仓拉取到工作区根目录 |
 | `board/bk7258_devkit/` | BK7258 DevKit 板级适配，详见下表 |
 | `app/perfbench/` | NSH 基础压测，由工作区清单接入 apps 的 examples 目录 |
+| `app/lcdtest/` | GC9D01 命令行测试，由工作区清单接入 apps 的 examples 目录 |
 | `tools/build_image/` | 生成 BK7258 CRC 烧录镜像的脚本与自测 |
 | `tools/bringup/` | 虚拟机串口、烧录与启动诊断工具 |
 | `evidence/` | 构建日志、串口日志、xTS 原始输出 |
 | `evidence/r1-nsh-console/` | 最早进入 NSH 的串口摘录 |
 | `evidence/r1-perfbench/` | perfbench 两轮压测结果与原始串口 |
+| `evidence/lcd-stage1/` | 左屏 GC9D01 初始化与测试输出 |
 | `.agents/skills/` | 可复用操作指导与脚本 |
 | `docs/` | 设计、方案、经验与报告 |
 
@@ -22,15 +24,17 @@
 
 | 文件 | 职责 |
 | --- | --- |
-| `Kconfig` | 板级选项 `ARCH_BOARD_BK7258_DEVKIT` |
+| `Kconfig` | 板级选项 `ARCH_BOARD_BK7258_DEVKIT` 与 LCD 参数 |
 | `CMakeLists.txt` | 板级构建入口 |
-| `include/board.h` | 晶振频率、UART0 引脚、状态灯引脚与 GPIO 寄存器掩码 |
+| `include/board.h` | 晶振频率、UART0/状态灯/双屏引脚、旋转 ioctl 与 GPIO 寄存器掩码 |
 | `include/factory_shell.h`、`src/factory_shell.c` | R1 原厂 Shell 通道、按行收命令和串口输出回执 |
 | `patches/nuttx-r1-mailbox.patch` | 让固定版本的芯片层按 R1 的 FIFO、邮箱地址和通道表收发 |
 | `scripts/bk7258_flash.ld` | 链接脚本：AP XIP `0x022b0000` + AP SRAM `0x28058000` |
-| `src/board_boot.c` | 板级早期初始化、CP/AP 握手与 PSRAM 启动、procfs 挂载 |
+| `src/board_boot.c` | 板级早期初始化、CP/AP 握手与 PSRAM 启动、procfs 挂载、LCD 注册 |
+| `src/bk7258_gc9d01.c` | GC9D01 SPI1/位操作驱动、`/dev/lcd0` 设备接口 |
 | `src/CMakeLists.txt` | 板级源文件登记与链接脚本传递 |
 | `configs/bk7258-devkit/nsh/defconfig` | NSH 配置 |
+| `configs/bk7258-devkit/lcd/defconfig` | 单屏 LCD 与 lcdtest 配置 |
 
 ## 文档
 
