@@ -439,131 +439,108 @@ static int lcd_rot(int fd, int rot)
 
 /* Geometry calibration: /dev/lcd0 draws an expanding ring while
  * /dev/lcd1 shows the current radius in pixels.
+ *
+ * Each frame is composed into one rectangle and sent with a single
+ * PUTAREA window.  Issuing hundreds of one-row window commands on the
+ * bit-banged panel causes lost/corrupted pixels on GC9D01.
  */
 
 #define CALIB_RING_COLOR    0x07e0
+#define CALIB_CENTER_COLOR  0xffff
 #define CALIB_LABEL_WIDTH   128
 #define CALIB_LABEL_HEIGHT   48
 #define CALIB_FONT_SCALE      4
 #define CALIB_GLYPH_W        20
 #define CALIB_ADVANCE        24
 #define CALIB_TEXT_H         28
+#define CALIB_START_RADIUS   40
+#define CALIB_END_RADIUS     80
+#define CALIB_STEP            4
 
-static bool calib_ring_pixel(int x, int y, int width, int height,
-                             int radius)
+static uint16_t calib_pixel(int x, int y, int width, int height,
+                            int radius)
 {
   int32_t dx2 = 2 * x + 1 - width;
   int32_t dy2 = 2 * y + 1 - height;
   int32_t d2 = dx2 * dx2 + dy2 * dy2;
-  int32_t inner;
-  int32_t outer;
+  int32_t inner = 2 * (radius - 1);
+  int32_t outer = 2 * (radius + 1);
 
-  if (radius <= 0)
+  if (d2 <= 4 * 3 * 3)
     {
-      return false;
+      return CALIB_CENTER_COLOR;
     }
 
-  inner = 2 * (radius - 1);
-  outer = 2 * (radius + 1);
-  if (inner < 0)
+  if (radius > 0)
     {
-      inner = 0;
+      if (inner < 0)
+        {
+          inner = 0;
+        }
+
+      if (d2 >= inner * inner && d2 <= outer * outer)
+        {
+          return CALIB_RING_COLOR;
+        }
     }
 
-  return d2 >= inner * inner && d2 <= outer * outer;
-}
-
-static int calib_put_run(int fd, int y, int x0, int x1,
-                         uint16_t color, uint8_t *line)
-{
-  int len = x1 - x0 + 1;
-  int i;
-
-  for (i = 0; i < len; i++)
-    {
-      line[i * 2] = (uint8_t)(color & 0xff);
-      line[i * 2 + 1] = (uint8_t)(color >> 8);
-    }
-
-  return put_rect(fd, y, y, x0, x1, line, len);
+  return 0x0000;
 }
 
 static int calib_draw_ring(int fd, int width, int height, int radius,
-                           uint16_t color, uint8_t *line)
+                           uint8_t *frame)
 {
+  int half = radius + 2;
+  int cx = width / 2;
+  int cy = height / 2;
+  int x0 = cx - half;
+  int x1 = cx + half - 1;
+  int y0 = cy - half;
+  int y1 = cy + half - 1;
+  int bw;
+  int bh;
   int y;
-  int ret = 0;
 
-  for (y = 0; y < height && ret == 0; y++)
+  if (x0 < 0)
     {
-      int x = 0;
+      x0 = 0;
+    }
 
-      while (x < width)
+  if (y0 < 0)
+    {
+      y0 = 0;
+    }
+
+  if (x1 >= width)
+    {
+      x1 = width - 1;
+    }
+
+  if (y1 >= height)
+    {
+      y1 = height - 1;
+    }
+
+  bw = x1 - x0 + 1;
+  bh = y1 - y0 + 1;
+
+  for (y = 0; y < bh; y++)
+    {
+      uint8_t *line = frame + (size_t)y * bw * 2;
+      int gy = y0 + y;
+      int x;
+
+      for (x = 0; x < bw; x++)
         {
-          int x0;
-          int x1;
+          uint16_t color = calib_pixel(x0 + x, gy, width, height,
+                                       radius);
 
-          if (!calib_ring_pixel(x, y, width, height, radius))
-            {
-              x++;
-              continue;
-            }
-
-          x0 = x;
-          while (x + 1 < width &&
-                 calib_ring_pixel(x + 1, y, width, height, radius))
-            {
-              x++;
-            }
-
-          x1 = x;
-          ret = calib_put_run(fd, y, x0, x1, color, line);
-          x++;
+          line[x * 2] = (uint8_t)(color & 0xff);
+          line[x * 2 + 1] = (uint8_t)(color >> 8);
         }
     }
 
-  return ret;
-}
-
-static int calib_draw_center(int fd, int width, int height, uint8_t *line)
-{
-  int y;
-  int ret = 0;
-  int radius = 3;
-
-  for (y = 0; y < height && ret == 0; y++)
-    {
-      int32_t dy2 = 2 * y + 1 - height;
-      int x = 0;
-
-      while (x < width)
-        {
-          int32_t dx2;
-          int x0;
-          int x1;
-
-          dx2 = 2 * x + 1 - width;
-          if (dx2 * dx2 + dy2 * dy2 > 4 * radius * radius)
-            {
-              x++;
-              continue;
-            }
-
-          x0 = x;
-          do
-            {
-              x++;
-              dx2 = 2 * x + 1 - width;
-            }
-          while (x < width &&
-                 dx2 * dx2 + dy2 * dy2 <= 4 * radius * radius);
-
-          x1 = x - 1;
-          ret = calib_put_run(fd, y, x0, x1, 0xffff, line);
-        }
-    }
-
-  return ret;
+  return put_rect(fd, y0, y1, x0, x1, frame, bw);
 }
 
 static uint8_t calib_glyph_row(char ch, int row)
@@ -703,9 +680,7 @@ static int lcd_calib(int hold_ms)
   fb_coord_t height_left;
   fb_coord_t width_right;
   fb_coord_t height_right;
-  uint8_t *line = NULL;
-  uint8_t *band = NULL;
-  int old_radius = 0;
+  uint8_t *frame = NULL;
   int radius;
   int ret = 0;
 
@@ -733,44 +708,32 @@ static int lcd_calib(int hold_ms)
 
   if (ret == 0)
     {
-      line = malloc((size_t)width_left * 2);
-      band = malloc((size_t)CALIB_LABEL_WIDTH * 16 * 2);
-      if (line == NULL || band == NULL)
+      lcd_solid(fd_left, 0x0000);
+      lcd_solid(fd_right, 0x0000);
+      frame = malloc((size_t)width_left * height_left * 2);
+      if (frame == NULL)
         {
-          printf("lcdtest: no memory for calib buffers\n");
+          printf("lcdtest: no memory for calib frame\n");
           ret = -ENOMEM;
         }
     }
 
   if (ret == 0)
     {
-      lcd_solid(fd_left, 0x0000);
-      lcd_solid(fd_right, 0x0000);
-      calib_draw_center(fd_left, (int)width_left, (int)height_left, line);
       printf("lcdtest: calib ring on /dev/lcd0, radius on /dev/lcd1, "
              "hold %d ms\n", hold_ms);
       fflush(stdout);
 
-      for (radius = 40; radius <= 80 && ret == 0; radius += 2)
+      for (radius = CALIB_START_RADIUS;
+           radius <= CALIB_END_RADIUS && ret == 0;
+           radius += CALIB_STEP)
         {
-          if (old_radius > 0)
-            {
-              ret = calib_draw_ring(fd_left, (int)width_left,
-                                    (int)height_left, old_radius,
-                                    0x0000, line);
-            }
-
+          ret = calib_draw_label(fd_right, (int)width_right,
+                                 (int)height_right, radius, frame);
           if (ret == 0)
             {
               ret = calib_draw_ring(fd_left, (int)width_left,
-                                    (int)height_left, radius,
-                                    CALIB_RING_COLOR, line);
-            }
-
-          if (ret == 0)
-            {
-              ret = calib_draw_label(fd_right, (int)width_right,
-                                     (int)height_right, radius, band);
+                                    (int)height_left, radius, frame);
             }
 
           printf("lcdtest: calib radius=%d\n", radius);
@@ -780,19 +743,12 @@ static int lcd_calib(int hold_ms)
             {
               usleep((useconds_t)hold_ms * 1000u);
             }
-
-          old_radius = radius;
         }
     }
 
-  if (band != NULL)
+  if (frame != NULL)
     {
-      free(band);
-    }
-
-  if (line != NULL)
-    {
-      free(line);
+      free(frame);
     }
 
   close(fd_right);
@@ -814,8 +770,8 @@ static void usage(void)
          "  calib [hold_ms]\n"
          "  all\n"
          "Default device is /dev/lcd0; -d 1 selects /dev/lcd1.\n"
-         "calib draws an expanding ring (r=40..80) on /dev/lcd0 and the\n"
-         "radius on /dev/lcd1; hold_ms defaults to 700.\n");
+         "calib draws an expanding ring (r=40..80, step 4) on /dev/lcd0\n"
+         "and the radius on /dev/lcd1; hold_ms defaults to 700.\n");
 }
 
 static int lcd_all(int fd, int devno)
