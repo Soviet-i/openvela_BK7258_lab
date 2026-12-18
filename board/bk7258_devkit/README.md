@@ -29,7 +29,7 @@ R1 的芯片补丁选择原厂命令转发通道；串口缓冲、命令行和�
 
 ## 构建 LCD 测试与 /dev/lcd0、/dev/lcd1
 
-左屏 GC9D01 由 `bk7258_gc9d01.c` 通过 SPI1 驱动，右屏通过 GPIO 位操作驱动，启动时初始化为 `/dev/lcd0` 和 `/dev/lcd1`，共用 3.3 V 电源与背光。
+左屏 GC9D01 由 `bk7258_gc9d01.c` 通过 GPIO 位操作驱动，右屏通过 SPI1 驱动，启动时初始化为 `/dev/lcd0` 和 `/dev/lcd1`，共用 3.3 V 电源与背光。
 `lcd` 配置在 `nsh` 基础上打开 `CONFIG_LCD`、`CONFIG_LCD_DEV`、`CONFIG_BK7258_LCD` 和 `lcdtest`，并启用编译器优化以缩短整屏刷新时间。
 
 ```bash
@@ -39,6 +39,7 @@ out="${out:-cmake_out/r1_lcd}"
 ```
 
 打包和烧录沿用下面流程，把 `out` 改为 `cmake_out/r1_lcd`。启动日志出现两屏初始化和注册信息后，在原厂串口运行 `cpu1 lcdtest info`、`cpu1 lcdtest power 1`、`cpu1 lcdtest bars`；指定右屏时在命令前加 `-d 1`。
+运行 `cpu1 lcdtest calib` 会在左屏（`/dev/lcd0`）绘制从半径 40 逐步扩大到 80 的圆环，并在右屏（`/dev/lcd1`）显示当前半径，便于核对圆形可见区域；可选参数是每个半径的停留毫秒数，默认 700。
 
 ## 构建双屏 LVGL 界面
 
@@ -54,8 +55,9 @@ out="${out:-cmake_out/r1_ui}"
 打包和烧录沿用下面流程，把 `out` 改为 `cmake_out/r1_ui`。启动后运行 `cpu1 lcdui 8`
 显示 8 秒双屏界面并打印左右屏首次刷新耗时；省略秒数默认 10 秒，0 表示持续运行直到终止。
 `lcdui` 会自动打开两屏显示与共用背光，退出后保留最后画面。
+两屏均为圆形可见区，界面元素放在中心安全圆内；左右屏初始化完成后从零开始按 1 秒同步刷新。
 
-默认左屏使用 6.5 MHz SPI 时钟；追求吞吐时可在 `ui/defconfig` 将
+默认右屏使用 6.5 MHz SPI 时钟；追求吞吐时可在 `ui/defconfig` 将
 `CONFIG_BK7258_LCD_SPI_CLK_DIV` 改为 1（13 MHz）并用新构建目录重测。
 
 ## 打包和烧录

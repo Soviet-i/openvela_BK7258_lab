@@ -64,24 +64,24 @@
 
 /* GC9D01 160x160 LCDs on the R1 board.  LDO33_EN (P52) gates the
  * shared 3.3 V LCD rail, and P25 controls the shared backlight.
- * The left panel uses SPI1 on P2/P4 with GPIO CS/DC; the right
- * panel is bit-banged on its own pins.
+ * The left panel is bit-banged on P22/P24; the right panel uses
+ * SPI1 on P2/P4 with GPIO CS/DC.
  */
 
 #define BK7258_BOARD_LCD_LDO_EN_PIN      52
 #define BK7258_BOARD_LCD_BACKLIGHT_PIN   25
 
-#define BK7258_BOARD_LCD_LEFT_SCLK_PIN    2
-#define BK7258_BOARD_LCD_LEFT_CS_PIN      3
-#define BK7258_BOARD_LCD_LEFT_MOSI_PIN    4
-#define BK7258_BOARD_LCD_LEFT_DC_PIN      5
-#define BK7258_BOARD_LCD_LEFT_RST_PIN    45
+#define BK7258_BOARD_LCD_LEFT_SCLK_PIN   22
+#define BK7258_BOARD_LCD_LEFT_CS_PIN     23
+#define BK7258_BOARD_LCD_LEFT_MOSI_PIN   24
+#define BK7258_BOARD_LCD_LEFT_DC_PIN      7
+#define BK7258_BOARD_LCD_LEFT_RST_PIN     6
 
-#define BK7258_BOARD_LCD_RIGHT_SCLK_PIN  22
-#define BK7258_BOARD_LCD_RIGHT_CS_PIN    23
-#define BK7258_BOARD_LCD_RIGHT_MOSI_PIN  24
-#define BK7258_BOARD_LCD_RIGHT_DC_PIN     7
-#define BK7258_BOARD_LCD_RIGHT_RST_PIN    6
+#define BK7258_BOARD_LCD_RIGHT_SCLK_PIN   2
+#define BK7258_BOARD_LCD_RIGHT_CS_PIN     3
+#define BK7258_BOARD_LCD_RIGHT_MOSI_PIN   4
+#define BK7258_BOARD_LCD_RIGHT_DC_PIN     5
+#define BK7258_BOARD_LCD_RIGHT_RST_PIN   45
 
 #define BK7258_BOARD_LCD_COUNT            2
 

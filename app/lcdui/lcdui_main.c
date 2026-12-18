@@ -22,8 +22,7 @@
 #define LCDUI_LEFT_PATH  "/dev/lcd0"
 #define LCDUI_RIGHT_PATH "/dev/lcd1"
 
-#define LCDUI_LEFT_REFRESH_MS  1000
-#define LCDUI_RIGHT_REFRESH_MS 2000
+#define LCDUI_REFRESH_MS 1000
 
 static const uint32_t g_palette[] =
 {
@@ -42,6 +41,12 @@ struct lcdui_ctx_s
   uint32_t start_ms;
   uint32_t left_updates;
   uint32_t right_updates;
+  uint32_t left_last_ms;
+  uint32_t right_last_ms;
+  uint32_t left_min_interval;
+  uint32_t left_max_interval;
+  uint32_t right_min_interval;
+  uint32_t right_max_interval;
   uint32_t color_idx;
 };
 
@@ -94,23 +99,28 @@ static lv_obj_t *ui_prepare_screen(lv_display_t *disp, lv_color_t bg)
   return screen;
 }
 
+/* Both panels are round: the visible aperture is a circle roughly centered
+ * at (80, 80) with a radius near 79 px.  Keep labels and boxes inside the
+ * inscribed safe circle instead of using the square corners.
+ */
+
 static void ui_build_left(lv_display_t *disp)
 {
   lv_obj_t *screen = ui_prepare_screen(disp, lv_color_hex(0x0f172a));
 
   ui_create_label(screen, "BK7258 R1", &lv_font_montserrat_20,
-                  lv_color_hex(0xffffff), LV_ALIGN_TOP_MID, 0, 8);
-  ui_create_label(screen, "LEFT LCD / SPI1", &lv_font_montserrat_14,
-                  lv_color_hex(0x38bdf8), LV_ALIGN_TOP_MID, 0, 34);
+                  lv_color_hex(0xffffff), LV_ALIGN_TOP_MID, 0, 30);
+  ui_create_label(screen, "LEFT / GPIO", &lv_font_montserrat_14,
+                  lv_color_hex(0x38bdf8), LV_ALIGN_TOP_MID, 0, 54);
 
-  g_ui.left_swatch = ui_create_box(screen, 24, 58, 112, 44,
+  g_ui.left_swatch = ui_create_box(screen, 28, 74, 104, 32,
                                    lv_color_hex(g_palette[0]));
   g_ui.left_uptime = ui_create_label(screen, "UP 0000s",
                                      &lv_font_montserrat_20,
                                      lv_color_hex(0xf8fafc),
                                      LV_ALIGN_TOP_MID, 0, 110);
-  ui_create_label(screen, "LVGL 9 dual display", &lv_font_montserrat_14,
-                  lv_color_hex(0x94a3b8), LV_ALIGN_BOTTOM_MID, 0, -4);
+  ui_create_label(screen, "LVGL 9", &lv_font_montserrat_14,
+                  lv_color_hex(0x94a3b8), LV_ALIGN_BOTTOM_MID, 0, -14);
 }
 
 static void ui_build_right(lv_display_t *disp)
@@ -118,20 +128,20 @@ static void ui_build_right(lv_display_t *disp)
   lv_obj_t *screen = ui_prepare_screen(disp, lv_color_hex(0x081018));
   lv_obj_t *bar;
 
-  ui_create_label(screen, "RIGHT / GPIO", &lv_font_montserrat_20,
-                  lv_color_hex(0xf472b6), LV_ALIGN_TOP_MID, 0, 6);
-  ui_create_label(screen, "bit-bang 160x160", &lv_font_montserrat_14,
-                  lv_color_hex(0x94a3b8), LV_ALIGN_TOP_MID, 0, 32);
+  ui_create_label(screen, "RIGHT", &lv_font_montserrat_20,
+                  lv_color_hex(0xf472b6), LV_ALIGN_TOP_MID, 0, 30);
+  ui_create_label(screen, "SPI1 160x160", &lv_font_montserrat_14,
+                  lv_color_hex(0x94a3b8), LV_ALIGN_TOP_MID, 0, 54);
 
   g_ui.right_uptime = ui_create_label(screen, "UP 0000s",
                                       &lv_font_montserrat_20,
                                       lv_color_hex(0xf8fafc),
-                                      LV_ALIGN_TOP_MID, 0, 62);
+                                      LV_ALIGN_TOP_MID, 0, 78);
 
   bar = lv_bar_create(screen);
   lv_obj_remove_style_all(bar);
-  lv_obj_set_pos(bar, 20, 102);
-  lv_obj_set_size(bar, 120, 14);
+  lv_obj_set_pos(bar, 24, 108);
+  lv_obj_set_size(bar, 112, 14);
   lv_bar_set_range(bar, 0, 100);
   lv_bar_set_value(bar, 0, LV_ANIM_OFF);
   lv_obj_set_style_radius(bar, 0, LV_PART_MAIN);
@@ -144,7 +154,7 @@ static void ui_build_right(lv_display_t *disp)
   g_ui.right_bar = bar;
 
   ui_create_label(screen, "lcd0 + lcd1", &lv_font_montserrat_14,
-                  lv_color_hex(0x64748b), LV_ALIGN_BOTTOM_MID, 0, -4);
+                  lv_color_hex(0x64748b), LV_ALIGN_BOTTOM_MID, 0, -14);
 }
 
 static uint32_t ui_uptime_s(void)
@@ -152,10 +162,36 @@ static uint32_t ui_uptime_s(void)
   return (lv_tick_get() - g_ui.start_ms) / 1000U;
 }
 
+static void ui_track_interval(uint32_t now, uint32_t updates,
+                              uint32_t *last_ms, uint32_t *min_interval,
+                              uint32_t *max_interval)
+{
+  if (updates > 0U)
+    {
+      uint32_t delta = now - *last_ms;
+
+      if (delta < *min_interval)
+        {
+          *min_interval = delta;
+        }
+
+      if (delta > *max_interval)
+        {
+          *max_interval = delta;
+        }
+    }
+
+  *last_ms = now;
+}
+
 static void ui_update_left(void)
 {
   uint32_t uptime = ui_uptime_s();
   char text[16];
+
+  ui_track_interval(lv_tick_get(), g_ui.left_updates,
+                    &g_ui.left_last_ms, &g_ui.left_min_interval,
+                    &g_ui.left_max_interval);
 
   g_ui.color_idx = (g_ui.color_idx + 1U) %
                    (uint32_t)(sizeof(g_palette) / sizeof(g_palette[0]));
@@ -174,9 +210,13 @@ static void ui_update_right(void)
   char text[16];
   int32_t value = (int32_t)((uptime * 5U) % 100U);
 
+  ui_track_interval(lv_tick_get(), g_ui.right_updates,
+                    &g_ui.right_last_ms, &g_ui.right_min_interval,
+                    &g_ui.right_max_interval);
+
   snprintf(text, sizeof(text), "UP %04us", (unsigned)uptime);
   lv_label_set_text(g_ui.right_uptime, text);
-  lv_obj_align(g_ui.right_uptime, LV_ALIGN_TOP_MID, 0, 62);
+  lv_obj_align(g_ui.right_uptime, LV_ALIGN_TOP_MID, 0, 78);
   lv_bar_set_value(g_ui.right_bar, value, LV_ANIM_OFF);
   g_ui.right_updates++;
 }
@@ -246,7 +286,8 @@ static void ui_release_display_buffers(lv_display_t *disp)
 static void ui_usage(void)
 {
   printf("Usage: lcdui [seconds]\n"
-         "  Draws a dual-display demo on /dev/lcd0 and /dev/lcd1.\n"
+         "  Draws a dual-display demo on /dev/lcd0 (left) and /dev/lcd1 "
+         "(right).\n"
          "  seconds defaults to %d; 0 runs until killed.\n",
          CONFIG_EXAMPLES_LCDUI_DURATION);
 }
@@ -321,30 +362,37 @@ int main(int argc, char *argv[])
   ui_build_left(g_ui.left);
   ui_build_right(g_ui.right);
 
-  printf("lcdui: left lcd=%p right lcd=%p duration=%ds\n",
-         (void *)g_ui.left, (void *)g_ui.right, seconds);
+  g_ui.left_min_interval = UINT32_MAX;
+  g_ui.right_min_interval = UINT32_MAX;
 
-  g_ui.start_ms = lv_tick_get();
+  printf("lcdui: /dev/lcd0 (left, bit-bang) lcd=%p "
+         "/dev/lcd1 (right, SPI1) lcd=%p duration=%ds\n",
+         (void *)g_ui.left, (void *)g_ui.right, seconds);
 
   clock_gettime(CLOCK_MONOTONIC, &t0);
   lv_refr_now(g_ui.left);
   clock_gettime(CLOCK_MONOTONIC, &t1);
-  printf("lcdui: lcd0 initial refresh %.1f ms\n",
+  printf("lcdui: lcd0 (left) initial refresh %.1f ms\n",
          timespec_ms(&t0, &t1));
 
   clock_gettime(CLOCK_MONOTONIC, &t0);
   lv_refr_now(g_ui.right);
   clock_gettime(CLOCK_MONOTONIC, &t1);
-  printf("lcdui: lcd1 initial refresh %.1f ms\n",
+  printf("lcdui: lcd1 (right) initial refresh %.1f ms\n",
          timespec_ms(&t0, &t1));
   fflush(stdout);
 
-  left_timer = lv_timer_create(ui_left_timer_cb,
-                               LCDUI_LEFT_REFRESH_MS, NULL);
-  right_timer = lv_timer_create(ui_right_timer_cb,
-                                LCDUI_RIGHT_REFRESH_MS, NULL);
+  /* Start the uptime clock and the update loop only after both initial
+   * refreshes complete.  The slow bit-bang full refresh must not shift the
+   * first timer deadline or make the displayed uptime jump.
+   */
 
-  loop_start = lv_tick_get();
+  g_ui.start_ms = lv_tick_get();
+  loop_start = g_ui.start_ms;
+
+  left_timer = lv_timer_create(ui_left_timer_cb, LCDUI_REFRESH_MS, NULL);
+  right_timer = lv_timer_create(ui_right_timer_cb, LCDUI_REFRESH_MS, NULL);
+
   while (seconds == 0 ||
          (uint32_t)(lv_tick_get() - loop_start) <
          (uint32_t)seconds * 1000U)
@@ -359,9 +407,15 @@ int main(int argc, char *argv[])
       usleep((idle > 0U ? idle : 5U) * 1000U);
     }
 
-  printf("lcdui: done after %us, left_updates=%u right_updates=%u\n",
+  printf("lcdui: done after %us, left_updates=%u [interval %u..%u ms], "
+         "right_updates=%u [interval %u..%u ms]\n",
          (unsigned)((lv_tick_get() - loop_start) / 1000U),
-         (unsigned)g_ui.left_updates, (unsigned)g_ui.right_updates);
+         (unsigned)g_ui.left_updates,
+         (unsigned)(g_ui.left_updates > 1U ? g_ui.left_min_interval : 0U),
+         (unsigned)(g_ui.left_updates > 1U ? g_ui.left_max_interval : 0U),
+         (unsigned)g_ui.right_updates,
+         (unsigned)(g_ui.right_updates > 1U ? g_ui.right_min_interval : 0U),
+         (unsigned)(g_ui.right_updates > 1U ? g_ui.right_max_interval : 0U));
 
   if (left_timer != NULL)
     {
