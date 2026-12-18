@@ -1,0 +1,49 @@
+Date: 2026-12-18
+Config: cmake_out/r1_lcd (CONFIG_LCD=y, CONFIG_LCD_DEV=y,
+        CONFIG_BK7258_LCD=y, CONFIG_BK7258_LCD_SPI_CLK_DIV=3,
+        CONFIG_DEBUG_FULLOPT=y, CONFIG_EXAMPLES_LCDTEST=y)
+Image: ap-only.bin flashed at 0x2db000 against FACTORY_BACKUP_8MB.bin
+
+Boot excerpt:
+lcd: GC9D01 left panel initialized (SPI1)
+lcd: GC9D01 right panel initialized (bit-bang)
+BK7258 LCD /dev/lcd0 registered
+BK7258 LCD /dev/lcd1 registered
+NuttShell (NSH)
+nsh>
+
+Serial commands (factory CP shell, commands forwarded with cpu1 prefix):
+### cpu1 lcdtest info
+lcd0: 160x160 fmt=11 nplanes=1 bpp=16 putarea=yes putrun=yes getrun=yes power=0
+### cpu1 lcdtest -d 1 info
+lcd1: 160x160 fmt=11 nplanes=1 bpp=16 putarea=yes putrun=yes getrun=yes power=0
+### cpu1 lcdtest power 1
+lcdtest: setpower(1) -> 0
+### cpu1 lcdtest -d 1 power 1
+lcdtest: setpower(1) -> 0
+### cpu1 lcdtest solid ff0000
+lcdtest: solid 0xf800 done (0)
+### cpu1 lcdtest -d 1 solid 00ff00
+lcdtest: solid 0x07e0 done (0)
+### cpu1 lcdtest bars
+lcdtest: bars done (0)
+### cpu1 lcdtest -d 1 bars
+lcdtest: bars done (0)
+### cpu1 lcdtest checker 16
+lcdtest: checker size=16 done (0)
+### cpu1 lcdtest -d 1 checker 16
+lcdtest: checker size=16 done (0)
+### cpu1 lcdtest timing 3
+lcdtest: timing 3 frames, 118.1 ms/frame, 423.3 KB/s
+### cpu1 lcdtest -d 1 timing 1
+lcdtest: timing 1 frames, 1418.0 ms/frame, 35.3 KB/s
+### cpu1 lcdtest -d 1 rot 1
+lcdtest: rotation 1 -> 0
+### cpu1 lcdtest -d 1 bars
+lcdtest: bars done (0)
+### cpu1 lcdtest -d 1 rot 0
+lcdtest: rotation 0 -> 0
+### cpu1 lcdtest -d 1 power 0
+lcdtest: setpower(0) -> 0
+### cpu1 lcdtest power 0
+lcdtest: setpower(0) -> 0

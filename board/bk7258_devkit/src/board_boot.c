@@ -292,14 +292,20 @@ void board_late_initialize(void)
 #ifdef CONFIG_LCD_DEV
   else
     {
-      ret = lcddev_register(0);
-      if (ret < 0)
+      int devno;
+
+      for (devno = 0; devno < BK7258_BOARD_LCD_COUNT; devno++)
         {
-          printf("BK7258 /dev/lcd0 registration failed: %d\n", ret);
-        }
-      else
-        {
-          printf("BK7258 LCD /dev/lcd0 registered\n");
+          ret = lcddev_register(devno);
+          if (ret < 0)
+            {
+              printf("BK7258 /dev/lcd%d registration failed: %d\n",
+                     devno, ret);
+            }
+          else
+            {
+              printf("BK7258 LCD /dev/lcd%d registered\n", devno);
+            }
         }
     }
 #endif

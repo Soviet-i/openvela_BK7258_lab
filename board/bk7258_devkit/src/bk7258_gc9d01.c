@@ -136,6 +136,7 @@ struct bk7258_lcd_s
 {
   struct lcd_dev_s dev;
   struct lcd_planeinfo_s plane;
+  struct lcd_pins_s pins;
   struct lcd_gpio_s c_sclk;
   struct lcd_gpio_s c_cs;
   struct lcd_gpio_s c_mosi;
@@ -168,16 +169,25 @@ static int lcd_getrun(FAR struct lcd_dev_s *dev, fb_coord_t row,
  * Private Data
  ****************************************************************************/
 
-static const struct lcd_pins_s g_left_pins =
+static const struct lcd_pins_s g_panel_pins[BK7258_BOARD_LCD_COUNT] =
 {
-  .sclk = BK7258_BOARD_LCD_LEFT_SCLK_PIN,
-  .cs   = BK7258_BOARD_LCD_LEFT_CS_PIN,
-  .mosi = BK7258_BOARD_LCD_LEFT_MOSI_PIN,
-  .dc   = BK7258_BOARD_LCD_LEFT_DC_PIN,
-  .rst  = BK7258_BOARD_LCD_LEFT_RST_PIN
+  {
+    .sclk = BK7258_BOARD_LCD_LEFT_SCLK_PIN,
+    .cs   = BK7258_BOARD_LCD_LEFT_CS_PIN,
+    .mosi = BK7258_BOARD_LCD_LEFT_MOSI_PIN,
+    .dc   = BK7258_BOARD_LCD_LEFT_DC_PIN,
+    .rst  = BK7258_BOARD_LCD_LEFT_RST_PIN
+  },
+  {
+    .sclk = BK7258_BOARD_LCD_RIGHT_SCLK_PIN,
+    .cs   = BK7258_BOARD_LCD_RIGHT_CS_PIN,
+    .mosi = BK7258_BOARD_LCD_RIGHT_MOSI_PIN,
+    .dc   = BK7258_BOARD_LCD_RIGHT_DC_PIN,
+    .rst  = BK7258_BOARD_LCD_RIGHT_RST_PIN
+  }
 };
 
-static struct bk7258_lcd_s g_lcd;
+static struct bk7258_lcd_s g_lcd[BK7258_BOARD_LCD_COUNT];
 static mutex_t g_lock = NXMUTEX_INITIALIZER;
 static uint8_t g_tile[LCD_TILE_BYTES];
 
@@ -279,6 +289,7 @@ static void lcd_gpio_set_second_func(int pin, uint32_t func)
 static void lcd_pins_setup(FAR struct bk7258_lcd_s *priv,
                            FAR const struct lcd_pins_s *pins)
 {
+  priv->pins = *pins;
   lcd_gpio_cache(pins->sclk, &priv->c_sclk);
   lcd_gpio_cache(pins->mosi, &priv->c_mosi);
   lcd_gpio_cache(pins->cs, &priv->c_cs);
@@ -302,8 +313,8 @@ static void lcd_pins_to_spi(FAR struct bk7258_lcd_s *priv)
       return;
     }
 
-  lcd_gpio_set_second_func(BK7258_BOARD_LCD_LEFT_SCLK_PIN, 0);
-  lcd_gpio_set_second_func(BK7258_BOARD_LCD_LEFT_MOSI_PIN, 0);
+  lcd_gpio_set_second_func(priv->pins.sclk, 0);
+  lcd_gpio_set_second_func(priv->pins.mosi, 0);
   priv->pins_in_spi = true;
 }
 
@@ -314,8 +325,8 @@ static void lcd_pins_to_gpio(FAR struct bk7258_lcd_s *priv)
       return;
     }
 
-  lcd_gpio_cache(BK7258_BOARD_LCD_LEFT_SCLK_PIN, &priv->c_sclk);
-  lcd_gpio_cache(BK7258_BOARD_LCD_LEFT_MOSI_PIN, &priv->c_mosi);
+  lcd_gpio_cache(priv->pins.sclk, &priv->c_sclk);
+  lcd_gpio_cache(priv->pins.mosi, &priv->c_mosi);
   lcd_gpio_cache_write(&priv->c_sclk, false);
   lcd_gpio_cache_write(&priv->c_mosi, false);
   priv->pins_in_spi = false;
@@ -654,9 +665,9 @@ static void lcd_init_sequence(FAR struct bk7258_lcd_s *priv, bool display_on)
 
 static void lcd_reset(FAR struct bk7258_lcd_s *priv)
 {
-  lcd_gpio_write(BK7258_BOARD_LCD_LEFT_RST_PIN, false);
+  lcd_gpio_write(priv->pins.rst, false);
   up_mdelay(15);
-  lcd_gpio_write(BK7258_BOARD_LCD_LEFT_RST_PIN, true);
+  lcd_gpio_write(priv->pins.rst, true);
   up_mdelay(120);
 }
 
@@ -972,6 +983,8 @@ static int lcd_getpower(FAR struct lcd_dev_s *dev)
 static int lcd_setpower(FAR struct lcd_dev_s *dev, int power)
 {
   FAR struct bk7258_lcd_s *priv = (FAR struct bk7258_lcd_s *)dev;
+  bool any_on = false;
+  int i;
   int ret;
 
   if (dev == NULL || power < 0 || power > CONFIG_LCD_MAXPOWER)
@@ -993,16 +1006,30 @@ static int lcd_setpower(FAR struct lcd_dev_s *dev, int power)
           up_mdelay(20);
         }
 
-      lcd_gpio_write(BK7258_BOARD_LCD_BACKLIGHT_PIN, true);
       priv->power = CONFIG_LCD_MAXPOWER;
     }
   else
     {
-      lcd_gpio_write(BK7258_BOARD_LCD_BACKLIGHT_PIN, false);
-      lcd_send_cmd(priv, 0x28);
+      if (priv->power != 0)
+        {
+          lcd_send_cmd(priv, 0x28);
+        }
+
       priv->power = 0;
     }
 
+  /* The backlight is shared by both panels. */
+
+  for (i = 0; i < BK7258_BOARD_LCD_COUNT; i++)
+    {
+      if (g_lcd[i].power > 0)
+        {
+          any_on = true;
+          break;
+        }
+    }
+
+  lcd_gpio_write(BK7258_BOARD_LCD_BACKLIGHT_PIN, any_on);
   nxmutex_unlock(&g_lock);
   return OK;
 }
@@ -1093,9 +1120,10 @@ static int lcd_ioctl(FAR struct lcd_dev_s *dev, int cmd, unsigned long arg)
 
 int board_lcd_initialize(void)
 {
+  int devno;
   int ret;
 
-  if (g_lcd.initialized)
+  if (g_lcd[0].initialized)
     {
       return OK;
     }
@@ -1109,60 +1137,72 @@ int board_lcd_initialize(void)
   lcd_gpio_set_output(BK7258_BOARD_LCD_BACKLIGHT_PIN);
   lcd_gpio_write(BK7258_BOARD_LCD_BACKLIGHT_PIN, false);
 
-  lcd_pins_setup(&g_lcd, &g_left_pins);
-  ret = lcd_spi_hw_init(&g_lcd);
-  if (ret < 0)
+  for (devno = 0; devno < BK7258_BOARD_LCD_COUNT; devno++)
     {
-      syslog(LOG_WARNING, "lcd: SPI1 unavailable (%d), using bit-bang\n",
-             ret);
+      FAR struct bk7258_lcd_s *priv = &g_lcd[devno];
+
+      lcd_pins_setup(priv, &g_panel_pins[devno]);
+
+      if (devno == 0)
+        {
+          ret = lcd_spi_hw_init(priv);
+          if (ret < 0)
+            {
+              syslog(LOG_WARNING,
+                     "lcd: SPI1 unavailable (%d), using bit-bang\n", ret);
+            }
+        }
+
+      priv->rotation = 0;
+      priv->power = 0;
+      priv->contrast = 0;
+      priv->framerate = 0;
+
+      lcd_reset(priv);
+
+      ret = nxmutex_lock(&g_lock);
+      if (ret < 0)
+        {
+          return ret;
+        }
+
+      lcd_init_sequence(priv, false);
+      lcd_set_madctl(priv);
+      lcd_fill_solid(priv, 0x0000);
+      nxmutex_unlock(&g_lock);
+
+      priv->dev.getvideoinfo = lcd_getvideoinfo;
+      priv->dev.getplaneinfo = lcd_getplaneinfo;
+      priv->dev.getpower = lcd_getpower;
+      priv->dev.setpower = lcd_setpower;
+      priv->dev.getcontrast = lcd_getcontrast;
+      priv->dev.setcontrast = lcd_setcontrast;
+      priv->dev.setframerate = lcd_setframerate;
+      priv->dev.getframerate = lcd_getframerate;
+      priv->dev.getareaalign = lcd_getareaalign;
+      priv->dev.ioctl = lcd_ioctl;
+      priv->plane.dev = &priv->dev;
+      priv->plane.bpp = LCD_BPP;
+      priv->plane.buffer = (FAR uint8_t *)priv->runbuffer;
+      priv->initialized = true;
+
+      syslog(LOG_INFO, "lcd: GC9D01 %s panel initialized (%s)\n",
+             devno == 0 ? "left" : "right",
+             priv->hw_spi ? "SPI1" : "bit-bang");
     }
 
-  g_lcd.rotation = 0;
-  g_lcd.power = 0;
-  g_lcd.contrast = 0;
-  g_lcd.framerate = 0;
-
-  lcd_reset(&g_lcd);
-
-  ret = nxmutex_lock(&g_lock);
-  if (ret < 0)
-    {
-      return ret;
-    }
-
-  lcd_init_sequence(&g_lcd, false);
-  lcd_set_madctl(&g_lcd);
-  lcd_fill_solid(&g_lcd, 0x0000);
-  nxmutex_unlock(&g_lock);
-
-  g_lcd.dev.getvideoinfo = lcd_getvideoinfo;
-  g_lcd.dev.getplaneinfo = lcd_getplaneinfo;
-  g_lcd.dev.getpower = lcd_getpower;
-  g_lcd.dev.setpower = lcd_setpower;
-  g_lcd.dev.getcontrast = lcd_getcontrast;
-  g_lcd.dev.setcontrast = lcd_setcontrast;
-  g_lcd.dev.setframerate = lcd_setframerate;
-  g_lcd.dev.getframerate = lcd_getframerate;
-  g_lcd.dev.getareaalign = lcd_getareaalign;
-  g_lcd.dev.ioctl = lcd_ioctl;
-  g_lcd.plane.dev = &g_lcd.dev;
-  g_lcd.plane.bpp = LCD_BPP;
-  g_lcd.plane.buffer = (FAR uint8_t *)g_lcd.runbuffer;
-  g_lcd.initialized = true;
-
-  syslog(LOG_INFO, "lcd: GC9D01 left panel initialized (%s)\n",
-         g_lcd.hw_spi ? "SPI1" : "bit-bang");
   return OK;
 }
 
 struct lcd_dev_s *board_lcd_getdev(int devno)
 {
-  if (devno != 0 || !g_lcd.initialized)
+  if (devno < 0 || devno >= BK7258_BOARD_LCD_COUNT ||
+      !g_lcd[devno].initialized)
     {
       return NULL;
     }
 
-  return &g_lcd.dev;
+  return &g_lcd[devno].dev;
 }
 
 #endif /* CONFIG_BK7258_LCD */
