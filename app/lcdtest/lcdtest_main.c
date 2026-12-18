@@ -22,7 +22,7 @@
 #include <nuttx/lcd/lcd_dev.h>
 #include <nuttx/video/fb.h>
 
-#define LCDTEST_PATH "/dev/lcd0"
+#define LCDTEST_PATH_FMT "/dev/lcd%d"
 
 static uint16_t rgb888_to_rgb565(uint32_t rgb)
 {
@@ -54,12 +54,16 @@ static int parse_hex(const char *text, uint32_t *value)
   return 0;
 }
 
-static int lcd_open(void)
+static int lcd_open(int devno)
 {
-  int fd = open(LCDTEST_PATH, O_RDWR);
+  char path[16];
+  int fd;
+
+  snprintf(path, sizeof(path), LCDTEST_PATH_FMT, devno);
+  fd = open(path, O_RDWR);
   if (fd < 0)
     {
-      printf("lcdtest: open %s failed: %d\n", LCDTEST_PATH, errno);
+      printf("lcdtest: open %s failed: %d\n", path, errno);
     }
 
   return fd;
@@ -88,7 +92,7 @@ static int lcd_show_power(int fd, int power)
   return ret;
 }
 
-static int lcd_info(int fd)
+static int lcd_info(int fd, int devno)
 {
   struct fb_videoinfo_s vinfo;
   struct lcd_planeinfo_s pinfo;
@@ -119,8 +123,9 @@ static int lcd_info(int fd)
       return ret;
     }
 
-  printf("lcd: %ux%u fmt=%u nplanes=%u bpp=%u putarea=%s "
+  printf("lcd%d: %ux%u fmt=%u nplanes=%u bpp=%u putarea=%s "
          "putrun=%s getrun=%s power=%d\n",
+         devno,
          (unsigned)vinfo.xres, (unsigned)vinfo.yres,
          (unsigned)vinfo.fmt, (unsigned)vinfo.nplanes,
          (unsigned)pinfo.bpp,
@@ -421,7 +426,7 @@ static int lcd_rot(int fd, int rot)
 
 static void usage(void)
 {
-  printf("Usage: lcdtest <command> [args]\n"
+  printf("Usage: lcdtest [-d <devno>] <command> [args]\n"
          "  info\n"
          "  power <0|1>\n"
          "  solid <RRGGBB>\n"
@@ -429,14 +434,15 @@ static void usage(void)
          "  checker [size]\n"
          "  rot <0..3>\n"
          "  timing [frames]\n"
-         "  all\n");
+         "  all\n"
+         "Default device is /dev/lcd0; -d 1 selects /dev/lcd1.\n");
 }
 
-static int lcd_all(int fd)
+static int lcd_all(int fd, int devno)
 {
   int ret;
 
-  ret = lcd_info(fd);
+  ret = lcd_info(fd, devno);
   if (ret < 0)
     {
       return ret;
@@ -463,42 +469,50 @@ static int lcd_all(int fd)
 
 int main(int argc, char *argv[])
 {
+  int devno = 0;
+  int argi = 1;
   int fd;
   int ret = 0;
 
-  if (argc < 2)
+  if (argc >= 4 && strcmp(argv[1], "-d") == 0)
+    {
+      devno = atoi(argv[2]);
+      argi = 3;
+    }
+
+  if (argc <= argi)
     {
       usage();
       return 1;
     }
 
-  fd = lcd_open();
+  fd = lcd_open(devno);
   if (fd < 0)
     {
       return 1;
     }
 
-  if (strcmp(argv[1], "info") == 0)
+  if (strcmp(argv[argi], "info") == 0)
     {
-      ret = lcd_info(fd);
+      ret = lcd_info(fd, devno);
     }
-  else if (strcmp(argv[1], "power") == 0)
+  else if (strcmp(argv[argi], "power") == 0)
     {
-      if (argc < 3)
+      if (argc <= argi + 1)
         {
           usage();
           ret = -EINVAL;
         }
       else
         {
-          ret = lcd_show_power(fd, atoi(argv[2]) ? 1 : 0);
+          ret = lcd_show_power(fd, atoi(argv[argi + 1]) ? 1 : 0);
         }
     }
-  else if (strcmp(argv[1], "solid") == 0)
+  else if (strcmp(argv[argi], "solid") == 0)
     {
       uint32_t rgb;
 
-      if (argc < 3 || parse_hex(argv[2], &rgb) < 0)
+      if (argc <= argi + 1 || parse_hex(argv[argi + 1], &rgb) < 0)
         {
           printf("lcdtest: solid requires RRGGBB\n");
           ret = -EINVAL;
@@ -508,33 +522,35 @@ int main(int argc, char *argv[])
           ret = lcd_solid(fd, rgb888_to_rgb565(rgb));
         }
     }
-  else if (strcmp(argv[1], "bars") == 0)
+  else if (strcmp(argv[argi], "bars") == 0)
     {
       ret = lcd_bars(fd);
     }
-  else if (strcmp(argv[1], "checker") == 0)
+  else if (strcmp(argv[argi], "checker") == 0)
     {
-      ret = lcd_checker(fd, argc >= 3 ? atoi(argv[2]) : 16);
+      ret = lcd_checker(fd,
+                        argc > argi + 1 ? atoi(argv[argi + 1]) : 16);
     }
-  else if (strcmp(argv[1], "rot") == 0)
+  else if (strcmp(argv[argi], "rot") == 0)
     {
-      if (argc < 3)
+      if (argc <= argi + 1)
         {
           usage();
           ret = -EINVAL;
         }
       else
         {
-          ret = lcd_rot(fd, atoi(argv[2]));
+          ret = lcd_rot(fd, atoi(argv[argi + 1]));
         }
     }
-  else if (strcmp(argv[1], "timing") == 0)
+  else if (strcmp(argv[argi], "timing") == 0)
     {
-      ret = lcd_timing(fd, argc >= 3 ? atoi(argv[2]) : 3);
+      ret = lcd_timing(fd,
+                       argc > argi + 1 ? atoi(argv[argi + 1]) : 3);
     }
-  else if (strcmp(argv[1], "all") == 0)
+  else if (strcmp(argv[argi], "all") == 0)
     {
-      ret = lcd_all(fd);
+      ret = lcd_all(fd, devno);
     }
   else
     {
