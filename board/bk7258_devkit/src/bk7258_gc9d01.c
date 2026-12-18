@@ -50,7 +50,7 @@
 #define LCD_HEIGHT      160
 #define LCD_BPP         16
 #define LCD_BYTESPP     2
-#define LCD_TILE_BYTES  1024
+#define LCD_TILE_BYTES  512
 #define LCD_TILE_PIXELS (LCD_TILE_BYTES / 2)
 
 #define BK7258_SPI1_BASE             0x45880000u
@@ -101,7 +101,7 @@
 #define LCD_SPI_POLL_TIMEOUT         500000u
 
 #ifndef CONFIG_BK7258_LCD_SPI_CLK_DIV
-#  define CONFIG_BK7258_LCD_SPI_CLK_DIV 3
+#  define CONFIG_BK7258_LCD_SPI_CLK_DIV 1
 #endif
 
 static const uint8_t g_rotation_madctl[4] =
@@ -142,6 +142,8 @@ struct bk7258_lcd_s
   struct lcd_gpio_s c_mosi;
   struct lcd_gpio_s c_dc;
   uint16_t runbuffer[LCD_WIDTH];
+  FAR uint8_t *tile;
+  mutex_t lock;
   uint8_t power;
   uint8_t contrast;
   uint8_t rotation;
@@ -188,8 +190,11 @@ static const struct lcd_pins_s g_panel_pins[BK7258_BOARD_LCD_COUNT] =
 };
 
 static struct bk7258_lcd_s g_lcd[BK7258_BOARD_LCD_COUNT];
-static mutex_t g_lock = NXMUTEX_INITIALIZER;
-static uint8_t g_tile[LCD_TILE_BYTES];
+static mutex_t g_power_lock = NXMUTEX_INITIALIZER;
+/* Per-panel staging buffers: concurrent writes on one panel never touch
+ * the other panel's buffer.
+ */
+static uint8_t g_tile[BK7258_BOARD_LCD_COUNT][LCD_TILE_BYTES];
 
 /****************************************************************************
  * Private Functions
@@ -392,7 +397,14 @@ static int lcd_spi_hw_init(FAR struct bk7258_lcd_s *priv)
   return OK;
 }
 
-static int lcd_spi_write(FAR const uint8_t *data, size_t len)
+/* This port runs in place from serial flash without an instruction cache.
+ * Keep the hot loops on 32-byte boundaries; otherwise a small link-layout
+ * shift can make a loop cross a fetch boundary and slow refresh several
+ * times.  The swap loop below enforces its own loop alignment in asm.
+ */
+
+static int __attribute__((aligned(32)))
+lcd_spi_write(FAR const uint8_t *data, size_t len)
 {
   size_t i;
   uint32_t cfg;
@@ -499,7 +511,8 @@ static int lcd_spi_write(FAR const uint8_t *data, size_t len)
   return OK;
 }
 
-static void lcd_spi_bitbang_byte(FAR struct bk7258_lcd_s *priv, uint8_t byte)
+static void __attribute__((aligned(32)))
+lcd_spi_bitbang_byte(FAR struct bk7258_lcd_s *priv, uint8_t byte)
 {
   int bit;
 
@@ -704,20 +717,33 @@ static void lcd_end_pixels(FAR struct bk7258_lcd_s *priv)
   lcd_pins_to_gpio(priv);
 }
 
-static void lcd_swapped_tile(FAR uint8_t *tile,
-                             FAR const uint8_t *pixels, size_t npixels)
+static void
+lcd_swapped_tile(FAR uint8_t *tile,
+                 FAR const uint8_t *pixels, size_t npixels)
 {
-  size_t i;
-
   /* The LCD expects the RGB565 high byte first, while NuttX/LVGL buffers
-   * store each 16-bit pixel in CPU (little-endian) byte order.
+   * store each 16-bit pixel in CPU (little-endian) byte order.  The loop
+   * label is aligned to 32 bytes so its fetch placement stays fast.
    */
 
-  for (i = 0; i < npixels; i++)
-    {
-      tile[i * 2]     = pixels[i * 2 + 1];
-      tile[i * 2 + 1] = pixels[i * 2];
-    }
+  __asm__ volatile
+    (
+     "cmp %2, #0\n"
+     "beq 2f\n"
+     ".p2align 5\n"
+     "1:\n"
+     "ldrb r3, [%1, #1]\n"
+     "strb r3, [%0, #0]\n"
+     "ldrb r3, [%1, #0]\n"
+     "strb r3, [%0, #1]\n"
+     "adds %1, %1, #2\n"
+     "adds %0, %0, #2\n"
+     "subs %2, %2, #1\n"
+     "bne 1b\n"
+     "2:\n"
+     : "+r"(tile), "+r"(pixels), "+r"(npixels)
+     :
+     : "r3", "cc", "memory");
 }
 
 static int lcd_write_pixels(FAR struct bk7258_lcd_s *priv,
@@ -754,8 +780,8 @@ static int lcd_write_pixels(FAR struct bk7258_lcd_s *priv,
                            LCD_TILE_PIXELS : remaining;
           int ret;
 
-          lcd_swapped_tile(g_tile, src, npixels);
-          ret = lcd_spi_write(g_tile, npixels * LCD_BYTESPP);
+          lcd_swapped_tile(priv->tile, src, npixels);
+          ret = lcd_spi_write(priv->tile, npixels * LCD_BYTESPP);
           if (ret < 0)
             {
               return ret;
@@ -779,8 +805,8 @@ static int lcd_write_pixels(FAR struct bk7258_lcd_s *priv,
                            LCD_TILE_PIXELS : remaining;
           int ret;
 
-          lcd_swapped_tile(g_tile, src, npixels);
-          ret = lcd_spi_write(g_tile, npixels * LCD_BYTESPP);
+          lcd_swapped_tile(priv->tile, src, npixels);
+          ret = lcd_spi_write(priv->tile, npixels * LCD_BYTESPP);
           if (ret < 0)
             {
               return ret;
@@ -829,8 +855,8 @@ static void lcd_fill_solid(FAR struct bk7258_lcd_s *priv, uint16_t color)
     {
       for (i = 0; i < LCD_TILE_BYTES; i += 2)
         {
-          g_tile[i] = hi;
-          g_tile[i + 1] = lo;
+          priv->tile[i] = hi;
+          priv->tile[i + 1] = lo;
         }
 
       i = LCD_WIDTH * LCD_HEIGHT;
@@ -838,7 +864,7 @@ static void lcd_fill_solid(FAR struct bk7258_lcd_s *priv, uint16_t color)
         {
           size_t npixels = i > LCD_TILE_PIXELS ? LCD_TILE_PIXELS : i;
 
-          if (lcd_spi_write(g_tile, npixels * LCD_BYTESPP) < 0)
+          if (lcd_spi_write(priv->tile, npixels * LCD_BYTESPP) < 0)
             {
               break;
             }
@@ -919,7 +945,7 @@ static int lcd_putrun(FAR struct lcd_dev_s *dev, fb_coord_t row,
       return -EINVAL;
     }
 
-  ret = nxmutex_lock(&g_lock);
+  ret = nxmutex_lock(&priv->lock);
   if (ret < 0)
     {
       return ret;
@@ -927,7 +953,7 @@ static int lcd_putrun(FAR struct lcd_dev_s *dev, fb_coord_t row,
 
   ret = lcd_write_rect(priv, col, row, col + npixels - 1, row,
                        buffer, npixels * LCD_BYTESPP);
-  nxmutex_unlock(&g_lock);
+  nxmutex_unlock(&priv->lock);
   return ret;
 }
 
@@ -956,7 +982,7 @@ static int lcd_putarea(FAR struct lcd_dev_s *dev,
       return -EINVAL;
     }
 
-  ret = nxmutex_lock(&g_lock);
+  ret = nxmutex_lock(&priv->lock);
   if (ret < 0)
     {
       return ret;
@@ -964,7 +990,7 @@ static int lcd_putarea(FAR struct lcd_dev_s *dev,
 
   ret = lcd_write_rect(priv, col_start, row_start, col_end, row_end,
                        buffer, stride);
-  nxmutex_unlock(&g_lock);
+  nxmutex_unlock(&priv->lock);
   return ret;
 }
 
@@ -992,9 +1018,21 @@ static int lcd_setpower(FAR struct lcd_dev_s *dev, int power)
       return -EINVAL;
     }
 
-  ret = nxmutex_lock(&g_lock);
+  /* Power transitions touch the shared backlight and 3.3 V rail, so
+   * serialize them across both panels.  The per-panel lock keeps panel
+   * commands ordered with concurrent pixel writes on the same panel.
+   */
+
+  ret = nxmutex_lock(&g_power_lock);
   if (ret < 0)
     {
+      return ret;
+    }
+
+  ret = nxmutex_lock(&priv->lock);
+  if (ret < 0)
+    {
+      nxmutex_unlock(&g_power_lock);
       return ret;
     }
 
@@ -1018,7 +1056,11 @@ static int lcd_setpower(FAR struct lcd_dev_s *dev, int power)
       priv->power = 0;
     }
 
-  /* The backlight is shared by both panels. */
+  nxmutex_unlock(&priv->lock);
+
+  /* The backlight is shared by both panels: it stays on while at least one
+   * panel is powered, and turns off only when both panels are off.
+   */
 
   for (i = 0; i < BK7258_BOARD_LCD_COUNT; i++)
     {
@@ -1030,7 +1072,7 @@ static int lcd_setpower(FAR struct lcd_dev_s *dev, int power)
     }
 
   lcd_gpio_write(BK7258_BOARD_LCD_BACKLIGHT_PIN, any_on);
-  nxmutex_unlock(&g_lock);
+  nxmutex_unlock(&g_power_lock);
   return OK;
 }
 
@@ -1099,7 +1141,7 @@ static int lcd_ioctl(FAR struct lcd_dev_s *dev, int cmd, unsigned long arg)
           return -EINVAL;
         }
 
-      ret = nxmutex_lock(&g_lock);
+      ret = nxmutex_lock(&priv->lock);
       if (ret < 0)
         {
           return ret;
@@ -1107,7 +1149,7 @@ static int lcd_ioctl(FAR struct lcd_dev_s *dev, int cmd, unsigned long arg)
 
       priv->rotation = (uint8_t)arg;
       lcd_set_madctl(priv);
-      nxmutex_unlock(&g_lock);
+      nxmutex_unlock(&priv->lock);
       return OK;
     }
 
@@ -1130,18 +1172,32 @@ int board_lcd_initialize(void)
 
   /* LCD 3.3 V rail (U3 ME6211C33), then backlight off. */
 
+  ret = nxmutex_lock(&g_power_lock);
+  if (ret < 0)
+    {
+      return ret;
+    }
+
   lcd_gpio_set_output(BK7258_BOARD_LCD_LDO_EN_PIN);
   lcd_gpio_write(BK7258_BOARD_LCD_LDO_EN_PIN, true);
   up_mdelay(50);
 
   lcd_gpio_set_output(BK7258_BOARD_LCD_BACKLIGHT_PIN);
   lcd_gpio_write(BK7258_BOARD_LCD_BACKLIGHT_PIN, false);
+  nxmutex_unlock(&g_power_lock);
 
   for (devno = 0; devno < BK7258_BOARD_LCD_COUNT; devno++)
     {
       FAR struct bk7258_lcd_s *priv = &g_lcd[devno];
 
+      ret = nxmutex_init(&priv->lock);
+      if (ret < 0)
+        {
+          return ret;
+        }
+
       lcd_pins_setup(priv, &g_panel_pins[devno]);
+      priv->tile = g_tile[devno];
 
       /* The right panel is wired to SPI1 on P2/P4; the left panel is
        * bit-banged on P22/P24.
@@ -1164,7 +1220,7 @@ int board_lcd_initialize(void)
 
       lcd_reset(priv);
 
-      ret = nxmutex_lock(&g_lock);
+      ret = nxmutex_lock(&priv->lock);
       if (ret < 0)
         {
           return ret;
@@ -1173,7 +1229,7 @@ int board_lcd_initialize(void)
       lcd_init_sequence(priv, false);
       lcd_set_madctl(priv);
       lcd_fill_solid(priv, 0x0000);
-      nxmutex_unlock(&g_lock);
+      nxmutex_unlock(&priv->lock);
 
       priv->dev.getvideoinfo = lcd_getvideoinfo;
       priv->dev.getplaneinfo = lcd_getplaneinfo;
