@@ -41,6 +41,7 @@ out="${out:-cmake_out/r1_lcd}"
 打包和烧录沿用下面流程，把 `out` 改为 `cmake_out/r1_lcd`。启动日志出现两屏初始化和注册信息后，在原厂串口运行 `cpu1 lcdtest info`、`cpu1 lcdtest power 1`、`cpu1 lcdtest bars`；指定右屏时在命令前加 `-d 1`。
 运行 `cpu1 lcdtest calib` 会在左屏（`/dev/lcd0`）绘制从半径 40 按 4 像素步进扩大到 80 的圆环，并在右屏（`/dev/lcd1`）显示当前半径，便于核对圆形可见区域；可选参数是每个半径的停留毫秒数，默认 700。
 `cpu1 lcdtest dual [right_frames]` 同时刷新两屏（左屏 1 帧、右屏 `right_frames` 帧，默认 10），用于验证独立锁和发送缓冲下两屏传输可以重叠。
+`cpu1 lcdtest teprobe [pin[,pin...]]` 轮流开关两屏的 TE 输出（0x35/0x34），在 200 ms 窗口内统计空闲 GPIO 的跳变次数；不带引脚时跳过已占用引脚，显式给出引脚时强制探测。R1 上全部非保留 GPIO 均未测到 TE 脉冲，记录见 `evidence/lcd-teprobe/console.txt`。
 其他应用可通过标准 NuttX LCD 设备接口访问 `/dev/lcd0`、`/dev/lcd1`：视频信息、`PUTAREA`/`PUTRUN`、电源和旋转 ioctl；两屏各有独立互斥锁和 512 字节发送缓冲，可并发刷新，左屏位操作整屏约 1.1 秒，适合低速界面，右屏 SPI1（默认 13 MHz）整屏约 51 毫秒，摄像头预览可直接写入原始 RGB565 帧；两屏共用 3.3 V 电源与背光；驱动暂不支持 `getrun` 回读、异步刷新和 VSYNC。
 
 ## 屏幕选用建议

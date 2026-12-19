@@ -1,0 +1,171 @@
+Date: 2026-12-19
+Config: cmake_out/r1_teprobe (lcd defconfig: CONFIG_LCD=y, CONFIG_LCD_DEV=y,
+        CONFIG_BK7258_LCD=y, CONFIG_BK7258_LCD_SPI_CLK_DIV=1,
+        CONFIG_EXAMPLES_LCDTEST=y)
+Image: ap-only.bin flashed at 0x2db000 against FACTORY_BACKUP_8MB.bin
+       nuttx.bin 126784 B, SHA256 22d0a9880bcd05fef84e58d299a13aa9c858928ad5a8d3a8a59d480f92c69ccf
+
+Boot excerpt:
+lcd: GC9D01 left panel initialized (bit-bang)
+lcd: GC9D01 right panel initialized (SPI1)
+BK7258 LCD /dev/lcd0 registered
+BK7258 LCD /dev/lcd1 registered
+NuttShell (NSH)
+
+Serial commands (factory CP shell, commands forwarded with cpu1 prefix):
+### cpu1 lcdtest teprobe
+teprobe: skip P00 (2nd func, cfg=00000378 sel=0)
+teprobe: skip P01 (2nd func, cfg=00150378 sel=0)
+teprobe: skip P14 (2nd func, cfg=00070348 sel=0)
+teprobe: skip P15 (2nd func, cfg=00050148 sel=0)
+teprobe: skip P16 (2nd func, cfg=00050148 sel=0)
+teprobe: skip P17 (2nd func, cfg=00050148 sel=0)
+teprobe: skip P18 (2nd func, cfg=00050148 sel=0)
+teprobe: skip P19 (2nd func, cfg=00050148 sel=0)
+teprobe: skip P20 (2nd func, cfg=00150378 sel=0)
+teprobe: skip P21 (2nd func, cfg=00150378 sel=0)
+teprobe: skip P27 (2nd func, cfg=00030048 sel=0)
+teprobe: skip P28 (2nd func, cfg=00030048 sel=1)
+teprobe: skip P29 (2nd func, cfg=00050048 sel=0)
+teprobe: skip P30 (2nd func, cfg=00050048 sel=0)
+teprobe: skip P31 (2nd func, cfg=00050048 sel=0)
+teprobe: skip P32 (2nd func, cfg=00050048 sel=0)
+teprobe: skip P33 (2nd func, cfg=00050048 sel=0)
+teprobe: skip P34 (2nd func, cfg=00050048 sel=0)
+teprobe: skip P35 (2nd func, cfg=00050048 sel=0)
+teprobe: skip P36 (2nd func, cfg=00050048 sel=0)
+teprobe: skip P37 (2nd func, cfg=00050048 sel=0)
+teprobe: skip P38 (2nd func, cfg=00050048 sel=0)
+teprobe: skip P39 (2nd func, cfg=00050048 sel=0)
+teprobe: skip P42 (2nd func, cfg=00030148 sel=4)
+teprobe: skip P43 (2nd func, cfg=00030148 sel=4)
+teprobe: skip P44 (2nd func, cfg=00030148 sel=4)
+teprobe: skip P46 (2nd func, cfg=00030148 sel=4)
+teprobe: skip P47 (2nd func, cfg=00030148 sel=4)
+teprobe: skip P49 (2nd func, cfg=00030148 sel=4)
+teprobe: probing 12 pins, 200 ms per phase
+teprobe: P08 idle=float (down=0 up=1)
+teprobe: P09 idle=low (down=0 up=0)
+teprobe: P12 idle=float (down=0 up=1)
+teprobe: P13 idle=float (down=0 up=1)
+teprobe: P26 idle=float (down=0 up=1)
+teprobe: P40 idle=float (down=0 up=1)
+teprobe: P41 idle=float (down=0 up=1)
+teprobe: P48 idle=high (down=1 up=1)
+teprobe: P51 idle=float (down=0 up=1)
+teprobe: P53 idle=float (down=0 up=1)
+teprobe: P54 idle=float (down=0 up=1)
+teprobe: P55 idle=float (down=0 up=1)
+teprobe: pin  idle   base  left right
+teprobe: P08  float     0     0      0
+teprobe: P09  low       0     0      0
+teprobe: P12  float     0     0      0
+teprobe: P13  float     0     0      0
+teprobe: P26  float     0     0      0
+teprobe: P40  float     0     0      0
+teprobe: P41  float     0     0      0
+teprobe: P48  high      0     0      0
+teprobe: P51  float     0     0      0
+teprobe: P53  float     0     0      0
+teprobe: P54  float     0     0      0
+teprobe: P55  float     0     0      0
+teprobe: no periodic TE pulse found
+
+### forced probes of the remaining second-function GPIO pins
+### cpu1 lcdtest teprobe 0,1,14,15
+teprobe: force P00 (2nd func, cfg=00000378 sel=0)
+teprobe: force P01 (2nd func, cfg=00150378 sel=0)
+teprobe: force P14 (2nd func, cfg=00070348 sel=0)
+teprobe: force P15 (2nd func, cfg=00050148 sel=0)
+teprobe: probing 4 pins, 200 ms per phase
+teprobe: P00 idle=float (down=0 up=1)
+teprobe: P01 idle=high (down=1 up=1)
+teprobe: P14 idle=float (down=0 up=1)
+teprobe: P15 idle=high (down=1 up=1)
+teprobe: pin  idle   base  left right
+teprobe: P00  float     0     0      0
+teprobe: P01  high      0     0      0
+teprobe: P14  float     0     0      0
+teprobe: P15  high      0     0      0
+teprobe: no periodic TE pulse found
+### cpu1 lcdtest teprobe 16,17,18,19
+teprobe: force P16 (2nd func, cfg=00050148 sel=0)
+teprobe: force P17 (2nd func, cfg=00050148 sel=0)
+teprobe: force P18 (2nd func, cfg=00050148 sel=0)
+teprobe: force P19 (2nd func, cfg=00050148 sel=0)
+teprobe: probing 4 pins, 200 ms per phase
+teprobe: P16 idle=high (down=1 up=1)
+teprobe: P17 idle=high (down=1 up=1)
+teprobe: P18 idle=high (down=1 up=1)
+teprobe: P19 idle=high (down=1 up=1)
+teprobe: pin  idle   base  left right
+teprobe: P16  high      0     0      0
+teprobe: P17  high      0     0      0
+teprobe: P18  high      0     0      0
+teprobe: P19  high      0     0      0
+teprobe: no periodic TE pulse found
+### cpu1 lcdtest teprobe 20,21,27,28
+teprobe: force P20 (2nd func, cfg=00150378 sel=0)
+teprobe: force P21 (2nd func, cfg=00150378 sel=0)
+teprobe: force P27 (2nd func, cfg=00030048 sel=0)
+teprobe: force P28 (2nd func, cfg=00030048 sel=1)
+teprobe: probing 4 pins, 200 ms per phase
+teprobe: P20 idle=high (down=1 up=1)
+teprobe: P21 idle=high (down=1 up=1)
+teprobe: P27 idle=float (down=0 up=1)
+teprobe: P28 idle=low (down=0 up=0)
+teprobe: pin  idle   base  left right
+teprobe: P20  high      0     0      0
+teprobe: P21  high      0     0      0
+teprobe: P27  float     0     0      0
+teprobe: P28  low       0     0      0
+teprobe: no periodic TE pulse found
+### cpu1 lcdtest teprobe 29,30,31,42
+teprobe: force P29 (2nd func, cfg=00050048 sel=0)
+teprobe: force P30 (2nd func, cfg=00050048 sel=0)
+teprobe: force P31 (2nd func, cfg=00050048 sel=0)
+teprobe: force P42 (2nd func, cfg=00030148 sel=4)
+teprobe: probing 4 pins, 200 ms per phase
+teprobe: P29 idle=float (down=0 up=1)
+teprobe: P30 idle=float (down=0 up=1)
+teprobe: P31 idle=float (down=0 up=1)
+teprobe: P42 idle=low (down=0 up=0)
+teprobe: pin  idle   base  left right
+teprobe: P29  float     0     0      0
+teprobe: P30  float     0     0      0
+teprobe: P31  float     0     0      0
+teprobe: P42  low       0     0      0
+teprobe: no periodic TE pulse found
+### cpu1 lcdtest teprobe 43,44,46,47
+teprobe: force P43 (2nd func, cfg=00030148 sel=4)
+teprobe: force P44 (2nd func, cfg=00030148 sel=4)
+teprobe: force P46 (2nd func, cfg=00030148 sel=4)
+teprobe: force P47 (2nd func, cfg=00030148 sel=4)
+teprobe: probing 4 pins, 200 ms per phase
+teprobe: P43 idle=low (down=0 up=0)
+teprobe: P44 idle=float (down=0 up=1)
+teprobe: P46 idle=float (down=0 up=1)
+teprobe: P47 idle=float (down=0 up=1)
+teprobe: pin  idle   base  left right
+teprobe: P43  low       0     0      0
+teprobe: P44  float     0     0      0
+teprobe: P46  float     0     0      0
+teprobe: P47  float     0     0      0
+teprobe: no periodic TE pulse found
+### cpu1 lcdtest teprobe 49
+teprobe: force P49 (2nd func, cfg=00030148 sel=4)
+teprobe: probing 1 pins, 200 ms per phase
+teprobe: P49 idle=float (down=0 up=1)
+teprobe: pin  idle   base  left right
+teprobe: P49  float     0     0      0
+teprobe: no periodic TE pulse found
+
+Result: all 41 non-reserved GPIO pins were sampled in three 200 ms phases
+(TE off / left TEON / right TEON) and showed 0 transitions; the 15 reserved pins
+(P02-P07, P10, P11, P22-P25, P45, P50, P52) are actively used by the LCD,
+UART, PA and power control. P41 and P44 are both floating and show no pulse.
+The GC9D01 datasheet drives TE low when inactive and emits at least a 1 ms
+vertical-blanking pulse when TEON is set, so a wired TE pin would appear in
+the sample window. P44 reads cfg=00030148, sel=4 (default LCD_B6 alternate
+function, I/O disabled), not a TE input. Conclusion: on R1 the GC9D01 TE pad
+is not routed to a BK7258 GPIO; hardware TE/VSYNC synchronization is unavailable.

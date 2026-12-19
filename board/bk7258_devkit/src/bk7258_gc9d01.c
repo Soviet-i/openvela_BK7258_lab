@@ -1153,6 +1153,34 @@ static int lcd_ioctl(FAR struct lcd_dev_s *dev, int cmd, unsigned long arg)
       return OK;
     }
 
+  if (cmd == BK7258_LCDIOC_SET_TE)
+    {
+      if (arg > 2)
+        {
+          return -EINVAL;
+        }
+
+      ret = nxmutex_lock(&priv->lock);
+      if (ret < 0)
+        {
+          return ret;
+        }
+
+      if (arg == 0)
+        {
+          lcd_send_cmd(priv, 0x34);  /* Tearing effect off */
+        }
+      else
+        {
+          uint8_t mode = (uint8_t)(arg - 1);  /* 0: V-blank, 1: H+V */
+
+          lcd_send_cmd_data(priv, 0x35, &mode, 1);  /* TEON */
+        }
+
+      nxmutex_unlock(&priv->lock);
+      return OK;
+    }
+
   return -ENOTTY;
 }
 

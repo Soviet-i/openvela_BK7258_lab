@@ -970,6 +970,493 @@ static int lcd_calib(int hold_ms)
   return ret;
 }
 
+/****************************************************************************
+ * TE pin probe
+ ****************************************************************************/
+
+#define TEPROBE_MAX_PINS    56
+#define TEPROBE_WINDOW_MS   200
+#define TEPROBE_SETTLE_MS   50
+
+/* GPIO config register bits: bit 0 is the input level, bits [3:2] select
+ * the pin mode (3 = input enable with output disabled), bits [5:4] select
+ * pull (0 = off, 2 = down, 3 = up), bit 6 enables the second function.
+ */
+
+#define TEPROBE_GPIO_INPUT  (1u << 0)
+#define TEPROBE_PULL_OFF    0
+#define TEPROBE_PULL_DOWN   2
+#define TEPROBE_PULL_UP     3
+
+struct teprobe_result_s
+{
+  uint32_t edges;
+  int64_t duration_ns;
+};
+
+struct teprobe_pin_s
+{
+  int pin;
+  int down_level;
+  int up_level;
+  struct teprobe_result_s base;
+  struct teprobe_result_s panel[2];
+};
+
+static uint32_t teprobe_read32(uintptr_t address)
+{
+  return *(volatile uint32_t *)address;
+}
+
+static void teprobe_write32(uintptr_t address, uint32_t value)
+{
+  *(volatile uint32_t *)address = value;
+}
+
+static int64_t teprobe_now_ns(void)
+{
+  struct timespec ts;
+
+  clock_gettime(CLOCK_MONOTONIC, &ts);
+  return (int64_t)ts.tv_sec * 1000000000LL + (int64_t)ts.tv_nsec;
+}
+
+static uintptr_t teprobe_cfg_addr(int pin)
+{
+  return BK7258_BOARD_AON_GPIO_BASE + (uintptr_t)pin * 4u;
+}
+
+static uintptr_t teprobe_func_addr(int pin)
+{
+  return BK7258_BOARD_GPIO_FUNC_BASE + (uintptr_t)(pin / 8) * 4u;
+}
+
+static int teprobe_read_pin(int pin)
+{
+  return (teprobe_read32(teprobe_cfg_addr(pin)) &
+          TEPROBE_GPIO_INPUT) != 0;
+}
+
+static bool teprobe_pin_reserved(int pin)
+{
+  switch (pin)
+    {
+      case 2:
+      case 3:
+      case 4:
+      case 5:
+      case 6:
+      case 7:
+      case 10:
+      case 11:
+      case 22:
+      case 23:
+      case 24:
+      case 25:
+      case 45:
+      case 50:
+      case 52:
+        return true;
+
+      default:
+        return false;
+    }
+}
+
+static void teprobe_pin_save(int pin, FAR uint32_t *cfg,
+                             FAR uint32_t *sel)
+{
+  uint32_t fval = teprobe_read32(teprobe_func_addr(pin));
+
+  *cfg = teprobe_read32(teprobe_cfg_addr(pin));
+  *sel = (fval >> ((pin % 8) * 4)) & 0xfu;
+}
+
+static void teprobe_pin_enter(int pin)
+{
+  uintptr_t faddr = teprobe_func_addr(pin);
+  uint32_t shift = (uint32_t)(pin % 8) * 4u;
+  uint32_t fval = teprobe_read32(faddr);
+
+  fval &= ~(0xfu << shift);
+  teprobe_write32(faddr, fval);
+}
+
+static void teprobe_pin_restore(int pin, uint32_t cfg, uint32_t sel)
+{
+  uintptr_t faddr = teprobe_func_addr(pin);
+  uint32_t shift = (uint32_t)(pin % 8) * 4u;
+  uint32_t fval = teprobe_read32(faddr);
+
+  fval &= ~(0xfu << shift);
+  fval |= (sel & 0xfu) << shift;
+  teprobe_write32(faddr, fval);
+  teprobe_write32(teprobe_cfg_addr(pin), cfg);
+}
+
+static void teprobe_pin_mode(int pin, int pull)
+{
+  uintptr_t addr = teprobe_cfg_addr(pin);
+  uint32_t cfg = teprobe_read32(addr);
+
+  cfg &= ~(BK7258_BOARD_GPIO_MODE_MASK | (3u << 4) |
+           BK7258_BOARD_GPIO_2ND_FUNC);
+  cfg |= BK7258_BOARD_GPIO_MODE_MASK;
+  cfg |= (uint32_t)pull << 4;
+  teprobe_write32(addr, cfg);
+}
+
+static void teprobe_classify(int pin, FAR int *down, FAR int *up)
+{
+  uint32_t cfg;
+  uint32_t sel;
+
+  teprobe_pin_save(pin, &cfg, &sel);
+  teprobe_pin_enter(pin);
+
+  teprobe_pin_mode(pin, TEPROBE_PULL_DOWN);
+  usleep(1000);
+  *down = teprobe_read_pin(pin);
+  teprobe_pin_mode(pin, TEPROBE_PULL_UP);
+  usleep(1000);
+  *up = teprobe_read_pin(pin);
+
+  teprobe_pin_restore(pin, cfg, sel);
+}
+
+static const char *teprobe_label(int down, int up)
+{
+  if (down == 0 && up == 1)
+    {
+      return "float";
+    }
+
+  if (down == 1 && up == 1)
+    {
+      return "high";
+    }
+
+  if (down == 0 && up == 0)
+    {
+      return "low";
+    }
+
+  return "mixed";
+}
+
+static void teprobe_sample_pin(int pin, int pull, int window_ms,
+                               FAR struct teprobe_result_s *res)
+{
+  uintptr_t addr = teprobe_cfg_addr(pin);
+  uint32_t cfg;
+  uint32_t sel;
+  int64_t start;
+  int prev;
+  unsigned int spins = 0;
+
+  memset(res, 0, sizeof(*res));
+
+  teprobe_pin_save(pin, &cfg, &sel);
+  teprobe_pin_enter(pin);
+  teprobe_pin_mode(pin, pull);
+
+  prev = (teprobe_read32(addr) & TEPROBE_GPIO_INPUT) != 0;
+  start = teprobe_now_ns();
+
+  for (;;)
+    {
+      int cur = (teprobe_read32(addr) & TEPROBE_GPIO_INPUT) != 0;
+
+      if (cur != prev)
+        {
+          res->edges++;
+          prev = cur;
+        }
+
+      if ((++spins & 0x3fu) == 0)
+        {
+          int64_t now = teprobe_now_ns();
+
+          if (now - start >= (int64_t)window_ms * 1000000LL)
+            {
+              res->duration_ns = now - start;
+              break;
+            }
+        }
+    }
+
+  teprobe_pin_restore(pin, cfg, sel);
+}
+
+static int teprobe_te_set(int fd, int mode)
+{
+  int ret = ioctl(fd, BK7258_LCDIOC_SET_TE, (unsigned long)mode);
+
+  if (ret < 0)
+    {
+      printf("teprobe: SET_TE(%d) failed: %d\n", mode, ret);
+    }
+
+  return ret;
+}
+
+static int teprobe_parse_pins(int argc, FAR char *argv[],
+                              FAR uint8_t *list, FAR int *count)
+{
+  int i;
+
+  for (i = 0; i < argc; i++)
+    {
+      FAR const char *cursor = argv[i];
+
+      while (*cursor != '\0')
+        {
+          char *end;
+          long value;
+
+          while (*cursor == ',' || *cursor == ' ')
+            {
+              cursor++;
+            }
+
+          if (*cursor == '\0')
+            {
+              break;
+            }
+
+          errno = 0;
+          value = strtol(cursor, &end, 10);
+          if (errno != 0 || end == cursor ||
+              value < 0 || value >= TEPROBE_MAX_PINS ||
+              (*end != '\0' && *end != ',' && *end != ' '))
+            {
+              printf("teprobe: bad pin near '%s'\n", cursor);
+              return -EINVAL;
+            }
+
+          if (teprobe_pin_reserved((int)value))
+            {
+              printf("teprobe: skip P%02ld (reserved)\n", value);
+            }
+          else
+            {
+              int j;
+
+              for (j = 0; j < *count; j++)
+                {
+                  if (list[j] == (uint8_t)value)
+                    {
+                      break;
+                    }
+                }
+
+              if (j == *count)
+                {
+                  list[(*count)++] = (uint8_t)value;
+                }
+            }
+
+          cursor = end;
+        }
+    }
+
+  return 0;
+}
+
+static int lcd_teprobe(int argc, FAR char *argv[])
+{
+  static struct teprobe_pin_s pins[TEPROBE_MAX_PINS];
+  uint8_t requested[TEPROBE_MAX_PINS];
+  int requested_count = 0;
+  int pin_count = 0;
+  int fd[2] = { -1, -1 };
+  int orig_power[2] = { -1, -1 };
+  int detected = 0;
+  int ret = 0;
+  int i;
+  int p;
+
+  if (argc <= 0)
+    {
+      for (i = 0; i < TEPROBE_MAX_PINS; i++)
+        {
+          if (!teprobe_pin_reserved(i))
+            {
+              requested[requested_count++] = (uint8_t)i;
+            }
+        }
+    }
+  else
+    {
+      ret = teprobe_parse_pins(argc, argv, requested, &requested_count);
+      if (ret < 0)
+        {
+          return ret;
+        }
+    }
+
+  for (i = 0; i < 2; i++)
+    {
+      fd[i] = lcd_open(i);
+      if (fd[i] < 0)
+        {
+          ret = -ENODEV;
+          goto out;
+        }
+
+      ret = ioctl(fd[i], LCDDEVIO_GETPOWER, (unsigned long)&orig_power[i]);
+      if (ret < 0)
+        {
+          printf("teprobe: lcd%d GETPOWER failed: %d\n", i, ret);
+          goto out;
+        }
+    }
+
+  for (i = 0; i < requested_count; i++)
+    {
+      int pin = requested[i];
+      uint32_t cfg = teprobe_read32(teprobe_cfg_addr(pin));
+      uint32_t fval = teprobe_read32(teprobe_func_addr(pin));
+      uint32_t sel = (fval >> ((pin % 8) * 4)) & 0xfu;
+
+      if ((cfg & BK7258_BOARD_GPIO_2ND_FUNC) != 0)
+        {
+          /* Skip second-function pins by default; an explicit pin list
+           * forces them (the caller then owns the side effects).
+           */
+
+          if (argc <= 0)
+            {
+              printf("teprobe: skip P%02d (2nd func, cfg=%08x sel=%u)\n",
+                     pin, (unsigned)cfg, (unsigned)sel);
+              continue;
+            }
+
+          printf("teprobe: force P%02d (2nd func, cfg=%08x sel=%u)\n",
+                 pin, (unsigned)cfg, (unsigned)sel);
+        }
+
+      pins[pin_count++].pin = pin;
+    }
+
+  if (pin_count == 0)
+    {
+      printf("teprobe: no usable pins\n");
+      ret = -ENOENT;
+      goto out;
+    }
+
+  for (i = 0; i < 2; i++)
+    {
+      if (orig_power[i] == 0)
+        {
+          ioctl(fd[i], LCDDEVIO_SETPOWER, 1);
+        }
+
+      teprobe_te_set(fd[i], 0);
+    }
+
+  usleep(100000);
+
+  printf("teprobe: probing %d pins, %d ms per phase\n",
+         pin_count, TEPROBE_WINDOW_MS);
+
+  for (i = 0; i < pin_count; i++)
+    {
+      teprobe_classify(pins[i].pin, &pins[i].down_level,
+                       &pins[i].up_level);
+      printf("teprobe: P%02d idle=%s (down=%d up=%d)\n", pins[i].pin,
+             teprobe_label(pins[i].down_level, pins[i].up_level),
+             pins[i].down_level, pins[i].up_level);
+    }
+
+  /* Sample with both panels' TE output off, then with one panel at a
+   * time, so a pulse can be attributed to a specific panel.
+   */
+
+  teprobe_te_set(fd[0], 0);
+  teprobe_te_set(fd[1], 0);
+  usleep(TEPROBE_SETTLE_MS * 1000);
+  for (i = 0; i < pin_count; i++)
+    {
+      teprobe_sample_pin(pins[i].pin, TEPROBE_PULL_UP, TEPROBE_WINDOW_MS,
+                         &pins[i].base);
+    }
+
+  for (p = 0; p < 2; p++)
+    {
+      teprobe_te_set(fd[p], 1);
+      teprobe_te_set(fd[p ^ 1], 0);
+      usleep(TEPROBE_SETTLE_MS * 1000);
+      for (i = 0; i < pin_count; i++)
+        {
+          teprobe_sample_pin(pins[i].pin, TEPROBE_PULL_UP,
+                             TEPROBE_WINDOW_MS, &pins[i].panel[p]);
+        }
+
+      teprobe_te_set(fd[p], 0);
+    }
+
+  printf("teprobe: pin  idle   base  left right\n");
+  for (i = 0; i < pin_count; i++)
+    {
+      printf("teprobe: P%02d  %-5s  %4u  %4u  %5u\n",
+             pins[i].pin,
+             teprobe_label(pins[i].down_level, pins[i].up_level),
+             (unsigned)pins[i].base.edges,
+             (unsigned)pins[i].panel[0].edges,
+             (unsigned)pins[i].panel[1].edges);
+    }
+
+  for (i = 0; i < pin_count; i++)
+    {
+      for (p = 0; p < 2; p++)
+        {
+          FAR struct teprobe_result_s *res = &pins[i].panel[p];
+          FAR struct teprobe_result_s *base = &pins[i].base;
+
+          if (res->edges >= 4 && res->edges > base->edges + 2)
+            {
+              unsigned long period_us = 0;
+
+              if (res->duration_ns > 0)
+                {
+                  period_us = (unsigned long)
+                    ((2 * res->duration_ns) / (int64_t)res->edges / 1000);
+                }
+
+              printf("teprobe: P%02d -> %s TE? edges=%u period~%lu us\n",
+                     pins[i].pin, p == 0 ? "left" : "right",
+                     (unsigned)res->edges, period_us);
+              detected++;
+            }
+        }
+    }
+
+  if (detected == 0)
+    {
+      printf("teprobe: no periodic TE pulse found\n");
+    }
+
+out:
+  for (i = 0; i < 2; i++)
+    {
+      if (fd[i] >= 0)
+        {
+          teprobe_te_set(fd[i], 0);
+          if (orig_power[i] == 0)
+            {
+              ioctl(fd[i], LCDDEVIO_SETPOWER, 0);
+            }
+
+          close(fd[i]);
+        }
+    }
+
+  fflush(stdout);
+  return ret;
+}
+
 static void usage(void)
 {
   printf("Usage: lcdtest [-d <devno>] <command> [args]\n"
@@ -982,12 +1469,16 @@ static void usage(void)
          "  timing [frames]\n"
          "  dual [right_frames]\n"
          "  calib [hold_ms]\n"
+         "  teprobe [pin[,pin...]]\n"
          "  all\n"
          "Default device is /dev/lcd0; -d 1 selects /dev/lcd1.\n"
          "dual refreshes /dev/lcd0 and /dev/lcd1 concurrently (left one\n"
          "frame, right right_frames frames, default 10) and reports the\n"
          "wall time. calib draws an expanding ring (r=40..80, step 4) on\n"
-         "/dev/lcd0 and the radius on /dev/lcd1; hold_ms defaults to 700.\n");
+         "/dev/lcd0 and the radius on /dev/lcd1; hold_ms defaults to 700.\n"
+         "teprobe scans idle GPIO pins while cycling TEON/TEOFF on the\n"
+         "left and right panels and reports periodic pulses; with no pin\n"
+         "arguments it scans all non-reserved pins.\n");
 }
 
 static int lcd_all(int fd, int devno)
@@ -1057,6 +1548,13 @@ int main(int argc, char *argv[])
         }
 
       ret = lcd_calib(hold_ms);
+      fflush(stdout);
+      return ret < 0 ? 1 : 0;
+    }
+
+  if (strcmp(argv[argi], "teprobe") == 0)
+    {
+      ret = lcd_teprobe(argc - argi - 1, &argv[argi + 1]);
       fflush(stdout);
       return ret < 0 ? 1 : 0;
     }

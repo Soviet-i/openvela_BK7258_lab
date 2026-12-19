@@ -86,6 +86,7 @@
 #define BK7258_BOARD_LCD_COUNT            2
 
 #define BK7258_LCDIOC_SET_ROTATION _LCDIOC(18)
+#define BK7258_LCDIOC_SET_TE       _LCDIOC(19)
 
 /* BK7258 AON GPIO and system function registers (SPE address map). */
 
