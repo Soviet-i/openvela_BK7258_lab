@@ -28,3 +28,11 @@ config BK7258_LCD_SPI_CLK_DIV
         1 gives 13 MHz and is the default for faster refresh;
         3 gives 6.5 MHz as a fallback if signal integrity suffers.
 endif
+
+config BK7258_CAMERA
+    bool "BK7258 DevKit GC2145 DVP camera driver"
+    default n
+    depends on ARCH_BOARD_BK7258_DEVKIT && BK7258_PSRAM
+    ---help---
+        GC2145 DVP camera capture driver with 64-byte aligned PSRAM
+        ping-pong double buffering on CPU1.

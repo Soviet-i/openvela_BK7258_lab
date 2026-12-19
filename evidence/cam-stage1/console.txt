@@ -1,0 +1,230 @@
+
+=== cpu1 uname -a ===
+cpu1 uname -a
+
+$uname -a 
+NuttX 0.0.0 ebd2bba167-dirty Dec 19 2026 03:01:33 arm bk7258-devkit
+
+$nsh> [K
+
+=== cpu1 free ===
+cpu1 free
+
+$free 
+      total       used       free    maxused    maxfree  nused  nfree name
+      72328      20416      51912      22248      50
+$456     40      2 Umem
+nsh> [K
+
+=== cpu1 camtest pwrdump ===
+cpu1 camtest pwrdump
+
+$camtest pwr
+$dump 
+[cam] DEV_CLK(0x30)   = 0x87088295 (PSRAM_b19=1 SPI1_b9=1)
+[cam] CAM_CLK(0x34)   = 0x00000000 (H264_b0=0 YUVB_b3=0 MCLK_b9=0)
+[cam] PWR_WAKE(0x40)  = 0x200004c0 (AHBP_b5=0 AUDP_b6=1 VIDP_b7=1)
+[cam] CPU1_IRQ1(0x8c) = 0x80000000 (YUVB_b26=0)
+[cam] ANA13(0x134)    = 0x927070ef (enpsram_b31=1)
+[cam] AP_PSRAM_HEAP   = 0x60720000 size=3014656 used=0
+nsh> [K
+
+=== cpu1 camtest id ===
+cpu1 camtest id
+
+$camtest id 
+
+$[cam] Sensor ID = 0x2145 (0xf0=0x21 0xf1=0x45)
+nsh> [K
+
+=== cpu1 camtest io ===
+cpu1 camtest io
+
+$camtest io 
+$
+[cam] DVP IO config/deconfig verify OK (P29-P39)
+nsh> [K
+
+=== cpu1 camtest buf ===
+cpu1 camtest buf
+
+$camtest 
+$buf 
+[cam] PSRAM double-buf ready: buf0=0x607201c0 buf1=0x607b6200 used=1229336 B
+[cam] PSRAM double-buf 64B-aligned read/write verify OK
+nsh> [K
+
+=== cpu1 camtest init ===
+cpu1 camtest init
+
+$camtest init 
+
+$[cam] GC2145 init OK: 640x480 VYUY (0x84=0x02 0x97=0x02)
+nsh> [K
+
+=== cpu1 camtest sync ===
+cpu1 camtest sync
+
+$camtest sy
+$nc 
+[cam] Sync: vsync=10 frame=10 res_err=0 elapsed=362 ms int_status=0x00000000
+nsh> [K
+
+=== cpu1 camtest grab ===
+cpu1 camtest grab
+
+$camtest grab
+$ 
+[cam] Grab OK: vsync=1 frame=1 res_err=0 elapsed=55 ms non5A=9600/9600 Y_avg=111
+[cam] First 32B: 76 75 7a 74 82 7a 78 7a 80 76 7f 78 81 77 82 75 7d 73 7b 76 81 76 7c 71 83 6f 7a 75 79 7d 78 77
+nsh> [K
+
+=== cpu1 camtest stream 60 ===
+cpu1 camtest stream 60
+
+$camtest stre
+$am 60 
+[cam] stream 1/60 vsync=1 frame=1 pp=1 drop=0 err=0 Y=110
+[cam] stream 30/60 vsync=30 frame=30 pp=30 drop=0 err=0 Y=110
+[cam] stream 60/60 vsync=60 frame=60 pp=60 drop=0 err=0 Y=110
+[cam] Stream summary: captured=60 elapsed=2130 ms fps=27.6 pp=60 drop=0 err=0
+nsh> [K
+
+=== cpu1 camtest preview 120 1 ===
+cpu1 camtest preview 120 1
+
+$camtest 
+$preview 120 1 
+[cam] preview /dev/lcd1 1/120 fps=12.3 conv=4.6ms blit=40.1ms pp=11 drop=1
+[cam] preview /dev/lcd1 30/120 fps=13.7 conv=4.7ms blit=40.2ms pp=40 drop=30
+[cam] preview /dev/lcd1 60/120 fps=13.8 conv=4.7ms blit=40.2ms pp=70 drop=60
+[cam] preview /dev/lcd1 90/120 fps=13.8 conv=4.7ms blit=40.2ms pp=100 drop=90
+[cam] preview /dev/lcd1 120/120 fps=13.8 conv=4.7ms blit=40.2ms pp=130 drop=120
+nsh> [K
+
+=== cpu1 camtest stop ===
+cpu1 camtest stop
+
+$camtest stop 
+$
+[cam] Stopped (PSRAM used=392 B)
+nsh> [K(70556):Device is charging...
+app_evt:W(70556):APP_EVT_CHARGING
+(70558):Supply voltage: 4334 mV
+
+=== cpu1 camtest cycle 10 15 ===
+cpu1 camtest cycle 10 15
+
+$camtest 
+$cycle 10 15 
+[cam] === Cycle 1/10 ===
+[cam] PSRAM double-buf ready: buf0=0x607201c0 buf1=0x607b6200 used=1229336 B
+[cam] GC2145 init OK: 640x480 VYUY (0x84=0x02 0x97=0x02)
+[cam] stream 1/15 vsync=1 frame=1 pp=1 drop=0 err=0 Y=91
+[cam] stream 15/15 vsync=15 frame=15 pp=15 drop=0 err=0 Y=105
+[cam] Stream summary: captured=15 elapsed=505 ms fps=27.7 pp=15 drop=0 err=0
+[cam] Stopped (PSRAM used=392 B)
+[cam] === Cycle 2/10 ===
+[cam] PSRAM double-buf ready: buf0=0x607201c0 buf1=0x607b6200 used=1229336 B
+[cam] GC2145 init OK: 640x480 VYUY (0x84=0x02 0x97=0x02)
+[cam] stream 1/15 vsync=1 frame=1 pp=1 drop=0 err=0 Y=86
+[cam] stream 15/15 vsync=15 frame=15 pp=15 drop=0 err=0 Y=98
+[cam] Stream summary: captured=15 elapsed=505 ms fps=27.7 pp=15 drop=0 err=0
+[cam] Stopped (PSRAM used=392 B)
+[cam] === Cycle 3/10 ===
+[cam] PSRAM double-buf ready: buf0=0x607201c0 buf1=0x607b6200 used=1229336 B
+[cam] GC2145 init OK: 640x480 VYUY (0x84=0x02 0x97=0x02)
+[cam] stream 1/15 vsync=1 frame=1 pp=1 drop=0 err=0 Y=88
+[cam] stream 15/15 vsync=15 frame=15 pp=15 drop=0 err=0 Y=98
+[cam] Stream summary: captured=15 elapsed=505 ms fps=27.7 pp=15 drop=0 err=0
+[cam] Stopped (PSRAM used=392 B)
+[cam] === Cycle 4/10 ===
+[cam] PSRAM double-buf ready: buf0=0x607201c0 buf1=0x607b6200 used=1229336 B
+[cam] GC2145 init OK: 640x480 VYUY (0x84=0x02 0x97=0x02)
+[cam] stream 1/15 vsync=1 frame=1 pp=1 drop=0 err=0 Y=86
+[cam] stream 15/15 vsync=15 frame=15 pp=15 drop=0 err=0 Y=98
+[cam] Stream summary: captured=15 elapsed=505 ms fps=27.7 pp=15 drop=0 err=0
+[cam] Stopped (PSRAM used=392 B)
+[cam] === Cycle 5/10 ===
+[cam] PSRAM double-buf ready: buf0=0x607201c0 buf1=0x607b6200 used=1229336 B
+[cam] GC2145 init OK: 640x480 VYUY (0x84=0x02 0x97=0x02)
+[cam] stream 1/15 vsync=1 frame=1 pp=1 drop=0 err=0 Y=88
+[cam] stream 15/15 vsync=15 frame=15 pp=15 drop=0 err=0 Y=98
+[cam] Stream summary: captured=15 elapsed=505 ms fps=27.7 pp=15 drop=0 err=0
+[cam] Stopped (PSRAM used=392 B)
+[cam] === Cycle 6/10 ===
+[cam] PSRAM double-buf ready: buf0=0x607201c0 buf1=0x607b6200 used=1229336 B
+[cam] GC2145 init OK: 640x480 VYUY (0x84=0x02 0x97=0x02)
+[cam] stream 1/15 vsync=1 frame=1 pp=1 drop=0 err=0 Y=86
+[cam] stream 15/15 vsync=15 frame=15 pp=15 drop=0 err=0 Y=98
+[cam] Stream summary: captured=15 elapsed=505 ms fps=27.7 pp=15 drop=0 err=0
+[cam] Stopped (PSRAM used=392 B)
+[cam] === Cycle 7/10 ===
+[cam] PSRAM double-buf ready: buf0=0x607201c0 buf1=0x607b6200 used=1229336 B
+[cam] GC2145 init OK: 640x480 VYUY (0x84=0x02 0x97=0x02)
+[cam] stream 1/15 vsync=0 frame=1 pp=1 drop=0 err=0 Y=87
+[cam] stream 15/15 vsync=14 frame=15 pp=15 drop=0 err=0 Y=100
+[cam] Stream summary: captured=15 elapsed=505 ms fps=27.7 pp=15 drop=0 err=0
+[cam] Stopped (PSRAM used=392 B)
+[cam] === Cycle 8/10 ===
+[cam] PSRAM double-buf ready: buf0=0x607201c0 buf1=0x607b6200 used=1229336 B
+[cam] GC2145 init OK: 640x480 VYUY (0x84=0x02 0x97=0x02)
+[cam] stream 1/15 vsync=0 frame=1 pp=1 drop=0 err=0 Y=64
+[cam] stream 15/15 vsync=14 frame=15 pp=15 drop=0 err=0 Y=105
+[cam] Stream summary: captured=15 elapsed=529 ms fps=26.4 pp=15 drop=0 err=0
+[cam] Stopped (PSRAM used=392 B)
+[cam] === Cycle 9/10 ===
+[cam] PSRAM double-buf ready: buf0=0x607201c0 buf1=0x607b6200 used=1229336 B
+[cam] GC2145 init OK: 640x480 VYUY (0x84=0x02 0x97=0x02)
+[cam] stream 1/15 vsync=1 frame=1 pp=1 drop=0 err=0 Y=86
+[cam] stream 15/15 vsync=15 frame=15 pp=15 drop=0 err=0 Y=98
+[cam] Stream summary: captured=15 elapsed=505 ms fps=27.7 pp=15 drop=0 err=0
+[cam] Stopped (PSRAM used=392 B)
+[cam] === Cycle 10/10 ===
+[cam] PSRAM double-buf ready: buf0=0x607201c0 buf1=0x607b6200 used=1229336 B
+[cam] GC2145 init OK: 640x480 VYUY (0x84=0x02 0x97=0x02)
+[cam] stream 1/15 vsync=1 frame=1 pp=1 drop=0 err=0 Y=88
+[cam] stream 15/15 vsync=15 frame=15 pp=15 drop=0 err=0 Y=104
+[cam] Stream summary: captured=15 elapsed=505 ms fps=27.7 pp=15 drop=0 err=0
+[cam] Stopped (PSRAM used=392 B)
+[cam] Start/stop cycle PASS: 10/10 rounds
+nsh> [K
+
+=== cpu1 free ===
+cpu1 free
+
+$free 
+
+$      total       used       free    maxused    maxfree  nused  nfree name
+    3014656        392    3014264    1229712    3014264      2      1 ap-psram
+      72328      20448      51880      24576      50456     41      3 Umem
+nsh> [K
+
+=== cpu1 lcdtest ===
+cpu1 lcdtest
+
+$lcdtest 
+Usage: lcdtest [-d <devno>] <command> [args]
+
+$  info
+  power <0|1>
+  solid <RRGGBB>
+  bars
+  checker [size]
+  rot <0..3>
+  timing [frames]
+  dual [right_frames]
+  calib [hold_ms]
+  teprobe [pin[,pin...]]
+  all
+Default device is /dev/lcd0; -d 1 selects /dev/lcd1.
+dual refreshes /dev/lcd0 and /dev/lcd1 concurrently (left one
+frame, right right_frames frames, default 10) and reports the
+wall time. calib draws an expanding ring (r=40..80, step 4) on
+/dev/lcd0 and the radius on /dev/lcd1; hold_ms defaults to 700.
+teprobe scans idle GPIO pins while cycling TEON/TEOFF on the
+left and right panels and reports periodic pulses; with no pin
+arguments it scans all non-reserved pins.
+nsh> [K
+
+=== ACCEPTANCE_SUITE_DONE ===

@@ -81,6 +81,28 @@ out="${out:-cmake_out/r1_ui}"
 
 默认右屏使用 13 MHz SPI 时钟（`CONFIG_BK7258_LCD_SPI_CLK_DIV=1`）；若遇到信号完整性问题，可在 `ui/defconfig` 将 `CONFIG_BK7258_LCD_SPI_CLK_DIV` 改为 3（6.5 MHz）并用新构建目录重测。
 
+## 构建摄像头双缓冲与实时预览
+
+`camera` 配置在 `lcd` 基础上打开 `CONFIG_BK7258_PSRAM`、`CONFIG_BK7258_CAMERA`、`CONFIG_EXAMPLES_CAMTEST`
+与 `CONFIG_ARMV8M_ICACHE`，驱动 GC2145 DVP 摄像头（640×480 VYUY），在 CPU1 专用 AP PSRAM 堆分配两块
+64 字节对齐的乒乓帧缓（约 1.2 MB），通过 16 行片上 SRAM 条带转 RGB565 并水平镜像输出至高速右屏 `/dev/lcd1`。
+
+```bash
+set -e
+out="${out:-cmake_out/r1_cam}"
+./build.sh openvela_BK7258_lab/board/bk7258_devkit/configs/bk7258-devkit/camera --cmake -b "$out" -j2
+```
+
+打包和烧录沿用下面流程，把 `out` 改为 `cmake_out/r1_cam`。启动后在原厂串口运行：
+
+- `cpu1 camtest id`：确认传感器 ID（`GC2145 = 0x2145`）。
+- `cpu1 camtest init` / `cpu1 camtest stream 60`：实测纯采集 **27.6 fps**，60/60 乒乓切换，0 丢帧、0 错误。
+- `cpu1 camtest preview 250 1`：在 `/dev/lcd1` 实时预览，开启 I-Cache 后转码由 151.4 ms 降至 **4.7 ms**，
+  刷屏 **40.2 ms**，预览帧率由 4.6 fps 提升至 **13.8 fps**。
+- `cpu1 camtest cycle 10 15`：10 轮连续初始化—采集—停流均通过，停流后 PSRAM 回落至堆元数据 392 B（0 泄漏）。
+- 10 分钟连续预览压测（`cpu1 camtest preview 8300 1`）：8300/8300 帧稳跑 13.8 fps，无花屏或崩溃，
+  原始日志见 [evidence/cam-stage1/](../../evidence/cam-stage1/console.txt)。
+
 ## 打包和烧录
 
 继续在同一个终端执行。这套固件与当前 R1 的原厂 CP 配套，烧写范围是一个 AP 分区。

@@ -1,0 +1,376 @@
+
+=== cpu1 lcdtest -d 1 timing 10 (host_t=03:35:57) ===
+cpu1 lcdtest -d 1 timing 10
+
+$lcdtest -d 
+$1 timing 10 
+lcdtest: no memory for full frame (51200 bytes)
+nsh> [K
+[host] timeout after 10.0s
+
+=== cpu1 camtest init (host_t=03:36:07) ===
+cpu1 camtest init
+
+$camtest i
+$nit 
+[cam] PSRAM double-buf ready: buf0=0x607201c0 buf1=0x607b6200 used=1229336 B
+[cam] GC2145 init OK: 640x480 VYUY (0x84=0x02 0x97=0x02)
+nsh> [K
+[host] timeout after 8.0s
+
+=== cpu1 free (host_t=03:36:15) ===
+cpu1 free
+
+$free 
+
+$      total       used       free    maxused    maxfree  nused  nfree name
+    3014656    1229336    1785320    1229712    1785320      4      1 ap-psram
+      72328      20448      51880      24576      50456     41      3 Umem
+nsh> [K
+[host] timeout after 5.0s
+
+=== cpu1 camtest preview 8300 1 (host_t=03:36:20) ===
+cpu1 camtest preview 8300 1
+
+$camtest preview 
+$8300 1 
+[cam] preview /dev/lcd1 1/8300 fps=12.3 conv=4.7ms blit=40.2ms pp=11 drop=1
+[cam] preview /dev/lcd1 30/8300 fps=13.7 conv=4.4ms blit=40.5ms pp=40 drop=30
+(190564):Device is charging...
+app_evt:W(190564):APP_EVT_CHARGING
+(190566):Supply voltage: 4188 mV
+[cam] preview /dev/lcd1 60/8300 fps=13.8 conv=4.6ms blit=40.4ms pp=70 drop=60
+[cam] preview /dev/lcd1 90/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=100 drop=90
+[cam] preview /dev/lcd1 120/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=130 drop=120
+[cam] preview /dev/lcd1 150/8300 fps=13.8 conv=495238360.3ms blit=46.9ms pp=160 drop=150
+[cam] preview /dev/lcd1 180/8300 fps=13.8 conv=3991838047.7ms blit=45.8ms pp=190 drop=180
+[cam] preview /dev/lcd1 210/8300 fps=13.8 conv=967308443.9ms blit=45.0ms pp=220 drop=210
+[cam] preview /dev/lcd1 240/8300 fps=13.8 conv=0.5ms blit=44.4ms pp=250 drop=240
+[cam] preview /dev/lcd1 270/8300 fps=13.8 conv=1.0ms blit=43.9ms pp=280 drop=270
+[cam] preview /dev/lcd1 300/8300 fps=13.8 conv=1.3ms blit=43.6ms pp=310 drop=300
+[cam] preview /dev/lcd1 330/8300 fps=13.8 conv=1.7ms blit=43.3ms pp=340 drop=330
+[cam] preview /dev/lcd1 360/8300 fps=13.8 conv=1.9ms blit=43.0ms pp=370 drop=360
+[cam] preview /dev/lcd1 390/8300 fps=13.8 conv=2.1ms blit=42.8ms pp=400 drop=390
+[cam] preview /dev/lcd1 420/8300 fps=13.8 conv=2.3ms blit=42.6ms pp=430 drop=420
+[cam] preview /dev/lcd1 450/8300 fps=13.8 conv=2.5ms blit=42.4ms pp=460 drop=450
+[cam] preview /dev/lcd1 480/8300 fps=13.8 conv=2.6ms blit=42.3ms pp=490 drop=480
+[cam] preview /dev/lcd1 510/8300 fps=13.8 conv=2.7ms blit=42.2ms pp=520 drop=510
+[cam] preview /dev/lcd1 540/8300 fps=13.8 conv=2.8ms blit=42.1ms pp=550 drop=540
+[cam] preview /dev/lcd1 570/8300 fps=13.8 conv=2.9ms blit=42.0ms pp=580 drop=570
+[cam] preview /dev/lcd1 600/8300 fps=13.8 conv=3.0ms blit=41.9ms pp=610 drop=600
+[cam] preview /dev/lcd1 630/8300 fps=13.8 conv=3.1ms blit=41.8ms pp=640 drop=630
+[cam] preview /dev/lcd1 660/8300 fps=13.8 conv=3.2ms blit=41.7ms pp=670 drop=660
+[cam] preview /dev/lcd1 690/8300 fps=13.8 conv=3.2ms blit=41.7ms pp=700 drop=690
+[cam] preview /dev/lcd1 720/8300 fps=13.8 conv=3.3ms blit=41.6ms pp=730 drop=720
+[cam] preview /dev/lcd1 750/8300 fps=13.8 conv=3.4ms blit=41.5ms pp=760 drop=750
+[cam] preview /dev/lcd1 780/8300 fps=13.8 conv=3.4ms blit=41.5ms pp=790 drop=780
+[cam] preview /dev/lcd1 810/8300 fps=13.8 conv=3.5ms blit=41.4ms pp=820 drop=810
+[cam] preview /dev/lcd1 840/8300 fps=13.8 conv=3.5ms blit=41.4ms pp=850 drop=840
+[cam] preview /dev/lcd1 870/8300 fps=13.8 conv=3.5ms blit=41.3ms pp=880 drop=870
+(250570):Device is charging...
+app_evt:W(250570):APP_EVT_CHARGING
+(250572):Supply voltage: 4164 mV
+[cam] preview /dev/lcd1 900/8300 fps=13.8 conv=3.6ms blit=41.3ms pp=910 drop=900
+[cam] preview /dev/lcd1 930/8300 fps=13.8 conv=3.6ms blit=41.3ms pp=940 drop=930
+[cam] preview /dev/lcd1 960/8300 fps=13.8 conv=3.6ms blit=41.3ms pp=970 drop=960
+[cam] preview /dev/lcd1 990/8300 fps=13.8 conv=3.7ms blit=41.2ms pp=1000 drop=990
+[cam] preview /dev/lcd1 1020/8300 fps=13.8 conv=3.7ms blit=41.2ms pp=1030 drop=1020
+[cam] preview /dev/lcd1 1050/8300 fps=13.8 conv=3.7ms blit=41.2ms pp=1060 drop=1050
+[cam] preview /dev/lcd1 1080/8300 fps=13.8 conv=3.8ms blit=41.1ms pp=1090 drop=1080
+[cam] preview /dev/lcd1 1110/8300 fps=13.8 conv=3.8ms blit=41.1ms pp=1120 drop=1110
+[cam] preview /dev/lcd1 1140/8300 fps=13.8 conv=3.8ms blit=41.1ms pp=1150 drop=1140
+[cam] preview /dev/lcd1 1170/8300 fps=13.8 conv=3.8ms blit=41.1ms pp=1180 drop=1170
+[cam] preview /dev/lcd1 1200/8300 fps=13.8 conv=3.9ms blit=41.0ms pp=1210 drop=1200
+[cam] preview /dev/lcd1 1230/8300 fps=13.8 conv=3.9ms blit=41.0ms pp=1240 drop=1230
+[cam] preview /dev/lcd1 1260/8300 fps=13.8 conv=3.9ms blit=41.0ms pp=1270 drop=1260
+[cam] preview /dev/lcd1 1290/8300 fps=13.8 conv=3.9ms blit=41.0ms pp=1300 drop=1290
+[cam] preview /dev/lcd1 1320/8300 fps=13.8 conv=3.9ms blit=41.0ms pp=1330 drop=1320
+[cam] preview /dev/lcd1 1350/8300 fps=13.8 conv=4.0ms blit=40.9ms pp=1360 drop=1350
+[cam] preview /dev/lcd1 1380/8300 fps=13.8 conv=4.0ms blit=40.9ms pp=1390 drop=1380
+[cam] preview /dev/lcd1 1410/8300 fps=13.8 conv=4.0ms blit=40.9ms pp=1420 drop=1410
+[cam] preview /dev/lcd1 1440/8300 fps=13.8 conv=4.0ms blit=40.9ms pp=1450 drop=1440
+[cam] preview /dev/lcd1 1470/8300 fps=13.8 conv=4.0ms blit=40.9ms pp=1480 drop=1470
+[cam] preview /dev/lcd1 1500/8300 fps=13.8 conv=4.0ms blit=40.9ms pp=1510 drop=1500
+[cam] preview /dev/lcd1 1530/8300 fps=13.8 conv=4.0ms blit=40.9ms pp=1540 drop=1530
+[cam] preview /dev/lcd1 1560/8300 fps=13.8 conv=4.1ms blit=40.8ms pp=1570 drop=1560
+[cam] preview /dev/lcd1 1590/8300 fps=13.8 conv=4.1ms blit=40.8ms pp=1600 drop=1590
+[cam] preview /dev/lcd1 1620/8300 fps=13.8 conv=4.1ms blit=40.8ms pp=1630 drop=1620
+[cam] preview /dev/lcd1 1650/8300 fps=13.8 conv=4.1ms blit=40.8ms pp=1660 drop=1650
+[cam] preview /dev/lcd1 1680/8300 fps=13.8 conv=4.1ms blit=40.8ms pp=1690 drop=1680
+(310576):Device is charging...
+app_evt:W(310576):APP_EVT_CHARGING
+(310576):Supply voltage: 4204 mV
+[cam] preview /dev/lcd1 1710/8300 fps=13.8 conv=4.1ms blit=40.8ms pp=1720 drop=1710
+[cam] preview /dev/lcd1 1740/8300 fps=13.8 conv=4.1ms blit=40.8ms pp=1750 drop=1740
+[cam] preview /dev/lcd1 1770/8300 fps=13.8 conv=4.1ms blit=40.8ms pp=1780 drop=1770
+[cam] preview /dev/lcd1 1800/8300 fps=13.8 conv=4.1ms blit=40.8ms pp=1810 drop=1800
+[cam] preview /dev/lcd1 1830/8300 fps=13.8 conv=4.1ms blit=40.7ms pp=1840 drop=1830
+[cam] preview /dev/lcd1 1860/8300 fps=13.8 conv=4.2ms blit=40.7ms pp=1870 drop=1860
+[cam] preview /dev/lcd1 1890/8300 fps=13.8 conv=4.2ms blit=40.7ms pp=1900 drop=1890
+[cam] preview /dev/lcd1 1920/8300 fps=13.8 conv=4.2ms blit=40.7ms pp=1930 drop=1920
+[cam] preview /dev/lcd1 1950/8300 fps=13.8 conv=4.2ms blit=40.7ms pp=1960 drop=1950
+[cam] preview /dev/lcd1 1980/8300 fps=13.8 conv=4.2ms blit=40.7ms pp=1990 drop=1980
+[cam] preview /dev/lcd1 2010/8300 fps=13.8 conv=4.2ms blit=40.7ms pp=2020 drop=2010
+[cam] preview /dev/lcd1 2040/8300 fps=13.8 conv=4.2ms blit=40.7ms pp=2050 drop=2040
+[cam] preview /dev/lcd1 2070/8300 fps=13.8 conv=4.2ms blit=40.7ms pp=2080 drop=2070
+[cam] preview /dev/lcd1 2100/8300 fps=13.8 conv=4.2ms blit=40.7ms pp=2110 drop=2100
+[cam] preview /dev/lcd1 2130/8300 fps=13.8 conv=4.2ms blit=40.7ms pp=2140 drop=2130
+[cam] preview /dev/lcd1 2160/8300 fps=13.8 conv=4.2ms blit=40.7ms pp=2170 drop=2160
+[cam] preview /dev/lcd1 2190/8300 fps=13.8 conv=4.2ms blit=40.7ms pp=2200 drop=2190
+[cam] preview /dev/lcd1 2220/8300 fps=13.8 conv=4.2ms blit=40.6ms pp=2230 drop=2220
+[cam] preview /dev/lcd1 2250/8300 fps=13.8 conv=4.2ms blit=40.6ms pp=2260 drop=2250
+[cam] preview /dev/lcd1 2280/8300 fps=13.8 conv=4.3ms blit=40.6ms pp=2290 drop=2280
+[cam] preview /dev/lcd1 2310/8300 fps=13.8 conv=4.3ms blit=40.6ms pp=2320 drop=2310
+[cam] preview /dev/lcd1 2340/8300 fps=13.8 conv=4.3ms blit=40.6ms pp=2350 drop=2340
+[cam] preview /dev/lcd1 2370/8300 fps=13.8 conv=4.3ms blit=40.6ms pp=2380 drop=2370
+[cam] preview /dev/lcd1 2400/8300 fps=13.8 conv=4.3ms blit=40.6ms pp=2410 drop=2400
+[cam] preview /dev/lcd1 2430/8300 fps=13.8 conv=4.3ms blit=40.6ms pp=2440 drop=2430
+[cam] preview /dev/lcd1 2460/8300 fps=13.8 conv=4.3ms blit=40.6ms pp=2470 drop=2460
+[cam] preview /dev/lcd1 2490/8300 fps=13.8 conv=4.3ms blit=40.6ms pp=2500 drop=2490
+[cam] preview /dev/lcd1 2520/8300 fps=13.8 conv=4.3ms blit=40.6ms pp=2530 drop=2520
+(370580):Device is charging...
+app_evt:W(370580):APP_EVT_CHARGING
+(370582):Supply voltage: 4272 mV
+[cam] preview /dev/lcd1 2550/8300 fps=13.8 conv=4.3ms blit=40.6ms pp=2560 drop=2550
+[cam] preview /dev/lcd1 2580/8300 fps=13.8 conv=4.3ms blit=40.6ms pp=2590 drop=2580
+[cam] preview /dev/lcd1 2610/8300 fps=13.8 conv=4.3ms blit=40.6ms pp=2620 drop=2610
+[cam] preview /dev/lcd1 2640/8300 fps=13.8 conv=4.3ms blit=40.6ms pp=2650 drop=2640
+[cam] preview /dev/lcd1 2670/8300 fps=13.8 conv=4.3ms blit=40.6ms pp=2680 drop=2670
+[cam] preview /dev/lcd1 2700/8300 fps=13.8 conv=4.3ms blit=40.6ms pp=2710 drop=2700
+[cam] preview /dev/lcd1 2730/8300 fps=13.8 conv=4.3ms blit=40.6ms pp=2740 drop=2730
+[cam] preview /dev/lcd1 2760/8300 fps=13.8 conv=4.3ms blit=40.6ms pp=2770 drop=2760
+[cam] preview /dev/lcd1 2790/8300 fps=13.8 conv=4.3ms blit=40.6ms pp=2800 drop=2790
+[cam] preview /dev/lcd1 2820/8300 fps=13.8 conv=4.3ms blit=40.6ms pp=2830 drop=2820
+[cam] preview /dev/lcd1 2850/8300 fps=13.8 conv=4.3ms blit=40.5ms pp=2860 drop=2850
+[cam] preview /dev/lcd1 2880/8300 fps=13.8 conv=4.3ms blit=40.5ms pp=2890 drop=2880
+[cam] preview /dev/lcd1 2910/8300 fps=13.8 conv=4.3ms blit=40.5ms pp=2920 drop=2910
+[cam] preview /dev/lcd1 2940/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=2950 drop=2940
+[cam] preview /dev/lcd1 2970/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=2980 drop=2970
+[cam] preview /dev/lcd1 3000/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3010 drop=3000
+[cam] preview /dev/lcd1 3030/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3040 drop=3030
+[cam] preview /dev/lcd1 3060/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3070 drop=3060
+[cam] preview /dev/lcd1 3090/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3100 drop=3090
+[cam] preview /dev/lcd1 3120/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3130 drop=3120
+[cam] preview /dev/lcd1 3150/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3160 drop=3150
+[cam] preview /dev/lcd1 3180/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3190 drop=3180
+[cam] preview /dev/lcd1 3210/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3220 drop=3210
+[cam] preview /dev/lcd1 3240/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3250 drop=3240
+[cam] preview /dev/lcd1 3270/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3280 drop=3270
+[cam] preview /dev/lcd1 3300/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3310 drop=3300
+[cam] preview /dev/lcd1 3330/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3340 drop=3330
+[cam] preview /dev/lcd1 3360/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3370 drop=3360
+(430584):Device is charging...
+app_evt:W(430584):APP_EVT_CHARGING
+(430586):Supply voltage: 4326 mV
+[cam] preview /dev/lcd1 3390/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3400 drop=3390
+[cam] preview /dev/lcd1 3420/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3430 drop=3420
+[cam] preview /dev/lcd1 3450/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3460 drop=3450
+[cam] preview /dev/lcd1 3480/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3490 drop=3480
+[cam] preview /dev/lcd1 3510/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3520 drop=3510
+[cam] preview /dev/lcd1 3540/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3550 drop=3540
+[cam] preview /dev/lcd1 3570/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3580 drop=3570
+[cam] preview /dev/lcd1 3600/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3610 drop=3600
+[cam] preview /dev/lcd1 3630/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3640 drop=3630
+[cam] preview /dev/lcd1 3660/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3670 drop=3660
+[cam] preview /dev/lcd1 3690/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3700 drop=3690
+[cam] preview /dev/lcd1 3720/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3730 drop=3720
+[cam] preview /dev/lcd1 3750/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3760 drop=3750
+[cam] preview /dev/lcd1 3780/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3790 drop=3780
+[cam] preview /dev/lcd1 3810/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3820 drop=3810
+[cam] preview /dev/lcd1 3840/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3850 drop=3840
+[cam] preview /dev/lcd1 3870/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3880 drop=3870
+[cam] preview /dev/lcd1 3900/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3910 drop=3900
+[cam] preview /dev/lcd1 3930/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3940 drop=3930
+[cam] preview /dev/lcd1 3960/8300 fps=13.8 conv=4.4ms blit=40.5ms pp=3970 drop=3960
+[cam] preview /dev/lcd1 3990/8300 fps=13.8 conv=4.4ms blit=40.4ms pp=4000 drop=3990
+[cam] preview /dev/lcd1 4020/8300 fps=13.8 conv=4.4ms blit=40.4ms pp=4030 drop=4020
+[cam] preview /dev/lcd1 4050/8300 fps=13.8 conv=4.4ms blit=40.4ms pp=4060 drop=4050
+[cam] preview /dev/lcd1 4080/8300 fps=13.8 conv=4.4ms blit=40.4ms pp=4090 drop=4080
+[cam] preview /dev/lcd1 4110/8300 fps=13.8 conv=4.4ms blit=40.4ms pp=4120 drop=4110
+[cam] preview /dev/lcd1 4140/8300 fps=13.8 conv=4.4ms blit=40.4ms pp=4150 drop=4140
+[cam] preview /dev/lcd1 4170/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4180 drop=4170
+(490588):Device is charging...
+app_evt:W(490588):APP_EVT_CHARGING
+(490590):Supply voltage: 4375 mV
+[cam] preview /dev/lcd1 4200/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4210 drop=4200
+[cam] preview /dev/lcd1 4230/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4240 drop=4230
+[cam] preview /dev/lcd1 4260/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4270 drop=4260
+[cam] preview /dev/lcd1 4290/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4300 drop=4290
+[cam] preview /dev/lcd1 4320/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4330 drop=4320
+[cam] preview /dev/lcd1 4350/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4360 drop=4350
+[cam] preview /dev/lcd1 4380/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4390 drop=4380
+[cam] preview /dev/lcd1 4410/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4420 drop=4410
+[cam] preview /dev/lcd1 4440/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4450 drop=4440
+[cam] preview /dev/lcd1 4470/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4480 drop=4470
+[cam] preview /dev/lcd1 4500/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4510 drop=4500
+[cam] preview /dev/lcd1 4530/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4540 drop=4530
+[cam] preview /dev/lcd1 4560/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4570 drop=4560
+[cam] preview /dev/lcd1 4590/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4600 drop=4590
+[cam] preview /dev/lcd1 4620/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4630 drop=4620
+[cam] preview /dev/lcd1 4650/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4660 drop=4650
+[cam] preview /dev/lcd1 4680/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4690 drop=4680
+[cam] preview /dev/lcd1 4710/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4720 drop=4710
+[cam] preview /dev/lcd1 4740/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4750 drop=4740
+[cam] preview /dev/lcd1 4770/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4780 drop=4770
+[cam] preview /dev/lcd1 4800/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4810 drop=4800
+[cam] preview /dev/lcd1 4830/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4840 drop=4830
+[cam] preview /dev/lcd1 4860/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4870 drop=4860
+[cam] preview /dev/lcd1 4890/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4900 drop=4890
+[cam] preview /dev/lcd1 4920/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4930 drop=4920
+[cam] preview /dev/lcd1 4950/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4960 drop=4950
+[cam] preview /dev/lcd1 4980/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=4990 drop=4980
+[cam] preview /dev/lcd1 5010/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5020 drop=5010
+(550592):Device is charging...
+app_evt:W(550592):APP_EVT_CHARGING
+(550594):Supply voltage: 4402 mV
+[cam] preview /dev/lcd1 5040/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5050 drop=5040
+[cam] preview /dev/lcd1 5070/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5080 drop=5070
+[cam] preview /dev/lcd1 5100/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5110 drop=5100
+[cam] preview /dev/lcd1 5130/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5140 drop=5130
+[cam] preview /dev/lcd1 5160/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5170 drop=5160
+[cam] preview /dev/lcd1 5190/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5200 drop=5190
+[cam] preview /dev/lcd1 5220/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5230 drop=5220
+[cam] preview /dev/lcd1 5250/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5260 drop=5250
+[cam] preview /dev/lcd1 5280/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5290 drop=5280
+[cam] preview /dev/lcd1 5310/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5320 drop=5310
+[cam] preview /dev/lcd1 5340/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5350 drop=5340
+[cam] preview /dev/lcd1 5370/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5380 drop=5370
+[cam] preview /dev/lcd1 5400/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5410 drop=5400
+[cam] preview /dev/lcd1 5430/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5440 drop=5430
+[cam] preview /dev/lcd1 5460/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5470 drop=5460
+[cam] preview /dev/lcd1 5490/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5500 drop=5490
+[cam] preview /dev/lcd1 5520/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5530 drop=5520
+[cam] preview /dev/lcd1 5550/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5560 drop=5550
+[cam] preview /dev/lcd1 5580/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5590 drop=5580
+[cam] preview /dev/lcd1 5610/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5620 drop=5610
+[cam] preview /dev/lcd1 5640/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5650 drop=5640
+[cam] preview /dev/lcd1 5670/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5680 drop=5670
+[cam] preview /dev/lcd1 5700/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5710 drop=5700
+[cam] preview /dev/lcd1 5730/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5740 drop=5730
+[cam] preview /dev/lcd1 5760/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5770 drop=5760
+[cam] preview /dev/lcd1 5790/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5800 drop=5790
+[cam] preview /dev/lcd1 5820/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5830 drop=5820
+[cam] preview /dev/lcd1 5850/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5860 drop=5850
+(610596):Device is charging...
+app_evt:W(610596):APP_EVT_CHARGING
+(610598):Supply voltage: 4363 mV
+[cam] preview /dev/lcd1 5880/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5890 drop=5880
+[cam] preview /dev/lcd1 5910/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5920 drop=5910
+[cam] preview /dev/lcd1 5940/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5950 drop=5940
+[cam] preview /dev/lcd1 5970/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=5980 drop=5970
+[cam] preview /dev/lcd1 6000/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=6010 drop=6000
+[cam] preview /dev/lcd1 6030/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=6040 drop=6030
+[cam] preview /dev/lcd1 6060/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=6070 drop=6060
+[cam] preview /dev/lcd1 6090/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=6100 drop=6090
+[cam] preview /dev/lcd1 6120/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=6130 drop=6120
+[cam] preview /dev/lcd1 6150/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=6160 drop=6150
+[cam] preview /dev/lcd1 6180/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=6190 drop=6180
+[cam] preview /dev/lcd1 6210/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=6220 drop=6210
+[cam] preview /dev/lcd1 6240/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=6250 drop=6240
+[cam] preview /dev/lcd1 6270/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=6280 drop=6270
+[cam] preview /dev/lcd1 6300/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=6310 drop=6300
+[cam] preview /dev/lcd1 6330/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=6340 drop=6330
+[cam] preview /dev/lcd1 6360/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=6370 drop=6360
+[cam] preview /dev/lcd1 6390/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=6400 drop=6390
+[cam] preview /dev/lcd1 6420/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=6430 drop=6420
+[cam] preview /dev/lcd1 6450/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=6460 drop=6450
+[cam] preview /dev/lcd1 6480/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=6490 drop=6480
+[cam] preview /dev/lcd1 6510/8300 fps=13.8 conv=4.5ms blit=40.4ms pp=6520 drop=6510
+[cam] preview /dev/lcd1 6540/8300 fps=13.8 conv=4.5ms blit=40.3ms pp=6550 drop=6540
+[cam] preview /dev/lcd1 6570/8300 fps=13.8 conv=4.5ms blit=40.3ms pp=6580 drop=6570
+[cam] preview /dev/lcd1 6600/8300 fps=13.8 conv=4.5ms blit=40.3ms pp=6610 drop=6600
+[cam] preview /dev/lcd1 6630/8300 fps=13.8 conv=4.5ms blit=40.3ms pp=6640 drop=6630
+[cam] preview /dev/lcd1 6660/8300 fps=13.8 conv=4.5ms blit=40.3ms pp=6670 drop=6660
+[cam] preview /dev/lcd1 6690/8300 fps=13.8 conv=4.5ms blit=40.3ms pp=6700 drop=6690
+(670600):Device is charging...
+app_evt:W(670600):APP_EVT_CHARGING
+(670602):Supply voltage: 4310 mV
+[cam] preview /dev/lcd1 6720/8300 fps=13.8 conv=4.5ms blit=40.3ms pp=6730 drop=6720
+[cam] preview /dev/lcd1 6750/8300 fps=13.8 conv=4.5ms blit=40.3ms pp=6760 drop=6750
+[cam] preview /dev/lcd1 6780/8300 fps=13.8 conv=4.5ms blit=40.3ms pp=6790 drop=6780
+[cam] preview /dev/lcd1 6810/8300 fps=13.8 conv=4.5ms blit=40.3ms pp=6820 drop=6810
+[cam] preview /dev/lcd1 6840/8300 fps=13.8 conv=4.5ms blit=40.3ms pp=6850 drop=6840
+[cam] preview /dev/lcd1 6870/8300 fps=13.8 conv=4.5ms blit=40.3ms pp=6880 drop=6870
+[cam] preview /dev/lcd1 6900/8300 fps=13.8 conv=4.5ms blit=40.3ms pp=6910 drop=6900
+[cam] preview /dev/lcd1 6930/8300 fps=13.8 conv=4.5ms blit=40.3ms pp=6940 drop=6930
+[cam] preview /dev/lcd1 6960/8300 fps=13.8 conv=4.5ms blit=40.3ms pp=6970 drop=6960
+[cam] preview /dev/lcd1 6990/8300 fps=13.8 conv=4.5ms blit=40.3ms pp=7000 drop=6990
+[cam] preview /dev/lcd1 7020/8300 fps=13.8 conv=4.5ms blit=40.3ms pp=7030 drop=7020
+[cam] preview /dev/lcd1 7050/8300 fps=13.8 conv=4.5ms blit=40.3ms pp=7060 drop=7050
+[cam] preview /dev/lcd1 7080/8300 fps=13.8 conv=4.5ms blit=40.3ms pp=7090 drop=7080
+[cam] preview /dev/lcd1 7110/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7120 drop=7110
+[cam] preview /dev/lcd1 7140/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7150 drop=7140
+[cam] preview /dev/lcd1 7170/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7180 drop=7170
+[cam] preview /dev/lcd1 7200/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7210 drop=7200
+[cam] preview /dev/lcd1 7230/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7240 drop=7230
+[cam] preview /dev/lcd1 7260/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7270 drop=7260
+[cam] preview /dev/lcd1 7290/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7300 drop=7290
+[cam] preview /dev/lcd1 7320/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7330 drop=7320
+[cam] preview /dev/lcd1 7350/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7360 drop=7350
+[cam] preview /dev/lcd1 7380/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7390 drop=7380
+[cam] preview /dev/lcd1 7410/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7420 drop=7410
+[cam] preview /dev/lcd1 7440/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7450 drop=7440
+[cam] preview /dev/lcd1 7470/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7480 drop=7470
+[cam] preview /dev/lcd1 7500/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7510 drop=7500
+(730606):Device is charging...
+app_evt:W(730606):APP_EVT_CHARGING
+(730606):Supply voltage: 4350 mV
+[cam] preview /dev/lcd1 7530/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7540 drop=7530
+[cam] preview /dev/lcd1 7560/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7570 drop=7560
+[cam] preview /dev/lcd1 7590/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7600 drop=7590
+[cam] preview /dev/lcd1 7620/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7630 drop=7620
+[cam] preview /dev/lcd1 7650/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7660 drop=7650
+[cam] preview /dev/lcd1 7680/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7690 drop=7680
+[cam] preview /dev/lcd1 7710/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7720 drop=7710
+[cam] preview /dev/lcd1 7740/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7750 drop=7740
+[cam] preview /dev/lcd1 7770/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7780 drop=7770
+[cam] preview /dev/lcd1 7800/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7810 drop=7800
+[cam] preview /dev/lcd1 7830/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7840 drop=7830
+[cam] preview /dev/lcd1 7860/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7870 drop=7860
+[cam] preview /dev/lcd1 7890/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7900 drop=7890
+[cam] preview /dev/lcd1 7920/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7930 drop=7920
+[cam] preview /dev/lcd1 7950/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7960 drop=7950
+[cam] preview /dev/lcd1 7980/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=7990 drop=7980
+[cam] preview /dev/lcd1 8010/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=8020 drop=8010
+[cam] preview /dev/lcd1 8040/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=8050 drop=8040
+[cam] preview /dev/lcd1 8070/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=8080 drop=8070
+[cam] preview /dev/lcd1 8100/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=8110 drop=8100
+[cam] preview /dev/lcd1 8130/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=8140 drop=8130
+[cam] preview /dev/lcd1 8160/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=8170 drop=8160
+[cam] preview /dev/lcd1 8190/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=8200 drop=8190
+[cam] preview /dev/lcd1 8220/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=8230 drop=8220
+[cam] preview /dev/lcd1 8250/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=8260 drop=8250
+[cam] preview /dev/lcd1 8280/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=8290 drop=8280
+[cam] preview /dev/lcd1 8300/8300 fps=13.8 conv=4.6ms blit=40.3ms pp=8310 drop=8300
+nsh> [K(790610):Device is charging...
+app_evt:W(790610):APP_EVT_CHARGING
+(790612):Supply voltage: 4327 mV
+(850618):Device is charging...
+app_evt:W(850618):APP_EVT_CHARGING
+(850620):Supply voltage: 4331 mV
+
+[host] timeout after 680.2s
+
+[host] 10-min continuous preview wall_time=680.16s
+
+=== cpu1 camtest stop (host_t=03:47:40) ===
+cpu1 camtest stop
+
+$camtest
+$ stop 
+[cam] Stopped (PSRAM used=392 B)
+nsh> [K
+[host] timeout after 5.0s
+
+=== cpu1 free (host_t=03:47:45) ===
+cpu1 free
+
+$free 
+      total       used       free    maxused    maxfree  nused  nfree name
+    3014656        392    3014264    1229712    3014
+$264      2      1 ap-psram
+      72328      20448      51880      24576      50456     41      3 Umem
+nsh> [K
+[host] timeout after 5.0s
+
+=== LONGRUN_10MIN_DONE ===
