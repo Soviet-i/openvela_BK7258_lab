@@ -653,9 +653,9 @@ static int lcd_rot(int fd, int rot)
 /* Geometry calibration: /dev/lcd0 draws an expanding ring while
  * /dev/lcd1 shows the current radius in pixels.
  *
- * Each frame is composed into one rectangle and sent with a single
- * PUTAREA window.  Issuing hundreds of one-row window commands on the
- * bit-banged panel causes lost/corrupted pixels on GC9D01.
+ * Rows are composed in 16-row bands and sent as one PUTAREA per band,
+ * matching the LVGL partial-buffer path.  Hundreds of one-row window
+ * commands on the bit-banged panel cause lost/corrupted pixels.
  */
 
 #define CALIB_RING_COLOR    0x07e0
@@ -666,6 +666,7 @@ static int lcd_rot(int fd, int rot)
 #define CALIB_GLYPH_W        20
 #define CALIB_ADVANCE        24
 #define CALIB_TEXT_H         28
+#define CALIB_BAND_ROWS      16
 #define CALIB_START_RADIUS   40
 #define CALIB_END_RADIUS     80
 #define CALIB_STEP            4
@@ -711,8 +712,8 @@ static int calib_draw_ring(int fd, int width, int height, int radius,
   int y0 = cy - half;
   int y1 = cy + half - 1;
   int bw;
-  int bh;
   int y;
+  int ret = 0;
 
   if (x0 < 0)
     {
@@ -735,25 +736,37 @@ static int calib_draw_ring(int fd, int width, int height, int radius,
     }
 
   bw = x1 - x0 + 1;
-  bh = y1 - y0 + 1;
 
-  for (y = 0; y < bh; y++)
+  for (y = y0; y <= y1 && ret == 0; y += CALIB_BAND_ROWS)
     {
-      uint8_t *line = frame + (size_t)y * bw * 2;
-      int gy = y0 + y;
-      int x;
+      int bh = y1 - y + 1;
+      int ly;
 
-      for (x = 0; x < bw; x++)
+      if (bh > CALIB_BAND_ROWS)
         {
-          uint16_t color = calib_pixel(x0 + x, gy, width, height,
-                                       radius);
-
-          line[x * 2] = (uint8_t)(color & 0xff);
-          line[x * 2 + 1] = (uint8_t)(color >> 8);
+          bh = CALIB_BAND_ROWS;
         }
+
+      for (ly = 0; ly < bh; ly++)
+        {
+          uint8_t *line = frame + (size_t)ly * bw * 2;
+          int gy = y + ly;
+          int x;
+
+          for (x = 0; x < bw; x++)
+            {
+              uint16_t color = calib_pixel(x0 + x, gy, width, height,
+                                           radius);
+
+              line[x * 2] = (uint8_t)(color & 0xff);
+              line[x * 2 + 1] = (uint8_t)(color >> 8);
+            }
+        }
+
+      ret = put_rect(fd, y, y + bh - 1, x0, x1, frame, bw);
     }
 
-  return put_rect(fd, y0, y1, x0, x1, frame, bw);
+  return ret;
 }
 
 static uint8_t calib_glyph_row(char ch, int row)
@@ -923,7 +936,7 @@ static int lcd_calib(int hold_ms)
     {
       lcd_solid(fd_left, 0x0000);
       lcd_solid(fd_right, 0x0000);
-      frame = malloc((size_t)width_left * height_left * 2);
+      frame = malloc((size_t)width_left * CALIB_BAND_ROWS * 2);
       if (frame == NULL)
         {
           printf("lcdtest: no memory for calib frame\n");
