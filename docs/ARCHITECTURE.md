@@ -26,6 +26,7 @@
 | `evidence/lcd-stage7/` | 双屏独立锁/缓冲与共用背光语义验证输出 |
 | `evidence/lcd-stage8/` | 启动先写 GRAM 后开显示的防撕裂验证输出 |
 | `evidence/lcd-stage9/` | 校准圆环 16 行条带刷新验证输出 |
+| `evidence/lcd-stage10/` | 探测表移出静态区后内存与测试命令回归输出 |
 | `.agents/skills/` | 可复用操作指导与脚本 |
 | `docs/` | 设计、方案、经验与报告 |
 
@@ -35,7 +36,7 @@
 | --- | --- |
 | `Kconfig` | 板级选项 `ARCH_BOARD_BK7258_DEVKIT` 与 LCD 参数 |
 | `CMakeLists.txt` | 板级构建入口 |
-| `include/board.h` | 晶振频率、UART0/状态灯/双屏引脚、旋转 ioctl 与 GPIO 寄存器掩码 |
+| `include/board.h` | 晶振频率、UART0/状态灯/双屏引脚、旋转/TE ioctl 与 GPIO 寄存器掩码 |
 | `include/factory_shell.h`、`src/factory_shell.c` | R1 原厂 Shell 通道、按行收命令和串口输出回执 |
 | `patches/nuttx-r1-mailbox.patch` | 让固定版本的芯片层按 R1 的 FIFO、邮箱地址和通道表收发 |
 | `scripts/bk7258_flash.ld` | 链接脚本：AP XIP `0x022b0000` + AP SRAM `0x28058000` |

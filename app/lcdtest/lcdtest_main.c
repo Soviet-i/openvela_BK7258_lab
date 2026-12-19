@@ -1278,7 +1278,7 @@ static int teprobe_parse_pins(int argc, FAR char *argv[],
 
 static int lcd_teprobe(int argc, FAR char *argv[])
 {
-  static struct teprobe_pin_s pins[TEPROBE_MAX_PINS];
+  FAR struct teprobe_pin_s *pins = NULL;
   uint8_t requested[TEPROBE_MAX_PINS];
   int requested_count = 0;
   int pin_count = 0;
@@ -1305,6 +1305,17 @@ static int lcd_teprobe(int argc, FAR char *argv[])
       if (ret < 0)
         {
           return ret;
+        }
+    }
+
+  if (requested_count > 0)
+    {
+      pins = calloc((size_t)requested_count, sizeof(*pins));
+      if (pins == NULL)
+        {
+          printf("teprobe: no memory for %d pins\n", requested_count);
+          ret = -ENOMEM;
+          goto out;
         }
     }
 
@@ -1466,6 +1477,7 @@ out:
         }
     }
 
+  free(pins);
   fflush(stdout);
   return ret;
 }

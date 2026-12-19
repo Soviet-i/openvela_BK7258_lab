@@ -1,0 +1,51 @@
+Date: 2026-12-19
+Config: cmake_out/r1_ui_notear (CONFIG_LCD=y, CONFIG_LCD_DEV=y,
+        CONFIG_BK7258_LCD=y, CONFIG_BK7258_LCD_SPI_CLK_DIV=1,
+        CONFIG_GRAPHICS_LVGL=y, CONFIG_LV_USE_NUTTX_LCD=y,
+        CONFIG_EXAMPLES_LCDTEST=y, CONFIG_EXAMPLES_LCDUI=y)
+Image: ap-only.bin SHA256 d772715570386fb17b299581074b443353e521893e2714a6acbcfc8fc594b42d
+       flashed at 0x2db000 against FACTORY_BACKUP_8MB.bin
+       FLASH 248640 B / RAM 35368 B
+
+The teprobe pin table was moved from static BSS to heap allocation, restoring
+3584 bytes of AP SRAM heap; the full-frame timing buffer allocates again in
+both the boot and post-lcdui states.
+
+Serial commands (factory CP shell, commands forwarded with cpu1 prefix):
+### cpu1 cat /proc/meminfo (fresh boot)
+      total       used       free    maxused    maxfree  nused  nfree name
+      77272      20440      56832      22248      55400     41      2 Umem
+### cpu1 lcdtest -d 1 timing 1
+lcdtest: timing 1 frames, 52.3 ms/frame, 956.0 KB/s
+### cpu1 lcdtest -d 0 timing 1
+lcdtest: timing 1 frames, 1075.2 ms/frame, 46.5 KB/s
+### cpu1 lcdui 5
+lcdui: /dev/lcd0 (left, bit-bang) lcd=0x28063468 /dev/lcd1 (right, SPI1) lcd=0x2806b400 duration=5s
+lcdui: lcd1 (right) initial refresh 354.1 ms
+lcdui: lcd0 (left) initial refresh 1394.7 ms
+lcdui: done after 5s, left_updates=5 [interval 1009..1011 ms], right_updates=5 [interval 1010..1010 ms]
+### cpu1 cat /proc/meminfo (after lcdui)
+      total       used       free    maxused    maxfree  nused  nfree name
+      77272      20440      56832      75752      55400     41      2 Umem
+### cpu1 lcdtest -d 1 timing 1
+lcdtest: timing 1 frames, 51.3 ms/frame, 973.8 KB/s
+### cpu1 lcdtest calib 100
+lcdtest: calib radius=40
+lcdtest: calib radius=44
+lcdtest: calib radius=48
+lcdtest: calib radius=52
+lcdtest: calib radius=56
+lcdtest: calib radius=60
+lcdtest: calib radius=64
+lcdtest: calib radius=68
+lcdtest: calib radius=72
+lcdtest: calib radius=76
+lcdtest: calib radius=80
+lcdtest: calib done (0)
+### cpu1 lcdtest teprobe 40,41
+teprobe: probing 2 pins, 200 ms per phase
+teprobe: P40 idle=float (down=0 up=1)
+teprobe: P41 idle=float (down=0 up=1)
+teprobe: P40  float     0     0      0
+teprobe: P41  float     0     0      0
+teprobe: no periodic TE pulse found
