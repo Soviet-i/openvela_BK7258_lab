@@ -9,6 +9,10 @@ if(CONFIG_BK7258_LCD)
   target_sources(board PRIVATE bk7258_gc9d01.c)
 endif()
 
+if(CONFIG_BK7258_CAMERA)
+  target_sources(board PRIVATE bk7258_camera.c)
+endif()
+
 if(CONFIG_ARCH_BOARD_BK7258_DEVKIT)
   target_sources(board PRIVATE factory_shell.c)
   set_property(GLOBAL PROPERTY LD_SCRIPT "${NUTTX_BOARD_DIR}/scripts/bk7258_flash.ld")

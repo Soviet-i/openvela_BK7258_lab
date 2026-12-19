@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+config EXAMPLES_CAMTEST
+	bool "BK7258 GC2145 DVP camera test"
+	depends on ARCH_BOARD_BK7258_DEVKIT && BK7258_CAMERA
+	depends on SYSTEM_NSH && !SMP
+	default n

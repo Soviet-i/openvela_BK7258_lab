@@ -98,7 +98,7 @@
 #define LCD_SPI_BURST                32
 #define LCD_SPI_CHUNK_BYTES          1024
 #define LCD_SPI_MIN_HW_LEN           8
-#define LCD_SPI_POLL_TIMEOUT         500000u
+#define LCD_SPI_POLL_TIMEOUT         5000000u
 
 #ifndef CONFIG_BK7258_LCD_SPI_CLK_DIV
 #  define CONFIG_BK7258_LCD_SPI_CLK_DIV 1
@@ -467,6 +467,20 @@ lcd_spi_write(FAR const uint8_t *data, size_t len)
 
           for (j = 0; j < burst; j++)
             {
+              uint32_t wr_poll = LCD_SPI_POLL_TIMEOUT;
+
+              while (!(lcd_read32(SPI_REG_INT_STATUS(BK7258_SPI1_BASE)) &
+                       SPI_INT_TX_FIFO_WR_READY))
+                {
+                  if (--wr_poll == 0)
+                    {
+                      cfg = lcd_read32(SPI_REG_CFG(BK7258_SPI1_BASE));
+                      cfg &= ~SPI_CFG_TX_EN;
+                      lcd_write32(SPI_REG_CFG(BK7258_SPI1_BASE), cfg);
+                      return -ETIMEDOUT;
+                    }
+                }
+
               lcd_write32(SPI_REG_DATA(BK7258_SPI1_BASE), data[i + j]);
             }
 
