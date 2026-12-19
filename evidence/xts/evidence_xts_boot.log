@@ -1,0 +1,45 @@
+=== XTS BOOT ===
+cpu1 reboot
+
+$
+$reboot 
+(26564):cpu0 receive the cpu1 boot success event [1]
+(26590):cpu0 receive the cpu1 boot success event [1]
+PWC: worker ready
+PWC: CPU1 boot-ready acknowledged by CP transport
+IPC: v31 heartbeat worker active, interval=2000 ms; use xiaopai ipc status
+BK7258 mailbox, heartbeat and CPU1 boot-ready services active
+
+NuttShell (NSH)
+nsh> [K
+=== HELP ===
+cpu1 help
+
+$h
+$elp 
+help usage:  help [-v] [<cmd>]
+
+    .           cmp         fdinfo      mkdir       rm          unset       
+    [           dirname     free        mkfifo      rmdir       uptime      
+    ?           dd          help        mkrd        set         usleep      
+    alias       df          hexdump     mount       sleep       watch       
+    unalias     dmesg       ifconfig    mv          source      xd          
+    arp         echo        ifdown      pidof       test        wait        
+    basename    env         ifup        printf      time        
+    break       exec        kill        ps          true        
+    cat         exit        pkill       pwd         truncate    
+    cd          expr        ln          readlink    uname       
+    cp          false       ls          reboot      umount      
+
+Builtin Apps:
+    nsh                        cmocka_sched_test          
+    sh                         cmocka_syscall_test        
+    cmocka                     cmocka_mm_test             
+    cxxtest                    mem_batch_opt_perf_test    
+    fstest                     mem_cycle_opt_perf_test    
+    scanftest                  hello                      
+    mm                         helloxx                    
+    ramtest                    perfbench                  
+    ostest                     pipe                       
+    getprime                   popen                      
+nsh> [K

@@ -1,0 +1,16 @@
+--- defconfig_xts	2026-12-19 23:58:02.822436693 -0500
++++ defconfig_xts_opt	2026-12-19 23:58:02.946437466 -0500
+@@ -134,8 +134,13 @@
+ CONFIG_XIAOPAI_RTSA_PROBE=n
+ CONFIG_XIAOPAI_VOICE=n
+ # --- xTS slim: disabled non-mandatory heavy tests to fit 110KiB AP SRAM ---
++# --- xTS fixes (identical to xts): scale stack/threads/loops to fit RAM ---
+ CONFIG_TESTING_OSTEST_STACKSIZE=3072
+ CONFIG_PTHREAD_STACK_DEFAULT=2048
+ CONFIG_TEST_LOOP_SCALE=1
+ CONFIG_TESTING_OSTEST_RR_RANGE=10000
+ CONFIG_TESTING_OSTEST_RR_RUNS=2
++# --- opt: enable I-Cache + full optimization (-Os; NuttX GCC maps DEBUG_FULLOPT to -Os) ---
++CONFIG_ARMV8M_ICACHE=y
++CONFIG_DEBUG_FULLOPT=y
++# CONFIG_DEBUG_NOOPT is not set

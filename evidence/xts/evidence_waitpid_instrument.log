@@ -1,0 +1,329 @@
+=== waitpid root-cause instrumentation (xts_dbg: STACKSIZE default 8192, printf in task_init.c) ===
+expected: DBG ni: enter name=waitpid ... -> DBG ts: create_stack ret=-1 -> DBG ni: task_setup ret=-1 -> DBG ni: exit ret=-1
+
+
+
+##### cpu1 ostest (full capture) #####
+cpu1 ostest
+
+$
+$ostest 
+DBG ni: enter name=ostest priority=150 stack=8192
+DBG ni: exit ret=0
+stdio_test: write fd=1
+stdio_test: Standard I/O Check: printf
+stdio_test: write fd=2
+stdio_test: Standard I/O Check: fprintf to stderr
+ostest_main: putenv(Variable1=BadValue3)
+ostest_main: setenv(Variable1, GoodValue1, TRUE)
+ostest_main: setenv(Variable2, BadValue1, FALSE)
+ostest_main: setenv(Variable2, GoodValue2, TRUE)
+ostest_main: setenv(Variable3, GoodValue3, FALSE)
+ostest_main: setenv(Variable3, BadValue2, FALSE)
+show_variable: Variable=Variable1 has value=GoodValue1
+show_variable: Variable=Variable2 has value=GoodValue2
+show_variable: Variable=Variable3 has value=GoodValue3
+DBG ni: enter name=ostest priority=150 stack=8192
+DBG ni: exit ret=0
+ostest_main: Started user_main at PID=11
+
+user_main: Begin argument test
+user_main: Started with argc=5
+user_main: argv[0]="ostest"
+user_main: argv[1]="Arg1"
+user_main: argv[2]="Arg2"
+user_main: argv[3]="Arg3"
+user_main: argv[4]="Arg4"
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10388    10388
+ordblks         2        2
+mxordblk     6d90     6d90
+uordblks     9558     9558
+fordblks     6e30     6e30
+
+user_main: getopt() test
+getopt():  Simple test
+getopt():  Invalid argument
+getopt():  Missing optional argument
+getopt_long():  Simple test
+getopt_long():  No short options
+getopt_long():  Argument for --option=argument
+getopt_long():  Invalid long option
+getopt_long():  Mixed long and short options
+getopt_long():  Invalid short option
+getopt_long():  Missing optional arguments
+getopt_long_only():  Mixed long and short options
+getopt_long_only():  Single hyphen long options
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10388    10388
+ordblks         2        2
+mxordblk     6d90     6d90
+uordblks     9558     9558
+fordblks     6e30     6e30
+
+user_main: libc tests
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10388    10388
+ordblks         2        2
+mxordblk     6d90     6d90
+uordblks     9558     9558
+fordblks     6e30     6e30
+show_variable: Variable=Variable1 has value=GoodValue1
+show_variable: Variable=Variable2 has value=GoodValue2
+show_variable: Variable=Variable3 has value=GoodValue3
+show_variable: Variable=Variable1 has no value
+show_variable: Variable=Variable2 has value=GoodValue2
+show_variable: Variable=Variable3 has value=GoodValue3
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10388    10388
+ordblks         2        3
+mxordblk     6d90     6d90
+uordblks     9558     9538
+fordblks     6e30     6e50
+show_variable: Variable=Variable1 has no value
+show_variable: Variable=Variable2 has no value
+show_variable: Variable=Variable3 has no value
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10388    10388
+ordblks         3        4
+mxordblk     6d90     6d90
+uordblks     9538     94c0
+fordblks     6e50     6ec8
+tls: Successfully set 0
+tls: Successfully set ffffffff
+tls: Successfully set 55555555
+tls: Successfully set aaaaaaaa
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10388    10388
+ordblks         4        4
+mxordblk     6d90     6d90
+uordblks     94c0     94c0
+fordblks     6ec8     6ec8
+
+user_main: setvbuf test
+setvbuf_test: Test NO buffering
+setvbuf_test: Using NO buffering
+setvbuf_test: Test default FULL buffering
+setvbuf_test: Using default FULL buffering
+setvbuf_test: Test FULL buffering, buffer size 64
+setvbuf_test: Using FULL buffering, buffer size 64
+setvbuf_test: Test FULL buffering, pre-allocated buffer
+setvbuf_test: Using FULL buffering, pre-allocated buffer
+setvbuf_test: Test LINE buffering, buffer size 64
+setvbuf_test: Using LINE buffering, buffer size 64
+setvbuf_test: Test FULL buffering, pre-allocated buffer
+setvbuf_test: Using FULL buffering, pre-allocated buffer
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10388    10388
+ordblks         4        4
+mxordblk     6d90     6d90
+uordblks     94c0     94c0
+fordblks     6ec8     6ec8
+
+user_main: /dev/null test
+dev_null: Read 0 bytes from /dev/null
+dev_null: Wrote 1024 bytes to /dev/null
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10388    10388
+ordblks         4        4
+mxordblk     6d90     6d90
+uordblks     94c0     94c0
+fordblks     6ec8     6ec8
+
+user_main: FPU test
+Starting task FPU#1
+DBG ni: enter name=FPU#1 priority=100 stack=4096
+DBG ni: exit ret=0
+fpu_test: Started task FPU#1 at PID=12
+FPU#1: pass 1
+Starting task FPU#2
+DBG ni: enter name=FPU#2 priority=100 stack=4096
+DBG ni: exit ret=0
+fpu_test: Started task FPU#2 at PID=13
+FPU#2: pass 1
+FPU#1: pass 2
+FPU#2: pass 2
+FPU#1: pass 3
+FPU#2: pass 3
+FPU#1: pass 4
+FPU#2: pass 4
+FPU#1: pass 5
+FPU#2: pass 5
+FPU#1: pass 6
+FPU#2: pass 6
+FPU#1: pass 7
+FPU#2: pass 7
+FPU#1: pass 8
+FPU#2: pass 8
+FPU#1: pass 9
+FPU#2: pass 9
+FPU#1: pass 10
+FPU#2: pass 10
+FPU#1: pass 11
+FPU#2: pass 11
+FPU#1: pass 12
+FPU#2: pass 12
+FPU#1: pass 13
+FPU#2: pass 13
+FPU#1: pass 14
+FPU#2: pass 14
+FPU#1: pass 15
+FPU#2: pass 15
+FPU#1: pass 16
+FPU#2: pass 16
+FPU#1: Succeeded
+FPU#2: Succeeded
+fpu_test: Returning
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10388    10388
+ordblks         4        4
+mxordblk     6d90     6d90
+uordblks     94c0     94c0
+fordblks     6ec8     6ec8
+
+user_main: task_restart test
+
+Test task_restart()
+restart_main: setenv(VarName, VarValue, TRUE)
+DBG ni: enter name=ostest priority=150 stack=8192
+DBG ni: exit ret=0
+restart_main: Started restart_main at PID=14
+restart_main: Started with argc=4
+restart_main: argv[0]="ostest"
+restart_main: argv[1]="This is argument 1"
+restart_main: argv[2]="Argument 2 here"
+restart_main: argv[3]="Lastly, the 3rd argument"
+restart_main: Variable=VarName has value=VarValue
+restart_main: Started with argc=4
+restart_main: argv[0]="ostest"
+restart_main: argv[1]="This is argument 1"
+restart_main: argv[2]="Argument 2 here"
+restart_main: argv[3]="Lastly, the 3rd argument"
+restart_main: Variable=VarName has value=VarValue
+restart_main: Started restart_main at PID=14
+restart_main: Started with argc=4
+restart_main: argv[0]="ostest"
+restart_main: argv[1]="This is argument 1"
+restart_main: argv[2]="Argument 2 here"
+restart_main: argv[3]="Lastly, the 3rd argument"
+restart_main: Variable=VarName has value=VarValue
+restart_main: Exiting
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10388    10388
+ordblks         4        3
+mxordblk     6d90     6d90
+uordblks     94c0     9500
+fordblks     6ec8     6e88
+
+user_main: waitpid test
+
+Test waitpid()
+DBG ni: enter name=waitpid priority=150 stack=8192
+DBG ni: exit ret=0
+waitpid_start_child: Started waitpid_main at PID=15
+DBG ni: enter name=waitpid priority=150 stack=8192
+DBG ni: exit ret=0
+waitpid_start_child: Started waitpid_main at PID=22
+DBG ni: enter name=waitpid priority=150 stack=8192
+DBG ts: create_stack ret=-1
+DBG ni: task_setup ret=-1
+DBG ni: exit ret=-1
+waitpid_start_child: ERROR Failed to start waitpid_main
+dump_assert_info: Current Version: NuttX  0.0.0 ebd2bba167-dirty Dec 19 2026 23:45:19 arm
+dump_assert_info: Assertion failed : at file: :0 task: ostest process: ostest 0x22f9dd9
+up_dump_register: R0: 2805a050 R1: 00000000 R2: 00000000  R3: 00000000
+up_dump_register: R4: 00000000 R5: 28061378 R6: 00000000  R7: 00000000
+up_dump_register: R8: 00000000 R9: 00000000 R10: 00000000 R11: 2806c888
+up_dump_register: R12: 00000000 SP: 28059a30 LR: 022bb845  PC: 022bb845
+up_dump_register: xPSR: 6000000b BASEPRI: 00000000 CONTROL: 00000000
+up_dump_register: EXC_RETURN: 00000000
+dump_stackinfo: IRQ Stack:
+dump_stackinfo:   base: 0x280592d8
+dump_stackinfo:   size: 00002048
+dump_stackinfo:     sp: 0x28059a30
+stack_dump:  28059a10: 28061300 023215fc 00000000 022d605b 023215fc 28065f90 00000000 022bb8d1
+stack_dump:  28059a30: 2805a050 00001a6e 2805a050 00000000 00000000 00000000 28065f90 2805a050
+stack_dump:  28059a50: 00000000 00000000 00000000 00001a6e 28065f90 00014bb7 00001a6e 022b3a17
+stack_dump:  28059a70: 00000000 28059a90 00000000 00000000 2806c888 0000000b 00000000 28065f90
+stack_dump:  28059a90: 00000004 2806c888 28061394 022bb021 2806c888 0000000b 00000000 0000000b
+stack_dump:  28059ab0: 00000000 022b39bd 280584b4 022b270d 2806c888 0000000b 28065f90 28059d58
+stack_dump:  28059ad0: 00000000 022b25e1 00000000 00000000 00000000 00000000 00000000 00000000
+dump_stackinfo: User Stack:
+dump_stackinfo:   base: 0x2806aac8
+dump_stackinfo:   size: 00008096
+dump_stackinfo:     sp: 0x2806c960
+stack_dump:  2806c940: 00000000 00000000 00000000 00000000 00000000 00000000 00000000 022de117
+stack_dump:  2806c960: 022fd8b5 0a000000 00000000 00000000 00000000 00000000 00000002 022fd925
+stack_dump:  2806c980: 00000000 0000000f ffffffff 00000002 28066334 022fda6f 2806c9bf 022b7f47
+stack_dump:  2806c9a0: 00000001 28066334 00010388 022dfd27 00000031 023269ac 00009500 0a006e88
+stack_dump:  2806c9c0: 00000000 00000018 28066334 00000019 28061378 022f9fbf 00010388 00000002
+stack_dump:  2806c9e0: 00000034 00006d90 00009558 00006e30 00009770 00000000 2806aa90 00000005
+stack_dump:  2806ca00: 00000000 00000000 00000000 00000000 00000004 00000000 00000000 00000005
+stack_dump:  2806ca20: 00000000 00000000 00000000 022df773 00000000 2806aa90 00000005 022f9dd9
+stack_dump:  2806ca40: 00000000 022be1a9 2806aa90 022f9dd9 00000000 28065f90 00000005 00000001
+stack_dump:  2806ca60: 00040000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+waitpid_main: PID 15 Started
+waitpid_main: PID 22 Started
+ostest_main: Exiting with status 256
+nsh> [Kwaitpid_main: PID 15 exitting with result=14
+waitpid_main: PID 22 exitting with result=14
+(70640):Device is charging...
+app_evt:W(70640):APP_EVT_CHARGING
+(70640):Supply voltage: 4424 mV
+(130644):Device is charging...
+app_evt:W(130644):APP_EVT_CHARGING
+(130646):Supply voltage: 4425 mV
+(190650):Device is charging...
+app_evt:W(190650):APP_EVT_CHARGING
+(190652):Supply voltage: 4422 mV
+
+
+##### extracted DBG lines (18) #####
+DBG ni: enter name=ostest priority=150 stack=8192
+DBG ni: exit ret=0
+DBG ni: enter name=ostest priority=150 stack=8192
+DBG ni: exit ret=0
+DBG ni: enter name=FPU#1 priority=100 stack=4096
+DBG ni: exit ret=0
+DBG ni: enter name=FPU#2 priority=100 stack=4096
+DBG ni: exit ret=0
+DBG ni: enter name=ostest priority=150 stack=8192
+DBG ni: exit ret=0
+DBG ni: enter name=waitpid priority=150 stack=8192
+DBG ni: exit ret=0
+DBG ni: enter name=waitpid priority=150 stack=8192
+DBG ni: exit ret=0
+DBG ni: enter name=waitpid priority=150 stack=8192
+DBG ts: create_stack ret=-1
+DBG ni: task_setup ret=-1
+DBG ni: exit ret=-1

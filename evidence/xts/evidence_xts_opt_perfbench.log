@@ -1,0 +1,42 @@
+=== OPT firmware perfbench (ICACHE=y + FULLOPT → -Os) ===
+
+
+##### cpu1 perfbench (OPT) #####
+cpu1 perfbench
+
+$p
+$erfbench 
+PERF,clock,min_read_step,2248,cycles,reads=256
+PERF,clock,busy_reference,99952,us,systick_window_us=100000
+PERF,boot,ap_to_prompt,52.228,ms,systick_start_to_first_prompt_tx
+PERF,sched,wake_mean,118.000,us,workers=1;n=128
+PERF,sched,wake_p99,118,us,workers=1;n=128
+PERF,sched,wake_max,118,us,workers=1;n=128
+PERF,sched,period_late_mean,5519.367,us,workers=1;n=128
+PERF,sched,period_late_p99,5823,us,workers=1;n=128
+PERF,sched,period_late_max,6866,us,workers=1;n=128
+PERF,sched,wake_mean,195.652,us,workers=2;n=256
+PERF,sched,wake_p99,346,us,workers=2;n=256
+PERF,sched,wake_max,379,us,workers=2;n=256
+PERF,sched,period_late_mean,5331.023,us,workers=2;n=128
+PERF,sched,period_late_p99,5651,us,workers=2;n=128
+PERF,sched,period_late_max,6823,us,workers=2;n=128
+PERF,sched,wake_mean,325.251,us,workers=4;n=512
+PERF,sched,wake_p99,449,us,workers=4;n=512
+PERF,sched,wake_max,581,us,workers=4;n=512
+PERF,sched,period_late_mean,5315.953,us,workers=4;n=128
+PERF,sched,period_late_p99,5373,us,workers=4;n=128
+PERF,sched,period_late_max,5468,us,workers=4;n=128
+PERF,sched,wake_mean,574.372,us,workers=8;n=1024
+PERF,sched,wake_p99,723,us,workers=8;n=1024
+PERF,sched,wake_max,901,us,workers=8;n=1024
+PERF,sched,period_late_mean,5981.671,us,workers=8;n=128
+PERF,sched,period_late_p99,6175,us,workers=8;n=128
+PERF,sched,period_late_max,7129,us,workers=8;n=128
+PERF,copy,bandwidth,17.234,MB/s,sram_to_sram;bytes=4096;copies=4096
+PERF,copy,tested,0,bool,sram_to_psram;unverified
+PERF,copy,tested,0,bool,psram_to_psram;unverified
+PERF,mem,max_free,41048,B,t_ms=0;phase=start
+(70568):Device is charging...
+app_evt:W(70568):APP_EVT_CHARGING
+(70570):Supply voltage: 4390 mV
