@@ -24,6 +24,7 @@
 | `evidence/lcd-stage5/` | 圆形屏幕校准、左右屏映射与 1 秒同步刷新验证输出 |
 | `evidence/lcd-stage6/` | 界面最终帧与单窗口圆环校准验证输出 |
 | `evidence/lcd-stage7/` | 双屏独立锁/缓冲与共用背光语义验证输出 |
+| `evidence/lcd-stage8/` | 启动先写 GRAM 后开显示的防撕裂验证输出 |
 | `.agents/skills/` | 可复用操作指导与脚本 |
 | `docs/` | 设计、方案、经验与报告 |
 
