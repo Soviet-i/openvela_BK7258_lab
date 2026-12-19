@@ -19,6 +19,9 @@
 #ifdef CONFIG_FS_PROCFS
 #  include <nuttx/fs/fs.h>
 #endif
+#if defined(CONFIG_BK7258_LCD) && defined(CONFIG_LCD_DEV)
+#  include <nuttx/lcd/lcd_dev.h>
+#endif
 
 #include "../include/board.h"
 #include "hardware/bk7258_mbox.h"
@@ -278,6 +281,34 @@ void board_late_initialize(void)
     {
       printf("BK7258 procfs mount failed: %d\n", ret);
     }
+#endif
+
+#ifdef CONFIG_BK7258_LCD
+  ret = board_lcd_initialize();
+  if (ret < 0)
+    {
+      printf("BK7258 LCD initialization failed: %d\n", ret);
+    }
+#ifdef CONFIG_LCD_DEV
+  else
+    {
+      int devno;
+
+      for (devno = 0; devno < BK7258_BOARD_LCD_COUNT; devno++)
+        {
+          ret = lcddev_register(devno);
+          if (ret < 0)
+            {
+              printf("BK7258 /dev/lcd%d registration failed: %d\n",
+                     devno, ret);
+            }
+          else
+            {
+              printf("BK7258 LCD /dev/lcd%d registered\n", devno);
+            }
+        }
+    }
+#endif
 #endif
 
 #ifdef CONFIG_BK7258_WIFI

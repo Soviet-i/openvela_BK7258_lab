@@ -1,0 +1,63 @@
+Date: 2026-12-18
+Config: cmake_out/r1_ui (CONFIG_LCD=y, CONFIG_LCD_DEV=y,
+        CONFIG_BK7258_LCD=y, CONFIG_BK7258_LCD_SPI_CLK_DIV=3,
+        CONFIG_GRAPHICS_LVGL=y, CONFIG_LV_USE_NUTTX=y,
+        CONFIG_LV_USE_NUTTX_LCD=y, CONFIG_LV_NUTTX_LCD_CUSTOM_BUFFER=y,
+        CONFIG_LV_NUTTX_LCD_BUFFER_SIZE=16, CONFIG_LV_USE_CLIB_MALLOC=y,
+        CONFIG_EXAMPLES_LCDUI=y)
+Image: ap-only.bin flashed at 0x2db000 against FACTORY_BACKUP_8MB.bin
+       FLASH 244032 B / RAM 35336 B
+
+Boot excerpt:
+lcd: GC9D01 left panel initialized (bit-bang)
+lcd: GC9D01 right panel initialized (SPI1)
+BK7258 LCD /dev/lcd0 registered
+BK7258 LCD /dev/lcd1 registered
+NuttShell (NSH)
+nsh>
+
+Serial commands (factory CP shell, commands forwarded with cpu1 prefix):
+### cpu1 lcdui 10
+lcdui: /dev/lcd0 (left, bit-bang) lcd=0x28063448 /dev/lcd1 (right, SPI1) lcd=0x2806b3e0 duration=10s
+lcdui: lcd1 (right) initial refresh 416.9 ms
+lcdui: lcd0 (left) initial refresh 1728.7 ms
+lcdui: done after 10s, left_updates=10 [interval 1009..1011 ms], right_updates=10 [interval 1010..1010 ms]
+### cpu1 cat /proc/meminfo
+      total       used       free    maxused    maxfree  nused  nfree name
+      77304      20440      56864      53616      55432     41      2 Umem
+### cpu1 lcdtest calib
+lcdtest: setpower(1) -> 0
+lcdtest: setpower(1) -> 0
+lcdtest: solid 0x0000 done (0)
+lcdtest: solid 0x0000 done (0)
+lcdtest: calib ring on /dev/lcd0, radius on /dev/lcd1, hold 700 ms
+lcdtest: calib radius=40
+lcdtest: calib radius=44
+lcdtest: calib radius=48
+lcdtest: calib radius=52
+lcdtest: calib radius=56
+lcdtest: calib radius=60
+lcdtest: calib radius=64
+lcdtest: calib radius=68
+lcdtest: calib radius=72
+lcdtest: calib radius=76
+lcdtest: calib radius=80
+lcdtest: calib done (0)
+
+Notes:
+- lcdui refreshes the fast SPI1 right display first, then the slow
+  bit-bang left display, so the right screen shows UP 0000s in ~0.42 s.
+  After the requested duration it paints one final frame at exactly that
+  second: a 10 s run ends on UP 0010s (10 timer updates, interval
+  ~1009..1011 ms on the left and ~1010 ms on the right).
+- lcdui start latency on the left is the initial full-frame bit-bang
+  scan (~1.73 s); LVGL uses a 16-row partial buffer and the driver writes
+  from top to bottom, so partial label updates are also visibly scanned
+  on the bit-bang panel (SPI1 right panel is ~4x faster per full frame).
+- lcdtest calib no longer writes per-row PUTAREA windows.  Each radius is
+  composed into one rectangle (center dot + ring + black background) and
+  sent with one PUTAREA window, growing the rectangle as the ring grows.
+  This avoids the GC9D01 command-storm artifacts seen with hundreds of
+  one-row window writes; radii are 40..80 in 4 px steps.
+- Visible aperture confirmed by user: radius 80, the inscribed circle of
+  the 160x160 panel, centered on the panel center.

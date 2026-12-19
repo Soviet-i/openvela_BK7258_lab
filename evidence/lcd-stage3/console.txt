@@ -1,0 +1,30 @@
+Date: 2026-12-18
+Config: cmake_out/r1_ui (CONFIG_LCD=y, CONFIG_LCD_DEV=y,
+        CONFIG_BK7258_LCD=y, CONFIG_GRAPHICS_LVGL=y,
+        CONFIG_LV_USE_NUTTX=y, CONFIG_LV_USE_NUTTX_LCD=y,
+        CONFIG_LV_NUTTX_LCD_CUSTOM_BUFFER=y, CONFIG_LV_NUTTX_LCD_BUFFER_SIZE=16,
+        CONFIG_LV_USE_CLIB_MALLOC=y, CONFIG_EXAMPLES_LCDUI=y)
+Image: ap-only.bin flashed at 0x2db000 against FACTORY_BACKUP_8MB.bin
+
+Boot excerpt:
+lcd: GC9D01 left panel initialized (SPI1)
+lcd: GC9D01 right panel initialized (bit-bang)
+BK7258 LCD /dev/lcd0 registered
+BK7258 LCD /dev/lcd1 registered
+NuttShell (NSH)
+nsh>
+
+Serial commands (factory CP shell, commands forwarded with cpu1 prefix):
+### cpu1 cat /proc/meminfo
+      total       used       free    maxused    maxfree  nused  nfree name
+      77328      20440      56888      22248      55456     41      2 Umem
+### cpu1 lcdui 8
+lcdui: left lcd=0x28063430 right lcd=0x2806b3c8 duration=8s
+lcdui: lcd0 initial refresh 471.8 ms
+lcdui: lcd1 initial refresh 1731.7 ms
+lcdui: done after 8s, left_updates=7 right_updates=3
+### cpu1 cat /proc/meminfo
+      total       used       free    maxused    maxfree  nused  nfree name
+      77328      20440      56888      53640      55456     41      2 Umem
+### cpu1 lcdtest timing 1
+lcdtest: timing 1 frames, 117.5 ms/frame, 425.4 KB/s

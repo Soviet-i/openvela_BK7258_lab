@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+config EXAMPLES_LCDTEST
+	bool "BK7258 GC9D01 LCD test"
+	depends on ARCH_BOARD_BK7258_DEVKIT && LCD_DEV && BK7258_LCD
+	depends on SYSTEM_NSH && !SMP
+	default n

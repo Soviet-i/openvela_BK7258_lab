@@ -28,6 +28,7 @@
  ****************************************************************************/
 
 #include <nuttx/config.h>
+#include <nuttx/fs/ioctl.h>
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -60,6 +61,32 @@
 #define BK7258_BOARD_RED_LED_PIN     40
 #define BK7258_BOARD_GREEN_LED_PIN   41
 #define BK7258_BOARD_LED_ACTIVE_HIGH 1
+
+/* GC9D01 160x160 LCDs on the R1 board.  LDO33_EN (P52) gates the
+ * shared 3.3 V LCD rail, and P25 controls the shared backlight.
+ * The left panel is bit-banged on P22/P24; the right panel uses
+ * SPI1 on P2/P4 with GPIO CS/DC.
+ */
+
+#define BK7258_BOARD_LCD_LDO_EN_PIN      52
+#define BK7258_BOARD_LCD_BACKLIGHT_PIN   25
+
+#define BK7258_BOARD_LCD_LEFT_SCLK_PIN   22
+#define BK7258_BOARD_LCD_LEFT_CS_PIN     23
+#define BK7258_BOARD_LCD_LEFT_MOSI_PIN   24
+#define BK7258_BOARD_LCD_LEFT_DC_PIN      7
+#define BK7258_BOARD_LCD_LEFT_RST_PIN     6
+
+#define BK7258_BOARD_LCD_RIGHT_SCLK_PIN   2
+#define BK7258_BOARD_LCD_RIGHT_CS_PIN     3
+#define BK7258_BOARD_LCD_RIGHT_MOSI_PIN   4
+#define BK7258_BOARD_LCD_RIGHT_DC_PIN     5
+#define BK7258_BOARD_LCD_RIGHT_RST_PIN   45
+
+#define BK7258_BOARD_LCD_COUNT            2
+
+#define BK7258_LCDIOC_SET_ROTATION _LCDIOC(18)
+#define BK7258_LCDIOC_SET_TE       _LCDIOC(19)
 
 /* BK7258 AON GPIO and system function registers (SPE address map). */
 
@@ -107,6 +134,11 @@ EXTERN int bk7258_board_set_led(unsigned int led, bool on);
 EXTERN void bk7258_board_audio_pa(bool enabled);
 EXTERN bool bk7258_board_feedback_available(void);
 EXTERN int bk7258_wifi_probe(void);
+#ifdef CONFIG_BK7258_LCD
+struct lcd_dev_s;
+EXTERN int board_lcd_initialize(void);
+EXTERN struct lcd_dev_s *board_lcd_getdev(int devno);
+#endif
 #ifdef CONFIG_EXAMPLES_PERFBENCH
 EXTERN uint32_t bk7258_first_prompt_us(void);
 #endif

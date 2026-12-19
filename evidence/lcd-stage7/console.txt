@@ -1,0 +1,55 @@
+Date: 2026-12-18
+Config: cmake_out/r1_ui_p1_final (CONFIG_LCD=y, CONFIG_LCD_DEV=y,
+        CONFIG_BK7258_LCD=y, CONFIG_BK7258_LCD_SPI_CLK_DIV=1,
+        CONFIG_GRAPHICS_LVGL=y, CONFIG_LV_USE_NUTTX_LCD=y,
+        CONFIG_EXAMPLES_LCDTEST=y, CONFIG_EXAMPLES_LCDUI=y)
+Image: ap-only.bin flashed at 0x2db000 against FACTORY_BACKUP_8MB.bin
+       FLASH 246080 B / RAM 35368 B
+
+Boot excerpt:
+lcd: GC9D01 left panel initialized (bit-bang)
+lcd: GC9D01 right panel initialized (SPI1)
+BK7258 LCD /dev/lcd0 registered
+BK7258 LCD /dev/lcd1 registered
+NuttShell (NSH)
+
+Serial commands (factory CP shell, commands forwarded with cpu1 prefix):
+### cpu1 lcdtest -d 1 info
+lcd1: 160x160 fmt=11 nplanes=1 bpp=16 putarea=yes putrun=yes getrun=yes power=0
+### cpu1 lcdtest -d 0 info
+lcd0: 160x160 fmt=11 nplanes=1 bpp=16 putarea=yes putrun=yes getrun=yes power=0
+### cpu1 lcdtest -d 1 timing 3
+lcdtest: timing 3 frames, 50.4 ms/frame, 991.7 KB/s
+### cpu1 lcdtest -d 0 timing 1
+lcdtest: timing 1 frames, 1069.9 ms/frame, 46.7 KB/s
+### cpu1 lcdtest dual 10
+lcdtest: setpower(1) -> 0
+lcdtest: setpower(1) -> 0
+lcdtest: dual start (left 1 frame, right 10 frames)
+lcdtest: dual done: left 1615.3 ms, right 939.1 ms (10 frames), wall 1616.9 ms
+### cpu1 lcdtest -d 0 power 1
+lcdtest: setpower(1) -> 0
+### cpu1 lcdtest -d 1 power 1
+lcdtest: setpower(1) -> 0
+### cpu1 lcdtest -d 0 info
+lcd0: 160x160 fmt=11 nplanes=1 bpp=16 putarea=yes putrun=yes getrun=yes power=1
+### cpu1 lcdtest -d 1 info
+lcd1: 160x160 fmt=11 nplanes=1 bpp=16 putarea=yes putrun=yes getrun=yes power=1
+### cpu1 lcdtest -d 0 power 0
+lcdtest: setpower(0) -> 0
+### cpu1 lcdtest -d 1 info
+lcd1: 160x160 fmt=11 nplanes=1 bpp=16 putarea=yes putrun=yes getrun=yes power=1
+### cpu1 lcdtest -d 1 power 0
+lcdtest: setpower(0) -> 0
+### cpu1 lcdtest -d 0 info
+lcd0: 160x160 fmt=11 nplanes=1 bpp=16 putarea=yes putrun=yes getrun=yes power=0
+### cpu1 lcdtest -d 1 info
+lcd1: 160x160 fmt=11 nplanes=1 bpp=16 putarea=yes putrun=yes getrun=yes power=0
+### cpu1 lcdui 5
+lcdui: /dev/lcd0 (left, bit-bang) lcd=0x28063468 /dev/lcd1 (right, SPI1) lcd=0x2806b400 duration=5s
+lcdui: lcd1 (right) initial refresh 363.1 ms
+lcdui: lcd0 (left) initial refresh 1401.1 ms
+lcdui: done after 5s, left_updates=5 [interval 1010..1010 ms], right_updates=5 [interval 1009..1010 ms]
+### cpu1 cat /proc/meminfo
+total       used       free    maxused    maxfree  nused  nfree name
+77272      20440      56832      75752      55400     41      2 Umem

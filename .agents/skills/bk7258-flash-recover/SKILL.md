@@ -13,12 +13,53 @@ description: 用 Beken UART Downloader、pyserial 和 R1 串口把 BK7258 的 nu
 - `factory`：原厂整片备份，8 MiB，**板卡专属，不能换板使用**；获取方式见下面“原厂备份”；作者同板备份的 SHA-256 必须是 `3f9e0e41da53f8675225f035cf49df9a3c02498c0746a24fd06ebcbe43cfe39c`。
 - `image_dir`：空目录，用于生成镜像和保存烧录、启动日志。
 - 烧录库目录 `bk_loader_dir`：Beken UART Downloader `bk_flash` v1.1.0.2；本 skill 自带源码副本 `scripts/bk_loader/`（含 `bk_loader.py`、`bkutils`、`config`，`bk_loader.py --version` 应为 `v1.1.0.2`）。`bk_run.py` 从该目录导入 `bkutils`，按下面的“准备烧录库”复制，换版本前先验证握手。
-- `python3-serial`、`python3-click`、`python3-yaml`、`psmisc`（`fuser`），由 `bk7258-env-build` 安装。
+- `python3-serial`、`python3-click`、`python3-yaml`、`psmisc`（`fuser`），由 `bk7258-env-build` 安装；`pycryptodome` 用 pip 安装，系统包 `python3-pycryptodome` 提供的是 `Cryptodome` 命名空间，`bk_loader` 不能识别。
 
 ## 原厂备份
 
 - 与项目作者使用同一块板：从[网盘](https://pan.baidu.com/s/1ZPFRCJt3ZmDj_XmxPWBOdQ?pwd=1234)下载 `FACTORY_BACKUP_8MB.bin`（提取码 `1234`），或向作者索取，放入 `~/flashdump/`。
 - 使用其他板：自行备份本板的整片 8 MiB 镜像，放入 `~/flashdump/`，并将 `factory` 指向该文件；不能使用上面的备份。本 skill 和板级 README 里的固定校验值只对应作者的板子，换板后按本板备份核对。
+
+### 备份本板
+
+在能响应 `reset` 的固件上，用 `bk_run.py read` 备份整片 8 MiB。整片一次读取会在中途失败；本板按 1 MiB 分 8 段、`230400` 波特、`--retrycnt 20` 逐段读取，单段日志出现 `Test complete, all pass` 且文件大小为 1048576 才保留，最后拼接并计算 SHA-256。
+
+```bash
+set -euo pipefail
+: "${lab:?}" "${port:?}" "${BK7258_BK_LOADER:?}"
+backup="${backup:-$HOME/flashdump/FACTORY_BACKUP_8MB.bin}"
+chunk_dir="$HOME/flashdump/chunks"
+test ! -e "$backup"
+mkdir -p "$chunk_dir"
+for i in $(seq 0 7); do
+  raw="$chunk_dir/chunk$i.raw"
+  if [ -s "$raw" ] && [ "$(stat -c%s "$raw")" = 1048576 ]; then
+    continue
+  fi
+  start=$(printf '0x%x' $((i * 0x100000)))
+  ok=0
+  for attempt in 1 2 3; do
+    log="$chunk_dir/chunk$i.$attempt.log"
+    if python3 "$lab/tools/bringup/bk_run.py" read -p "$port" -b 230400 \
+        --retrycnt 20 -o "$chunk_dir" -f "chunk$i.bin@$start-0x100000" > "$log" 2>&1 \
+      && grep -q "Test complete, all pass" "$log"; then
+      f=$(ls -t "$chunk_dir"/chunk${i}_*.bin 2>/dev/null | head -1 || true)
+      if [ -n "$f" ] && [ "$(stat -c%s "$f")" = 1048576 ]; then
+        mv "$f" "$raw"
+        ok=1
+        break
+      fi
+    fi
+  done
+  test "$ok" = 1 || { echo "chunk$i failed, see $chunk_dir"; exit 1; }
+done
+cat "$chunk_dir"/chunk{0,1,2,3,4,5,6,7}.raw > "$backup.tmp"
+test "$(stat -c%s "$backup.tmp")" = 8388608
+mv "$backup.tmp" "$backup"
+sha256sum "$backup"
+```
+
+分段日志中的 `chip response truncated` 警告可能仍出现，以 `Test complete, all pass`、段大小和最终 SHA-256 为准；读取期间不要移动板子或占用串口。把最终 SHA-256 记录到本机，打包和恢复时分别用 `factory_sha256` 和 `factory_ap_sha256` 传入。
 
 ## 准备烧录库
 
@@ -27,6 +68,7 @@ skill 自带已验证的 `scripts/bk_loader/`。在仓库根执行：
 ```bash
 mkdir -p "$HOME/tools/bk_loader"
 cp -a .agents/skills/bk7258-flash-recover/scripts/bk_loader/. "$HOME/tools/bk_loader/"
+python3 -c 'import Crypto' 2>/dev/null || python3 -m pip install --user pycryptodome
 python3 "$HOME/tools/bk_loader/bk_loader.py" --version
 ```
 
@@ -131,10 +173,11 @@ factory_ap="$image_dir/factory-ap-only.bin"
 if [ ! -f "$factory_ap" ]; then
   dd if="$factory" of="$factory_ap" bs=1 skip=$((0x2db000)) count=$((0x176000)) status=none
 fi
-echo "5d183221537fce4bb4c91b24186d2415d88001d8dde94e89ee83c75fe1c2f4d7  $factory_ap" | sha256sum -c -
+factory_ap_sha256="${factory_ap_sha256:-5d183221537fce4bb4c91b24186d2415d88001d8dde94e89ee83c75fe1c2f4d7}"
+echo "$factory_ap_sha256  $factory_ap" | sha256sum -c -
 ```
 
-校验失败时 `set -e` 会停止，不要继续执行写入。已有的、校验值相同的原厂 AP 片段也可直接使用。不要把其他板子的备份或 AP 片段写进来。
+校验失败时 `set -e` 会停止，不要继续执行写入。已有的、校验值相同的原厂 AP 片段也可直接使用。其他板把 `factory_ap_sha256` 设为从本板备份提取出的片段 SHA-256；不要把其他板子的备份或 AP 片段写进来。
 
 2. 用 README 中相同的 `bk_run.py download` 参数，只把 `-i` 换成 `$factory_ap`，地址仍为 `0x2db000`。写入后运行 `catch2.py`，确认原厂 `$` 和 CP 启动日志恢复。
 

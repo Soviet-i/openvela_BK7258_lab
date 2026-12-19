@@ -12,5 +12,7 @@
 
   <project path="openvela_BK7258_lab" name="openvela_BK7258_lab" remote="labgit" revision="main">
     <linkfile src="app/perfbench" dest="apps/examples/perfbench"/>
+    <linkfile src="app/lcdtest" dest="apps/examples/lcdtest"/>
+    <linkfile src="app/lcdui" dest="apps/examples/lcdui"/>
   </project>
 </manifest>

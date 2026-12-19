@@ -1,0 +1,42 @@
+Date: 2026-12-19
+Config: cmake_out/r1_ui_notear (CONFIG_LCD=y, CONFIG_LCD_DEV=y,
+        CONFIG_BK7258_LCD=y, CONFIG_BK7258_LCD_SPI_CLK_DIV=1,
+        CONFIG_GRAPHICS_LVGL=y, CONFIG_LV_USE_NUTTX_LCD=y,
+        CONFIG_EXAMPLES_LCDTEST=y, CONFIG_EXAMPLES_LCDUI=y)
+Image: ap-only.bin SHA256 aa31927344a25ad78fac3922818460f8ad2fb9eadbc577bedea959460ce2f1e0
+       flashed at 0x2db000 against FACTORY_BACKUP_8MB.bin
+       FLASH 248640 B / RAM 38952 B
+
+Serial commands (factory CP shell, commands forwarded with cpu1 prefix):
+### cpu1 cat /proc/meminfo
+      total       used       free    maxused    maxfree  nused  nfree name
+      73688      20440      53248      22248      51816     41      2 Umem
+### cpu1 lcdui 5
+lcdui: /dev/lcd0 (left, bit-bang) lcd=0x28064268 /dev/lcd1 (right, SPI1) lcd=0x2806c200 duration=5s
+lcdui: lcd1 (right) initial refresh 354.6 ms
+lcdui: lcd0 (left) initial refresh 1392.5 ms
+lcdui: done after 5s, left_updates=5 [interval 1009..1011 ms], right_updates=5 [interval 1010..1010 ms]
+### cpu1 cat /proc/meminfo
+      total       used       free    maxused    maxfree  nused  nfree name
+      73688      20440      53248      53616      51816     41      2 Umem
+### cpu1 lcdtest calib 100
+lcdtest: setpower(1) -> 0
+lcdtest: setpower(1) -> 0
+lcdtest: solid 0x0000 done (0)
+lcdtest: solid 0x0000 done (0)
+lcdtest: calib ring on /dev/lcd0, radius on /dev/lcd1, hold 100 ms
+lcdtest: calib radius=40
+lcdtest: calib radius=44
+lcdtest: calib radius=48
+lcdtest: calib radius=52
+lcdtest: calib radius=56
+lcdtest: calib radius=60
+lcdtest: calib radius=64
+lcdtest: calib radius=68
+lcdtest: calib radius=72
+lcdtest: calib radius=76
+lcdtest: calib radius=80
+lcdtest: calib done (0)
+
+The calib ring now uses a 5120-byte band buffer (160 px x 16 rows x 2 bytes)
+instead of a 51200-byte full-frame allocation.

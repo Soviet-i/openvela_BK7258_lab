@@ -27,20 +27,75 @@ grep -x 'CONFIG_EXAMPLES_PERFBENCH=y' "$out/.config"
 产物是 `$out/nuttx.bin`。更改板级配置后，给 `out` 选一个新的构建目录，避免旧配置覆盖新值。
 R1 的芯片补丁选择原厂命令转发通道；串口缓冲、命令行和延迟回执由板级驱动处理。
 
+## 构建 LCD 测试与 /dev/lcd0、/dev/lcd1
+
+左屏 GC9D01 由 `bk7258_gc9d01.c` 通过 GPIO 位操作驱动，右屏通过 SPI1 驱动，启动时初始化为 `/dev/lcd0` 和 `/dev/lcd1`，共用 3.3 V 电源与背光。
+`lcd` 配置在 `nsh` 基础上打开 `CONFIG_LCD`、`CONFIG_LCD_DEV`、`CONFIG_BK7258_LCD` 和 `lcdtest`，并启用编译器优化以缩短整屏刷新时间。
+
+```bash
+set -e
+out="${out:-cmake_out/r1_lcd}"
+./build.sh openvela_BK7258_lab/board/bk7258_devkit/configs/bk7258-devkit/lcd --cmake -b "$out" -j3
+```
+
+打包和烧录沿用下面流程，把 `out` 改为 `cmake_out/r1_lcd`。启动日志出现两屏初始化和注册信息后，在原厂串口运行 `cpu1 lcdtest info`、`cpu1 lcdtest power 1`、`cpu1 lcdtest bars`；指定右屏时在命令前加 `-d 1`。
+运行 `cpu1 lcdtest calib` 会在左屏（`/dev/lcd0`）绘制从半径 40 按 4 像素步进扩大到 80 的圆环，并在右屏（`/dev/lcd1`）显示当前半径，便于核对圆形可见区域；可选参数是每个半径的停留毫秒数，默认 700。
+`cpu1 lcdtest dual [right_frames]` 同时刷新两屏（左屏 1 帧、右屏 `right_frames` 帧，默认 10），用于验证独立锁和发送缓冲下两屏传输可以重叠。
+`cpu1 lcdtest teprobe [pin[,pin...]]` 轮流开关两屏的 TE 输出（0x35/0x34），在 200 ms 窗口内统计空闲 GPIO 的跳变次数；不带引脚时跳过已占用引脚，显式给出引脚时强制探测。R1 上全部非保留 GPIO 均未测到 TE 脉冲，记录见 `evidence/lcd-teprobe/console.txt`。
+其他应用可通过标准 NuttX LCD 设备接口访问 `/dev/lcd0`、`/dev/lcd1`：视频信息、`PUTAREA`/`PUTRUN`、电源和旋转 ioctl；两屏各有独立互斥锁和 512 字节发送缓冲，可并发刷新，左屏位操作整屏约 1.1 秒，适合低速界面，右屏 SPI1（默认 13 MHz）整屏约 51 毫秒，摄像头预览可直接写入原始 RGB565 帧；两屏共用 3.3 V 电源与背光；驱动暂不支持 `getrun` 回读、异步刷新和 VSYNC。
+
+## 屏幕选用建议
+
+两块 GC9D01 面板规格相同（160×160、RGB565），但主机接口速率差异明显：左屏 `/dev/lcd0` 采用 GPIO 位操作，裸驱动整帧刷新约 1.07 秒（阶段 4 为约 1.42 秒），LVGL 首次整屏刷新约 1.40 秒；右屏 `/dev/lcd1` 采用 SPI1 13 MHz（`CONFIG_BK7258_LCD_SPI_CLK_DIV=1`），裸驱动整帧刷新约 51 毫秒（约 984 KB/s），LVGL 首次整屏刷新约 0.36 秒；回退到 6.5 MHz（DIV=3）时裸驱动整帧约 118 毫秒。右屏裸驱动整帧耗时约为左屏的 1/21。
+
+据此，界面选屏遵循以下原则：
+
+- 静态或低频界面（文字、状态、进度条、圆环校准及约 1 秒级刷新）在 `/dev/lcd0` 与 `/dev/lcd1` 上均可正常使用，可按左右布局需要分配。
+- 高频刷新界面、动画和实时图像预览推荐使用 `/dev/lcd1`（SPI1 右屏），以获得更高的刷新帧率；实时图像应绕过 LVGL，直接通过 `PUTAREA`/`PUTRUN` 写入 RGB565 帧或较大条带。
+- `/dev/lcd0`（位操作左屏）受总线速率限制，整帧约 1.1 秒，仅适用于低速界面，不宜承担实时图像刷新。
+
+R1 没有把 TE 接到 BK7258 GPIO，运行期按脏区局部刷新限制撕裂范围；需要整屏更新时先关闭显示、写完 GRAM 再打开。
+
+上述结论基于阶段 4、阶段 6 的性能与界面实测和阶段 7 双屏并发验证，见 `evidence/lcd-stage4/`、`evidence/lcd-stage6/` 与 `evidence/lcd-stage7/`。
+
+## 双屏并发与共享电源语义
+
+两屏各自持有互斥锁和 512 字节发送缓冲，同一面板的像素写入与旋转、电源命令串行，两屏之间的刷新可以重叠；发送缓冲拆分后右屏整帧由约 45 毫秒变为约 51 毫秒，SRAM 占用保持不变。
+3.3 V 电源在驱动初始化时统一打开，背光（GPIO25）由两屏共用：任一面板通过 `SETPOWER(1)` 保持显示时背光保持点亮，只有两屏都 `SETPOWER(0)` 后背光才熄灭；`GETPOWER` 只反映本面板的显示开关状态，关闭一屏不会改变另一屏的显示与背光。
+
+## 构建双屏 LVGL 界面
+
+`ui` 配置在 `lcd` 基础上打开 `CONFIG_GRAPHICS_LVGL`、LVGL 的 NuttX LCD 适配和 `lcdui`，
+用 16 行局部缓冲同时刷新 `/dev/lcd0` 与 `/dev/lcd1`，退出时释放显示缓冲并保留 `lcdtest`。
+
+```bash
+set -e
+out="${out:-cmake_out/r1_ui}"
+./build.sh openvela_BK7258_lab/board/bk7258_devkit/configs/bk7258-devkit/ui --cmake -b "$out" -j3
+```
+
+打包和烧录沿用下面流程，把 `out` 改为 `cmake_out/r1_ui`。启动后运行 `cpu1 lcdui 8`
+显示 8 秒双屏界面并打印左右屏首次刷新耗时；省略秒数默认 10 秒，0 表示持续运行直到终止。
+`lcdui` 启动时关闭显示与共用背光，首帧完整写入两屏 GRAM 后再打开；退出后保留最后画面。
+两屏均为圆形可见区，界面元素放在中心安全圆内；左右屏初始化完成后从零开始按 1 秒同步刷新，结束时补画一次最终秒数。
+
+默认右屏使用 13 MHz SPI 时钟（`CONFIG_BK7258_LCD_SPI_CLK_DIV=1`）；若遇到信号完整性问题，可在 `ui/defconfig` 将 `CONFIG_BK7258_LCD_SPI_CLK_DIV` 改为 3（6.5 MHz）并用新构建目录重测。
+
 ## 打包和烧录
 
 继续在同一个终端执行。这套固件与当前 R1 的原厂 CP 配套，烧写范围是一个 AP 分区。
-先检查原厂备份，再生成并核对即将交给烧录器的文件：
+`factory_sha256` 默认是作者同板备份的校验值，换板时导出本板备份的 SHA-256；先检查原厂备份，再生成并核对即将交给烧录器的文件：
 
 ```bash
 set -e
 lab="${lab:-$PWD/openvela_BK7258_lab}"
 out="${out:-cmake_out/r1_nsh_perf}"
 factory="${factory:-$HOME/flashdump/FACTORY_BACKUP_8MB.bin}"
+factory_sha256="${factory_sha256:-3f9e0e41da53f8675225f035cf49df9a3c02498c0746a24fd06ebcbe43cfe39c}"
 image_dir="${image_dir:-$(mktemp -d "$HOME/flashdump/nsh-r1.XXXXXX")}"
 nuttx_image="${nuttx_image:-$PWD/$out/nuttx.bin}"
 port="${port:-${BK7258_PORT:-/dev/ttyUSB0}}"
-echo "3f9e0e41da53f8675225f035cf49df9a3c02498c0746a24fd06ebcbe43cfe39c  $factory" | sha256sum -c -
+echo "$factory_sha256  $factory" | sha256sum -c -
 python3 "$lab/tools/build_image/make_bk7258_linear_crc_image.py" \
   --factory "$factory" --ap "$nuttx_image" --output "$image_dir/full.bin" --ap-output "$image_dir/ap-only.bin"
 python3 "$lab/tools/build_image/verify_bk7258_linear_crc_image.py" \

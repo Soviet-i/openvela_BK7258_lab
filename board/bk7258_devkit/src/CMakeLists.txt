@@ -5,6 +5,9 @@
 # sources to that existing target.
 
 target_sources(board PRIVATE board_boot.c)
+if(CONFIG_BK7258_LCD)
+  target_sources(board PRIVATE bk7258_gc9d01.c)
+endif()
 
 if(CONFIG_ARCH_BOARD_BK7258_DEVKIT)
   target_sources(board PRIVATE factory_shell.c)
