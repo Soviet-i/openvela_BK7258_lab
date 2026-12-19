@@ -1,0 +1,30 @@
+Date: 2026-12-19
+Config: cmake_out/r1_ui_notear (CONFIG_LCD=y, CONFIG_LCD_DEV=y,
+        CONFIG_BK7258_LCD=y, CONFIG_BK7258_LCD_SPI_CLK_DIV=1,
+        CONFIG_GRAPHICS_LVGL=y, CONFIG_LV_USE_NUTTX_LCD=y,
+        CONFIG_EXAMPLES_LCDTEST=y, CONFIG_EXAMPLES_LCDUI=y)
+Image: ap-only.bin SHA256 1852bbd9140280632872b3bbbec5b3fc3297994e451812f4f7b5e3ae54b91d91
+       flashed at 0x2db000 against FACTORY_BACKUP_8MB.bin
+       FLASH 248640 B / RAM 38952 B
+
+Boot excerpt:
+lcd: GC9D01 left panel initialized (bit-bang)
+lcd: GC9D01 right panel initialized (SPI1)
+BK7258 LCD /dev/lcd0 registered
+BK7258 LCD /dev/lcd1 registered
+NuttShell (NSH)
+
+Serial commands (factory CP shell, commands forwarded with cpu1 prefix):
+### cpu1 lcdui 5 (first run after boot, displays and backlight off during GRAM writes)
+lcdui: /dev/lcd0 (left, bit-bang) lcd=0x28064268 /dev/lcd1 (right, SPI1) lcd=0x2806c200 duration=5s
+lcdui: lcd1 (right) initial refresh 367.1 ms
+lcdui: lcd0 (left) initial refresh 1406.5 ms
+lcdui: done after 5s, left_updates=5 [interval 1010..1020 ms], right_updates=5 [interval 1010..1020 ms]
+### cpu1 lcdui 5 (second run, panels left on by previous run are turned off again at start)
+lcdui: /dev/lcd0 (left, bit-bang) lcd=0x28064268 /dev/lcd1 (right, SPI1) lcd=0x2806c200 duration=5s
+lcdui: lcd1 (right) initial refresh 366.6 ms
+lcdui: lcd0 (left) initial refresh 1405.8 ms
+lcdui: done after 5s, left_updates=5 [interval 1010..1020 ms], right_updates=5 [interval 1010..1020 ms]
+
+The initial full frames finish before both panels and the shared backlight are
+enabled; the 1 s updates only write the changed label, bar and swatch areas.

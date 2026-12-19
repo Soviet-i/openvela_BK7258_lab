@@ -240,7 +240,7 @@ static void ui_right_timer_cb(lv_timer_t *timer)
   ui_update_right(true);
 }
 
-static int ui_power_on(const char *path)
+static int ui_set_power(const char *path, int on)
 {
   int fd;
   int ret;
@@ -252,11 +252,11 @@ static int ui_power_on(const char *path)
       return -errno;
     }
 
-  ret = ioctl(fd, LCDDEVIO_SETPOWER, 1);
+  ret = ioctl(fd, LCDDEVIO_SETPOWER, on);
   close(fd);
   if (ret < 0)
     {
-      printf("lcdui: setpower(%s) failed: %d\n", path, ret);
+      printf("lcdui: setpower(%s,%d) failed: %d\n", path, on, ret);
     }
 
   return ret;
@@ -333,12 +333,12 @@ int main(int argc, char *argv[])
       return 1;
     }
 
-  /* The board initializes both panels with display off and backlight off.
-   * Power both panels before drawing so the demo is visible immediately.
+  /* Turn both panels and the shared backlight off so frames written to
+   * GRAM are never visible as partial images, including on a rerun.
    */
 
-  ui_power_on(LCDUI_LEFT_PATH);
-  ui_power_on(LCDUI_RIGHT_PATH);
+  ui_set_power(LCDUI_LEFT_PATH, 0);
+  ui_set_power(LCDUI_RIGHT_PATH, 0);
 
   memset(&g_ui, 0, sizeof(g_ui));
   memset(&result, 0, sizeof(result));
@@ -377,9 +377,7 @@ int main(int argc, char *argv[])
          "/dev/lcd1 (right, SPI1) lcd=%p duration=%ds\n",
          (void *)g_ui.left, (void *)g_ui.right, seconds);
 
-  /* Refresh the fast SPI1 right display first so it shows UP 0000s
-   * promptly; the bit-bang left panel follows with its slower full scan.
-   */
+  /* Write both initial frames to GRAM while both displays are off. */
 
   clock_gettime(CLOCK_MONOTONIC, &t0);
   lv_refr_now(g_ui.right);
@@ -392,6 +390,14 @@ int main(int argc, char *argv[])
   clock_gettime(CLOCK_MONOTONIC, &t1);
   printf("lcdui: lcd0 (left) initial refresh %.1f ms\n",
          timespec_ms(&t0, &t1));
+
+  /* Enable both panels only after both GRAM images are complete.  The
+   * backlight is shared, so turning one panel on earlier would light the
+   * other panel while its display is still off.
+   */
+
+  ui_set_power(LCDUI_RIGHT_PATH, 1);
+  ui_set_power(LCDUI_LEFT_PATH, 1);
   fflush(stdout);
 
   /* Start the uptime clock and the update loop only after both initial
