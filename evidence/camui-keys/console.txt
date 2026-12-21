@@ -1,8 +1,8 @@
 === lcdtest keys 25 (probe firmware, S1=P13 S2=P12 S3=P8) ===
 cpu1 lcdtest keys 25
 
-$lcdtest 
-$keys 25 
+$lcdtest
+$keys 25
 lcdtest: keys probe 25s (S1=P13 S2=P12 S3=P8 active-low), press each key briefly
 lcdtest: keys initial S1=0 S2=0 S3=0
 ...
@@ -59,7 +59,7 @@ nsh> [K
 
 === cpu1 camui 5 (timed run) ===
 cpu1 camui 5
-$camui 5 
+$camui 5
 $camui: left=/dev/lcd0 (LVGL FPS) right=/dev/lcd1 (camera) lcd=0x28064ab0 duration=5s
 camui: lcd0 initial refresh 544.3 ms
 [cam] PSRAM double-buf ready: buf0=0x607201c0 buf1=0x607b6200 used=1229336 B
@@ -71,7 +71,7 @@ nsh> [Kmedia_ap:E(11486):media_app_mailbox_check_cpu1_state, wait timeout
 === cpu1 free (after camui 5) ===
 cpu1 free
 
-$free 
+$free
       total       used       free    maxused    maxfree  nused  nfree name
     3014656        392    3014264    1229712    3014
 $264      2      1 ap-psram
@@ -106,3 +106,19 @@ key_serv:W(50704):key event=1
 camui: paused
 key_serv:W(51760):key event=1
 camui: resumed
+
+=== exit black screens (S3) ===
+camui: exit by S3
+camui: done after 2s, frames=34 avg=11.6 fps, updates=2 [interval 1047..1047 ms]
+[cam] Stopped (PSRAM used=392 B)
+camui: exit screens cleared
+nsh> [K
+
+=== cpu1 free (after exit) ===
+cpu1 free
+
+$free
+
+$      total       used       free    maxused    maxfree  nused  nfree name
+    3014656        392    3014264    1229712    3014264      2      1 ap-psram
+      71808      20448      51360      58144      26768     41      3 Umem

@@ -233,7 +233,7 @@ static void ui_release_display_buffers(lv_display_t *disp)
     }
 }
 
-static int camui_clear_right(void)
+static int camui_clear_display(const char *path)
 {
   struct fb_videoinfo_s vinfo;
   struct lcddev_area_s area;
@@ -246,20 +246,18 @@ static int camui_clear_right(void)
   int fd;
   int ret;
 
-  fd = open(CAMUI_RIGHT_PATH, O_RDWR);
+  fd = open(path, O_RDWR);
   if (fd < 0)
     {
-      printf("camui: open %s failed: %d\n", CAMUI_RIGHT_PATH, errno);
+      printf("camui: open %s failed: %d\n", path, errno);
       return -errno;
     }
 
-  (void)ioctl(fd, LCDDEVIO_SETPOWER, 1ul);
   memset(&vinfo, 0, sizeof(vinfo));
   ret = ioctl(fd, LCDDEVIO_GETVIDEOINFO, (unsigned long)&vinfo);
   if (ret < 0)
     {
-      printf("camui: GETVIDEOINFO(%s) failed: %d\n",
-             CAMUI_RIGHT_PATH, ret);
+      printf("camui: GETVIDEOINFO(%s) failed: %d\n", path, ret);
       close(fd);
       return ret;
     }
@@ -313,10 +311,39 @@ static int camui_clear_right(void)
   close(fd);
   if (ret < 0)
     {
-      printf("camui: clear right failed: %d\n", ret);
+      printf("camui: clear %s failed: %d\n", path, ret);
     }
 
   return ret;
+}
+
+static void camui_clear_exit_screens(void)
+{
+  int ret;
+
+  /* Turn both panels off so the shared backlight is off while their GRAM is
+   * filled black, then re-enable both together.
+   */
+
+  ui_set_power(CAMUI_LEFT_PATH, 0);
+  ui_set_power(CAMUI_RIGHT_PATH, 0);
+
+  ret = camui_clear_display(CAMUI_LEFT_PATH);
+  if (ret < 0)
+    {
+      printf("camui: clear left failed: %d\n", ret);
+    }
+
+  ret = camui_clear_display(CAMUI_RIGHT_PATH);
+  if (ret < 0)
+    {
+      printf("camui: clear right failed: %d\n", ret);
+    }
+
+  ui_set_power(CAMUI_LEFT_PATH, 1);
+  ui_set_power(CAMUI_RIGHT_PATH, 1);
+  printf("camui: exit screens cleared\n");
+  fflush(stdout);
 }
 
 static bool camui_frame_cb(uint32_t frame, void *arg)
@@ -529,7 +556,8 @@ static void camui_pause(void)
 {
   g_ui.paused = true;
   camui_preview_stop();
-  if (camui_clear_right() < 0)
+  (void)ui_set_power(CAMUI_RIGHT_PATH, 1);
+  if (camui_clear_display(CAMUI_RIGHT_PATH) < 0)
     {
       printf("camui: warning: right panel may not be black\n");
     }
@@ -766,6 +794,11 @@ out:
   if (lv_inited)
     {
       lv_deinit();
+    }
+
+  if (rc == 0)
+    {
+      camui_clear_exit_screens();
     }
 
   return rc;

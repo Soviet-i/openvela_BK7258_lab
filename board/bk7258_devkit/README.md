@@ -114,7 +114,7 @@ out="${out:-cmake_out/r1_camui}"
 ./build.sh openvela_BK7258_lab/board/bk7258_devkit/configs/bk7258-devkit/camui --cmake -b "$out" -j3
 ```
 
-启动后在原厂串口运行 `cpu1 camui [seconds]`（不带参数或 0 持续运行，正数运行指定秒数）。运行中短按 S1 暂停（右屏清黑、左屏显示 `00.0`），再按恢复预览，短按 S3 退出，S2 为电源键不处理。不带参数经 S1 暂停/恢复后由 S3 退出、以及定时 5 秒 62 帧（12.0 fps）的实测记录见 [evidence/camui-keys/](../../evidence/camui-keys/console.txt)；10 秒 129 帧（12.7 fps）与连续运行记录见 [evidence/camui-stage1/](../../evidence/camui-stage1/console.txt)，退出后 PSRAM 仅 392 B 堆元数据、Umem 占用 20448 B。
+启动后在原厂串口运行 `cpu1 camui [seconds]`（不带参数或 0 持续运行，正数运行指定秒数）。运行中短按 S1 暂停（右屏清黑、左屏显示 `00.0`），再按恢复预览，短按 S3 退出（时长到期同样退出），退出时先关闭两屏、将左右 GRAM 清黑后再同时点亮，S2 为电源键不处理。不带参数经 S1 暂停/恢复后由 S3 退出、以及定时 5 秒 62 帧（12.0 fps）的实测记录见 [evidence/camui-keys/](../../evidence/camui-keys/console.txt)；10 秒 129 帧（12.7 fps）与连续运行记录见 [evidence/camui-stage1/](../../evidence/camui-stage1/console.txt)，退出后 PSRAM 仅 392 B 堆元数据、Umem 占用 20448 B。
 
 ## 打包和烧录
 
