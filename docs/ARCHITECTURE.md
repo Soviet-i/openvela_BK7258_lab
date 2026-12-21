@@ -30,7 +30,7 @@
 | `evidence/lcd-stage10/` | 探测表移出静态区后内存与测试命令回归输出 |
 | `evidence/cam-stage1/` | GC2145 摄像头双缓冲功能自检、10 轮启停压测与 10 分钟连续预览日志 |
 | `evidence/camui-stage1/` | camui 双屏摄像头界面运行、重入与退出内存记录 |
-| `evidence/camui-keys/` | 板级按键探测、camui S1 暂停/恢复、S3 退出与定时运行内存记录 |
+| `evidence/camui-keys/` | 板级按键探测、camui S1 暂停/恢复、S3 退出、连续按键与定时运行内存记录 |
 | `.agents/skills/` | 可复用操作指导与脚本 |
 | `docs/` | 设计、方案、经验与报告 |
 

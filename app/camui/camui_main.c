@@ -13,6 +13,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <pthread.h>
+#include <sched.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -37,7 +38,9 @@
 #define CAMUI_SWAP_UV 1
 #define CAMUI_WORKER_STACKSIZE 8192
 #define CAMUI_KEY_STACKSIZE 4096
-#define CAMUI_KEY_POLL_US 20000
+#define CAMUI_KEY_POLL_US 10000
+#define CAMUI_KEY_RELEASE_SAMPLES 3
+#define CAMUI_KEY_PRIORITY 150
 #define CAMUI_BLACK_ROWS 16
 
 struct camui_ctx_s
@@ -342,55 +345,62 @@ static void *camui_worker(void *arg)
   return NULL;
 }
 
+/* Latch a press on the first sample that sees the key down.  The camera
+ * preview and LCD busy-wait loops can delay this thread, so waiting for
+ * several consecutive pressed samples can miss short presses.  Re-arm only
+ * after the key has been released for a few samples to filter release
+ * bounce.
+ */
+
+static bool camui_key_edge(uint8_t raw, uint8_t bit, bool *armed,
+                           uint32_t *release_samples)
+{
+  if ((raw & bit) != 0u)
+    {
+      *release_samples = 0;
+      if (*armed)
+        {
+          *armed = false;
+          return true;
+        }
+    }
+  else if (!*armed)
+    {
+      if (++(*release_samples) >= CAMUI_KEY_RELEASE_SAMPLES)
+        {
+          *armed = true;
+          *release_samples = 0;
+        }
+    }
+
+  return false;
+}
+
 static void *camui_key_thread(void *arg)
 {
   struct camui_ctx_s *ctx = arg;
-  const uint8_t watched = (uint8_t)(BK7258_KEY_BIT(BK7258_KEY_S1) |
-                                    BK7258_KEY_BIT(BK7258_KEY_S3));
-  uint8_t stable;
-  uint8_t candidate;
-  int match = 0;
+  uint8_t raw;
+  bool s1_armed;
+  bool s3_armed;
+  uint32_t s1_release = 0;
+  uint32_t s3_release = 0;
 
-  stable = bk7258_keys_read();
-  candidate = stable;
+  raw = bk7258_keys_read();
+  s1_armed = (raw & BK7258_KEY_BIT(BK7258_KEY_S1)) == 0u;
+  s3_armed = (raw & BK7258_KEY_BIT(BK7258_KEY_S3)) == 0u;
 
   while (!ctx->key_stop)
     {
-      uint8_t raw;
-      uint8_t changed;
-
       usleep(CAMUI_KEY_POLL_US);
       raw = bk7258_keys_read();
-      if (raw != candidate)
-        {
-          candidate = raw;
-          match = 0;
-          continue;
-        }
-
-      if (raw == stable)
-        {
-          match = 0;
-          continue;
-        }
-
-      if (++match < 2)
-        {
-          continue;
-        }
-
-      changed = (uint8_t)((raw ^ stable) & watched);
-      stable = raw;
-      match = 0;
-
-      if ((changed & BK7258_KEY_BIT(BK7258_KEY_S1)) &&
-          (raw & BK7258_KEY_BIT(BK7258_KEY_S1)))
+      if (camui_key_edge(raw, BK7258_KEY_BIT(BK7258_KEY_S1),
+                         &s1_armed, &s1_release))
         {
           ctx->s1_toggle = true;
         }
 
-      if ((changed & BK7258_KEY_BIT(BK7258_KEY_S3)) &&
-          (raw & BK7258_KEY_BIT(BK7258_KEY_S3)))
+      if (camui_key_edge(raw, BK7258_KEY_BIT(BK7258_KEY_S3),
+                         &s3_armed, &s3_release))
         {
           ctx->exit_request = true;
         }
@@ -402,6 +412,7 @@ static void *camui_key_thread(void *arg)
 static int camui_keys_start(void)
 {
   pthread_attr_t attr;
+  struct sched_param param;
   int ret;
 
   ret = bk7258_keys_init();
@@ -414,6 +425,15 @@ static int camui_keys_start(void)
   g_ui.key_stop = false;
   pthread_attr_init(&attr);
   pthread_attr_setstacksize(&attr, CAMUI_KEY_STACKSIZE);
+
+  /* Run above the camui task (priority 100) so the busy-wait SPI writes of
+   * the camera preview cannot starve key sampling.
+   */
+
+  param.sched_priority = CAMUI_KEY_PRIORITY;
+  pthread_attr_setschedpolicy(&attr, SCHED_FIFO);
+  pthread_attr_setschedparam(&attr, &param);
+  pthread_attr_setinheritsched(&attr, PTHREAD_EXPLICIT_SCHED);
   ret = pthread_create(&g_ui.key_thread, &attr, camui_key_thread, &g_ui);
   pthread_attr_destroy(&attr);
   if (ret != 0)

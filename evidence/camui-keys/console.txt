@@ -76,3 +76,33 @@ $free
     3014656        392    3014264    1229712    3014
 $264      2      1 ap-psram
       71808      20448      51360      58144      26768     41      3 Umem
+
+=== reliability fix: S1 short presses while camera preview is running ===
+key_serv:W(19210):key event=1
+camui: paused
+key_serv:W(20274):key event=1
+camui: resumed
+camui: paused
+key_serv:W(23282):key event=1
+key_serv:W(24402):key event=1
+camui: resumed
+camui: paused
+key_serv:W(27996):key event=1
+key_serv:W(29094):key event=1
+camui: resumed
+camui: paused
+key_serv:W(35464):key event=1
+key_serv:W(36900):key event=1
+camui: resumed
+key_serv:W(41478):key event=1
+camui: paused
+key_serv:W(42432):key event=1
+camui: resumed
+key_serv:W(45922):key event=1
+camui: paused
+key_serv:W(46998):key event=1
+camui: resumed
+key_serv:W(50704):key event=1
+camui: paused
+key_serv:W(51760):key event=1
+camui: resumed
