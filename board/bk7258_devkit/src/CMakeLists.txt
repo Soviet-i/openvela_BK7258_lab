@@ -14,6 +14,6 @@ if(CONFIG_BK7258_CAMERA)
 endif()
 
 if(CONFIG_ARCH_BOARD_BK7258_DEVKIT)
-  target_sources(board PRIVATE factory_shell.c)
+  target_sources(board PRIVATE factory_shell.c bk7258_keys.c)
   set_property(GLOBAL PROPERTY LD_SCRIPT "${NUTTX_BOARD_DIR}/scripts/bk7258_flash.ld")
 endif()

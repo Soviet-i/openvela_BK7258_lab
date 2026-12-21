@@ -19,6 +19,7 @@
 #include <unistd.h>
 
 #include <arch/board/board.h>
+#include <arch/board/bk7258_keys.h>
 #include <nuttx/fs/ioctl.h>
 #include <nuttx/lcd/lcd_dev.h>
 #include <nuttx/video/fb.h>
@@ -1482,6 +1483,68 @@ out:
   return ret;
 }
 
+static int lcd_keys(int seconds)
+{
+  uint32_t loops;
+  uint32_t i;
+  uint8_t last;
+  int ret;
+
+  if (seconds <= 0)
+    {
+      seconds = 10;
+    }
+
+  ret = bk7258_keys_init();
+  if (ret < 0)
+    {
+      printf("lcdtest: keys init failed: %d\n", ret);
+      return ret;
+    }
+
+  printf("lcdtest: keys probe %ds (S1=P13 S2=P12 S3=P8 active-low), "
+         "press each key briefly\n", seconds);
+  last = bk7258_keys_read();
+  printf("lcdtest: keys initial S1=%d S2=%d S3=%d\n",
+         (last & BK7258_KEY_BIT(BK7258_KEY_S1)) ? 1 : 0,
+         (last & BK7258_KEY_BIT(BK7258_KEY_S2)) ? 1 : 0,
+         (last & BK7258_KEY_BIT(BK7258_KEY_S3)) ? 1 : 0);
+  fflush(stdout);
+
+  loops = (uint32_t)seconds * 50u;
+  for (i = 0; i < loops; i++)
+    {
+      uint8_t mask;
+      int k;
+
+      usleep(20000);
+      mask = bk7258_keys_read();
+      if (mask != last)
+        {
+          for (k = 0; k < BK7258_KEY_COUNT; k++)
+            {
+              uint8_t bit = (uint8_t)BK7258_KEY_BIT((enum bk7258_key_e)k);
+              bool before = (last & bit) != 0u;
+              bool now = (mask & bit) != 0u;
+
+              if (before != now)
+                {
+                  printf("lcdtest: key %s %s\n",
+                         bk7258_key_name((enum bk7258_key_e)k),
+                         now ? "DOWN" : "UP");
+                }
+            }
+
+          last = mask;
+          fflush(stdout);
+        }
+    }
+
+  printf("lcdtest: keys done\n");
+  bk7258_keys_deinit();
+  return 0;
+}
+
 static void usage(void)
 {
   printf("Usage: lcdtest [-d <devno>] <command> [args]\n"
@@ -1495,6 +1558,7 @@ static void usage(void)
          "  dual [right_frames]\n"
          "  calib [hold_ms]\n"
          "  teprobe [pin[,pin...]]\n"
+         "  keys [seconds]\n"
          "  all\n"
          "Default device is /dev/lcd0; -d 1 selects /dev/lcd1.\n"
          "dual refreshes /dev/lcd0 and /dev/lcd1 concurrently (left one\n"
@@ -1580,6 +1644,15 @@ int main(int argc, char *argv[])
   if (strcmp(argv[argi], "teprobe") == 0)
     {
       ret = lcd_teprobe(argc - argi - 1, &argv[argi + 1]);
+      fflush(stdout);
+      return ret < 0 ? 1 : 0;
+    }
+
+  if (strcmp(argv[argi], "keys") == 0)
+    {
+      int seconds = argc > argi + 1 ? atoi(argv[argi + 1]) : 10;
+
+      ret = lcd_keys(seconds);
       fflush(stdout);
       return ret < 0 ? 1 : 0;
     }

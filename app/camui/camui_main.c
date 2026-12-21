@@ -3,6 +3,7 @@
  *
  * Left  /dev/lcd0 (LVGL):  live preview frame rate
  * Right /dev/lcd1 (direct): GC2145 160x160 preview from camera driver
+ * S1 pauses/resumes preview, S3 exits, S2 is ignored.
  *
  * SPDX-License-Identifier: Apache-2.0
  ****************************************************************************/
@@ -23,8 +24,10 @@
 
 #include <lvgl/lvgl.h>
 #include <nuttx/lcd/lcd_dev.h>
+#include <nuttx/video/fb.h>
 
 #include <arch/board/bk7258_camera.h>
+#include <arch/board/bk7258_keys.h>
 
 #define CAMUI_LEFT_PATH  "/dev/lcd0"
 #define CAMUI_RIGHT_PATH "/dev/lcd1"
@@ -33,19 +36,30 @@
 #define CAMUI_PREVIEW_DEVNO 1
 #define CAMUI_SWAP_UV 1
 #define CAMUI_WORKER_STACKSIZE 8192
+#define CAMUI_KEY_STACKSIZE 4096
+#define CAMUI_KEY_POLL_US 20000
+#define CAMUI_BLACK_ROWS 16
 
 struct camui_ctx_s
 {
   lv_display_t *left;
   lv_obj_t *fps_label;
   pthread_t worker;
+  pthread_t key_thread;
   bool worker_started;
+  bool key_started;
+  bool camera_ready;
   volatile bool stop;
   volatile bool done;
   volatile int worker_ret;
   volatile uint32_t frames;
+  volatile uint32_t total_frames;
   volatile uint32_t last_frames;
   volatile uint32_t last_ms;
+  volatile bool paused;
+  volatile bool key_stop;
+  volatile bool s1_toggle;
+  volatile bool exit_request;
   uint32_t updates;
   uint32_t last_update_ms;
   uint32_t min_interval;
@@ -115,7 +129,7 @@ static bool ui_update_fps(uint32_t now)
   uint32_t fps10;
   char text[16];
 
-  if (frames == 0u)
+  if (g_ui.paused || frames == 0u)
     {
       return false;
     }
@@ -216,6 +230,92 @@ static void ui_release_display_buffers(lv_display_t *disp)
     }
 }
 
+static int camui_clear_right(void)
+{
+  struct fb_videoinfo_s vinfo;
+  struct lcddev_area_s area;
+  fb_coord_t width;
+  fb_coord_t height;
+  fb_coord_t rows;
+  fb_coord_t y;
+  size_t band_bytes;
+  uint8_t *band;
+  int fd;
+  int ret;
+
+  fd = open(CAMUI_RIGHT_PATH, O_RDWR);
+  if (fd < 0)
+    {
+      printf("camui: open %s failed: %d\n", CAMUI_RIGHT_PATH, errno);
+      return -errno;
+    }
+
+  (void)ioctl(fd, LCDDEVIO_SETPOWER, 1ul);
+  memset(&vinfo, 0, sizeof(vinfo));
+  ret = ioctl(fd, LCDDEVIO_GETVIDEOINFO, (unsigned long)&vinfo);
+  if (ret < 0)
+    {
+      printf("camui: GETVIDEOINFO(%s) failed: %d\n",
+             CAMUI_RIGHT_PATH, ret);
+      close(fd);
+      return ret;
+    }
+
+  width = (fb_coord_t)vinfo.xres;
+  height = (fb_coord_t)vinfo.yres;
+  rows = CAMUI_BLACK_ROWS;
+  if (height < rows)
+    {
+      rows = height;
+    }
+
+  if (width <= 0 || height <= 0 || rows <= 0)
+    {
+      close(fd);
+      return -EINVAL;
+    }
+
+  band_bytes = (size_t)width * (size_t)rows * 2u;
+  band = malloc(band_bytes);
+  if (band == NULL)
+    {
+      printf("camui: no memory for black band\n");
+      close(fd);
+      return -ENOMEM;
+    }
+
+  memset(band, 0, band_bytes);
+  memset(&area, 0, sizeof(area));
+  area.col_start = 0;
+  area.col_end = width - 1;
+  area.stride = width * 2;
+  area.data = band;
+
+  ret = 0;
+  for (y = 0; y < height && ret == 0; y += rows)
+    {
+      fb_coord_t y1 = y + rows - 1;
+
+      if (y1 >= height)
+        {
+          y1 = height - 1;
+        }
+
+      area.row_start = y;
+      area.row_end = y1;
+      ret = ioctl(fd, LCDDEVIO_PUTAREA, &area);
+    }
+
+  free(band);
+  close(fd);
+  if (ret < 0)
+    {
+      printf("camui: clear right failed: %d\n", ret);
+    }
+
+  return ret;
+}
+
 static bool camui_frame_cb(uint32_t frame, void *arg)
 {
   struct camui_ctx_s *ctx = arg;
@@ -227,6 +327,7 @@ static bool camui_frame_cb(uint32_t frame, void *arg)
     }
 
   ctx->frames = frame;
+  ctx->total_frames++;
   return !ctx->stop;
 }
 
@@ -241,13 +342,208 @@ static void *camui_worker(void *arg)
   return NULL;
 }
 
+static void *camui_key_thread(void *arg)
+{
+  struct camui_ctx_s *ctx = arg;
+  const uint8_t watched = (uint8_t)(BK7258_KEY_BIT(BK7258_KEY_S1) |
+                                    BK7258_KEY_BIT(BK7258_KEY_S3));
+  uint8_t stable;
+  uint8_t candidate;
+  int match = 0;
+
+  stable = bk7258_keys_read();
+  candidate = stable;
+
+  while (!ctx->key_stop)
+    {
+      uint8_t raw;
+      uint8_t changed;
+
+      usleep(CAMUI_KEY_POLL_US);
+      raw = bk7258_keys_read();
+      if (raw != candidate)
+        {
+          candidate = raw;
+          match = 0;
+          continue;
+        }
+
+      if (raw == stable)
+        {
+          match = 0;
+          continue;
+        }
+
+      if (++match < 2)
+        {
+          continue;
+        }
+
+      changed = (uint8_t)((raw ^ stable) & watched);
+      stable = raw;
+      match = 0;
+
+      if ((changed & BK7258_KEY_BIT(BK7258_KEY_S1)) &&
+          (raw & BK7258_KEY_BIT(BK7258_KEY_S1)))
+        {
+          ctx->s1_toggle = true;
+        }
+
+      if ((changed & BK7258_KEY_BIT(BK7258_KEY_S3)) &&
+          (raw & BK7258_KEY_BIT(BK7258_KEY_S3)))
+        {
+          ctx->exit_request = true;
+        }
+    }
+
+  return NULL;
+}
+
+static int camui_keys_start(void)
+{
+  pthread_attr_t attr;
+  int ret;
+
+  ret = bk7258_keys_init();
+  if (ret < 0)
+    {
+      printf("camui: keys init failed: %d\n", ret);
+      return ret;
+    }
+
+  g_ui.key_stop = false;
+  pthread_attr_init(&attr);
+  pthread_attr_setstacksize(&attr, CAMUI_KEY_STACKSIZE);
+  ret = pthread_create(&g_ui.key_thread, &attr, camui_key_thread, &g_ui);
+  pthread_attr_destroy(&attr);
+  if (ret != 0)
+    {
+      printf("camui: key thread create failed: %d\n", ret);
+      bk7258_keys_deinit();
+      return -ret;
+    }
+
+  g_ui.key_started = true;
+  return 0;
+}
+
+static void camui_keys_stop(void)
+{
+  g_ui.key_stop = true;
+  if (g_ui.key_started)
+    {
+      pthread_join(g_ui.key_thread, NULL);
+      g_ui.key_started = false;
+    }
+
+  bk7258_keys_deinit();
+}
+
+static int camui_preview_start(void)
+{
+  pthread_attr_t attr;
+  int ret;
+
+  if (g_ui.worker_started)
+    {
+      return 0;
+    }
+
+  if (!g_ui.camera_ready)
+    {
+      ret = bk7258_camera_init();
+      if (ret < 0)
+        {
+          printf("camui: camera init failed: %d\n", ret);
+          return ret;
+        }
+
+      g_ui.camera_ready = true;
+    }
+
+  g_ui.stop = false;
+  g_ui.done = false;
+  g_ui.worker_ret = 0;
+  g_ui.frames = 0;
+  g_ui.last_frames = 0;
+  g_ui.last_ms = 0;
+
+  pthread_attr_init(&attr);
+  pthread_attr_setstacksize(&attr, CAMUI_WORKER_STACKSIZE);
+  ret = pthread_create(&g_ui.worker, &attr, camui_worker, &g_ui);
+  pthread_attr_destroy(&attr);
+  if (ret != 0)
+    {
+      printf("camui: preview thread create failed: %d\n", ret);
+      bk7258_camera_stop();
+      g_ui.camera_ready = false;
+      return -ret;
+    }
+
+  g_ui.worker_started = true;
+  g_ui.paused = false;
+  return 0;
+}
+
+static void camui_preview_stop(void)
+{
+  g_ui.stop = true;
+  if (g_ui.worker_started)
+    {
+      pthread_join(g_ui.worker, NULL);
+      g_ui.worker_started = false;
+    }
+
+  if (g_ui.camera_ready)
+    {
+      bk7258_camera_stop();
+      g_ui.camera_ready = false;
+    }
+
+  g_ui.frames = 0;
+  g_ui.last_frames = 0;
+  g_ui.last_ms = 0;
+}
+
+static void camui_pause(void)
+{
+  g_ui.paused = true;
+  camui_preview_stop();
+  if (camui_clear_right() < 0)
+    {
+      printf("camui: warning: right panel may not be black\n");
+    }
+
+  ui_set_fps_label("00.0");
+  lv_refr_now(g_ui.left);
+  printf("camui: paused\n");
+  fflush(stdout);
+}
+
+static void camui_resume(void)
+{
+  int ret = camui_preview_start();
+
+  if (ret < 0)
+    {
+      printf("camui: resume failed: %d\n", ret);
+      ui_set_fps_label("ERR");
+      lv_refr_now(g_ui.left);
+      fflush(stdout);
+      return;
+    }
+
+  printf("camui: resumed\n");
+  fflush(stdout);
+}
+
 static void ui_usage(void)
 {
   printf("Usage: camui [seconds]\n"
          "  Left /dev/lcd0 shows preview FPS; right /dev/lcd1 shows live "
          "GC2145 preview.\n"
-         "  seconds defaults to %d; 0 runs until killed.\n",
-         CONFIG_EXAMPLES_CAMUI_DURATION);
+         "  No argument or 0 runs until S3; positive seconds runs that long.\n"
+         "  S1 pauses/resumes preview, S3 exits, S2 is ignored.\n");
 }
 
 int main(int argc, char *argv[])
@@ -255,15 +551,15 @@ int main(int argc, char *argv[])
   lv_nuttx_dsc_t dsc;
   lv_nuttx_result_t result;
   lv_timer_t *fps_timer = NULL;
-  pthread_attr_t attr;
   struct timespec t0;
   struct timespec t1;
   uint32_t loop_start;
   uint32_t done_ms;
   uint32_t avg_x10;
   int seconds = CONFIG_EXAMPLES_CAMUI_DURATION;
-  int ret;
-  bool camera_ready = false;
+  int rc = 0;
+  bool lv_inited = false;
+  bool nuttx_inited = false;
   char text[16];
 
   if (argc > 2)
@@ -288,6 +584,15 @@ int main(int argc, char *argv[])
       return 1;
     }
 
+  memset(&g_ui, 0, sizeof(g_ui));
+  memset(&result, 0, sizeof(result));
+  g_ui.min_interval = UINT32_MAX;
+
+  if (camui_keys_start() < 0)
+    {
+      return 1;
+    }
+
   /* The right panel is driven directly by the camera preview, so LVGL only
    * owns the left display.  Turn both panels and the shared backlight off
    * while the initial left frame is written to GRAM.
@@ -296,21 +601,19 @@ int main(int argc, char *argv[])
   ui_set_power(CAMUI_LEFT_PATH, 0);
   ui_set_power(CAMUI_RIGHT_PATH, 0);
 
-  memset(&g_ui, 0, sizeof(g_ui));
-  memset(&result, 0, sizeof(result));
-  g_ui.min_interval = UINT32_MAX;
-
   lv_init();
+  lv_inited = true;
   lv_nuttx_dsc_init(&dsc);
   dsc.fb_path = CAMUI_LEFT_PATH;
   lv_nuttx_init(&dsc, &result);
   if (result.disp == NULL)
     {
       printf("camui: failed to open %s\n", CAMUI_LEFT_PATH);
-      lv_deinit();
-      return 1;
+      rc = 1;
+      goto out;
     }
 
+  nuttx_inited = true;
   g_ui.left = result.disp;
   lv_display_set_default(g_ui.left);
   ui_build_left(g_ui.left);
@@ -324,42 +627,15 @@ int main(int argc, char *argv[])
   printf("camui: lcd0 initial refresh %.1f ms\n",
          timespec_ms(&t0, &t1));
 
-  ret = bk7258_camera_init();
-  if (ret < 0)
+  if (camui_preview_start() < 0)
     {
-      printf("camui: camera init failed: %d\n", ret);
       snprintf(text, sizeof(text), "ERR");
       ui_set_fps_label(text);
       lv_refr_now(g_ui.left);
       ui_set_power(CAMUI_LEFT_PATH, 1);
-      ui_release_display_buffers(g_ui.left);
-      lv_nuttx_deinit(&result);
-      lv_deinit();
-      return 1;
+      rc = 1;
+      goto out;
     }
-
-  camera_ready = true;
-
-  pthread_attr_init(&attr);
-  pthread_attr_setstacksize(&attr, CAMUI_WORKER_STACKSIZE);
-  ret = pthread_create(&g_ui.worker, &attr, camui_worker, &g_ui);
-  pthread_attr_destroy(&attr);
-  if (ret != 0)
-    {
-      printf("camui: pthread_create failed: %d\n", ret);
-      snprintf(text, sizeof(text), "ERR");
-      ui_set_fps_label(text);
-      lv_refr_now(g_ui.left);
-      ui_set_power(CAMUI_LEFT_PATH, 1);
-      bk7258_camera_stop();
-      camera_ready = false;
-      ui_release_display_buffers(g_ui.left);
-      lv_nuttx_deinit(&result);
-      lv_deinit();
-      return 1;
-    }
-
-  g_ui.worker_started = true;
 
   /* The preview thread powers the right panel on when it starts; the left
    * panel already holds a complete initial frame, so it can now be shown.
@@ -373,10 +649,30 @@ int main(int argc, char *argv[])
 
   while ((seconds == 0 ||
           (uint32_t)(lv_tick_get() - loop_start) <
-          (uint32_t)seconds * 1000U) && !g_ui.done)
+          (uint32_t)seconds * 1000U) &&
+         (g_ui.paused || !g_ui.done) && !g_ui.exit_request)
     {
-      uint32_t idle = lv_timer_handler();
+      uint32_t idle;
 
+      if (g_ui.s1_toggle)
+        {
+          g_ui.s1_toggle = false;
+          if (g_ui.paused)
+            {
+              camui_resume();
+            }
+          else
+            {
+              camui_pause();
+            }
+        }
+
+      if (g_ui.exit_request)
+        {
+          break;
+        }
+
+      idle = lv_timer_handler();
       if (idle > 50U)
         {
           idle = 50U;
@@ -385,7 +681,7 @@ int main(int argc, char *argv[])
       usleep((idle > 0U ? idle : 5U) * 1000U);
     }
 
-  if (!g_ui.done && seconds > 0)
+  if (!g_ui.exit_request && !g_ui.paused && seconds > 0)
     {
       if (ui_update_fps(lv_tick_get()))
         {
@@ -395,7 +691,7 @@ int main(int argc, char *argv[])
 
   done_ms = lv_tick_get() - loop_start;
 
-  if (g_ui.done && g_ui.worker_ret < 0)
+  if (!g_ui.paused && g_ui.done && g_ui.worker_ret < 0)
     {
       printf("camui: preview stopped early: %d\n", g_ui.worker_ret);
       snprintf(text, sizeof(text), "ERR");
@@ -403,16 +699,24 @@ int main(int argc, char *argv[])
       lv_refr_now(g_ui.left);
     }
 
+  if (g_ui.exit_request)
+    {
+      printf("camui: exit by S3\n");
+    }
+
   avg_x10 = (done_ms > 0u) ?
-            (uint32_t)(((uint64_t)g_ui.frames * 10000ull) / done_ms) : 0u;
+            (uint32_t)(((uint64_t)g_ui.total_frames * 10000ull) /
+                       done_ms) : 0u;
   printf("camui: done after %us, frames=%u avg=%u.%u fps, ",
-         (unsigned)(done_ms / 1000U), (unsigned)g_ui.frames,
+         (unsigned)(done_ms / 1000U), (unsigned)g_ui.total_frames,
          (unsigned)(avg_x10 / 10u), (unsigned)(avg_x10 % 10u));
   printf("updates=%u [interval %u..%u ms]\n",
          (unsigned)g_ui.updates,
          (unsigned)(g_ui.updates > 1U ? g_ui.min_interval : 0U),
          (unsigned)(g_ui.updates > 1U ? g_ui.max_interval : 0U));
+  fflush(stdout);
 
+out:
   g_ui.stop = true;
   if (g_ui.worker_started)
     {
@@ -420,19 +724,29 @@ int main(int argc, char *argv[])
       g_ui.worker_started = false;
     }
 
-  if (camera_ready)
+  if (g_ui.camera_ready)
     {
       bk7258_camera_stop();
-      camera_ready = false;
+      g_ui.camera_ready = false;
     }
+
+  camui_keys_stop();
 
   if (fps_timer != NULL)
     {
       lv_timer_delete(fps_timer);
     }
 
-  ui_release_display_buffers(g_ui.left);
-  lv_nuttx_deinit(&result);
-  lv_deinit();
-  return 0;
+  if (nuttx_inited)
+    {
+      ui_release_display_buffers(g_ui.left);
+      lv_nuttx_deinit(&result);
+    }
+
+  if (lv_inited)
+    {
+      lv_deinit();
+    }
+
+  return rc;
 }
