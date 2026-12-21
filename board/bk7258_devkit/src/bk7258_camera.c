@@ -2385,7 +2385,8 @@ int bk7258_camera_stream(int n_frames)
   return (captured == n_frames) ? 0 : (ret < 0 ? ret : -EIO);
 }
 
-int bk7258_camera_preview(int n_frames, int lcd_devno, int swap_uv)
+static int cam_preview_loop(int n_frames, int lcd_devno, int swap_uv,
+                            bk7258_camera_preview_frame_cb_t cb, void *arg)
 {
 #if defined(CONFIG_BK7258_LCD) && defined(CONFIG_LCD_DEV)
   char lcd_path[16];
@@ -2398,11 +2399,6 @@ int bk7258_camera_preview(int n_frames, int lcd_devno, int swap_uv)
   uint64_t t_end = 0;
   uint64_t conv_us_sum = 0;
   uint64_t blit_us_sum = 0;
-
-  if (n_frames <= 0)
-    {
-      n_frames = 60;
-    }
 
   if (lcd_devno < 0 || lcd_devno >= BK7258_BOARD_LCD_COUNT)
     {
@@ -2461,7 +2457,7 @@ int bk7258_camera_preview(int n_frames, int lcd_devno, int swap_uv)
 
   t_start = cam_now_us();
 
-  while (captured < n_frames)
+  while (n_frames <= 0 || captured < n_frames)
     {
       uintptr_t addr = dvp_frame_acquire(5000);
       uint64_t f_conv_us = 0;
@@ -2470,7 +2466,7 @@ int bk7258_camera_preview(int n_frames, int lcd_devno, int swap_uv)
 
       if (addr == 0u)
         {
-          printf("[cam] Preview TIMEOUT at %d/%d\n", captured + 1, n_frames);
+          printf("[cam] Preview TIMEOUT at frame %d\n", captured + 1);
           ret = -ETIMEDOUT;
           break;
         }
@@ -2517,7 +2513,8 @@ int bk7258_camera_preview(int n_frames, int lcd_devno, int swap_uv)
       captured++;
       t_end = cam_now_us();
 
-      if (captured == 1 || captured == n_frames || (captured % 30) == 0)
+      if (n_frames > 0 &&
+          (captured == 1 || captured == n_frames || (captured % 30) == 0))
         {
           uint64_t ms = (t_end - t_start) / 1000ull;
           uint32_t fps_x10 = (uint32_t)(((uint64_t)captured * 10000ull) /
@@ -2534,6 +2531,11 @@ int bk7258_camera_preview(int n_frames, int lcd_devno, int swap_uv)
                  (unsigned long)g_pingpong_count,
                  (unsigned long)g_drop_count);
         }
+
+      if (cb != NULL && !cb((uint32_t)captured, arg))
+        {
+          break;
+        }
     }
 
 stop:
@@ -2541,14 +2543,44 @@ stop:
   dvp_irq_detach();
   dvp_ctrl_deconfig();
   close(fd);
-  return (captured == n_frames) ? 0 : (ret < 0 ? ret : -EIO);
+
+  if (ret < 0)
+    {
+      return ret;
+    }
+
+  if (n_frames > 0 && captured < n_frames)
+    {
+      return -EIO;
+    }
+
+  return 0;
 #else
   UNUSED(n_frames);
   UNUSED(lcd_devno);
   UNUSED(swap_uv);
+  UNUSED(cb);
+  UNUSED(arg);
   printf("[cam] LCD_DEV not enabled\n");
   return -ENOSYS;
 #endif
+}
+
+int bk7258_camera_preview(int n_frames, int lcd_devno, int swap_uv)
+{
+  if (n_frames <= 0)
+    {
+      n_frames = 60;
+    }
+
+  return cam_preview_loop(n_frames, lcd_devno, swap_uv, NULL, NULL);
+}
+
+int bk7258_camera_preview_run(int lcd_devno, int swap_uv,
+                              bk7258_camera_preview_frame_cb_t cb,
+                              void *arg)
+{
+  return cam_preview_loop(0, lcd_devno, swap_uv, cb, arg);
 }
 
 int bk7258_camera_cycle(int rounds, int frames_per_round)

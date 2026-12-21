@@ -1,0 +1,41 @@
+=== cpu1 camui 10 ===
+cpu1 camui 10
+
+
+$camui 10 
+
+$camui: left=/dev/lcd0 (LVGL FPS) right=/dev/lcd1 (camera) lcd=0x280649b0 duration=10s
+camui: lcd0 initial refresh 461.3 ms
+[cam] PSRAM double-buf ready: buf0=0x607201c0 buf1=0x607b6200 used=1229336 B
+[cam] GC2145 init OK: 640x480 VYUY (0x84=0x02 0x97=0x02)
+camui: done after 10s, frames=129 avg=12.7 fps, updates=10 [interval 736..1048 ms]
+[cam] Stopped (PSRAM used=392 B)
+nsh> [K(130556):Device is charging...
+app_evt:W(130556):APP_EVT_CHARGING
+(130558):Supply voltage: 3989 mV
+
+=== cpu1 camui 8 (second run) ===
+cpu1 camui 8
+
+
+$camui 8 
+
+$camui: left=/dev/lcd0 (LVGL FPS) right=/dev/lcd1 (camera) lcd=0x280649b0 duration=8s
+camui: lcd0 initial refresh 448.4 ms
+[cam] PSRAM double-buf ready: buf0=0x607201c0 buf1=0x607b6200 used=1229336 B
+[cam] GC2145 init OK: 640x480 VYUY (0x84=0x02 0x97=0x02)
+camui: done after 8s, frames=102 avg=12.6 fps, updates=8 [interval 831..1047 ms]
+[cam] Stopped (PSRAM used=392 B)
+nsh> [K
+
+=== cpu1 free (after runs) ===
+cpu1 free
+
+
+$free 
+
+$      total       used       free    maxused    maxfree  nused  nfree name
+    3014656        392    3014264    1229712    3014264      2      1 ap-psram
+      71824      20448      51376      53808      27488     41      3 Umem
+nsh> [K
+

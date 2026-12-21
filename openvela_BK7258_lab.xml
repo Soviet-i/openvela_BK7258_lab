@@ -14,6 +14,7 @@
     <linkfile src="app/perfbench" dest="apps/examples/perfbench"/>
     <linkfile src="app/lcdtest" dest="apps/examples/lcdtest"/>
     <linkfile src="app/lcdui" dest="apps/examples/lcdui"/>
+    <linkfile src="app/camui" dest="apps/examples/camui"/>
     <linkfile src="app/camtest" dest="apps/examples/camtest"/>
   </project>
 </manifest>
