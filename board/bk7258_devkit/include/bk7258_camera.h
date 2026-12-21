@@ -43,7 +43,12 @@ int bk7258_camera_stop(void);
 int bk7258_camera_sync(void);
 int bk7258_camera_grab(void);
 int bk7258_camera_stream(int n_frames);
+typedef bool (*bk7258_camera_preview_frame_cb_t)(uint32_t frame, void *arg);
+
 int bk7258_camera_preview(int n_frames, int lcd_devno, int swap_uv);
+int bk7258_camera_preview_run(int lcd_devno, int swap_uv,
+                              bk7258_camera_preview_frame_cb_t cb,
+                              void *arg);
 int bk7258_camera_cycle(int rounds, int frames_per_round);
 bool bk7258_camera_dvp_active(void);
 

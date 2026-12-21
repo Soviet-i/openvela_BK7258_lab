@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0
+config EXAMPLES_CAMUI
+	bool "BK7258 camera preview with FPS UI"
+	depends on ARCH_BOARD_BK7258_DEVKIT && LCD_DEV && BK7258_LCD && BK7258_CAMERA
+	depends on GRAPHICS_LVGL && LV_USE_NUTTX && LV_USE_NUTTX_LCD
+	depends on SYSTEM_NSH && !SMP
+	default n
+
+if EXAMPLES_CAMUI
+
+config EXAMPLES_CAMUI_PRIORITY
+	int "camui task priority"
+	default 100
+
+config EXAMPLES_CAMUI_STACKSIZE
+	int "camui task stack size"
+	default 16384
+
+config EXAMPLES_CAMUI_DURATION
+	int "Default run duration in seconds (0 runs until S3)"
+	default 0
+
+endif # EXAMPLES_CAMUI

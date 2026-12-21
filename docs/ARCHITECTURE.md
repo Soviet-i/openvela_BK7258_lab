@@ -12,6 +12,7 @@
 | `app/perfbench/` | NSH 基础压测，由工作区清单接入 apps 的 examples 目录 |
 | `app/lcdtest/` | 双屏 GC9D01 命令行测试，由工作区清单接入 apps 的 examples 目录 |
 | `app/lcdui/` | 双屏 LVGL 界面示例，由工作区清单接入 apps 的 examples 目录 |
+| `app/camui/` | 左屏帧率与右屏摄像头预览应用，由工作区清单接入 apps 的 examples 目录 |
 | `tools/build_image/` | 生成 BK7258 CRC 烧录镜像的脚本与自测 |
 | `tools/bringup/` | 虚拟机串口、烧录与启动诊断工具 |
 | `evidence/` | 构建日志、串口日志、xTS 原始输出 |
@@ -28,6 +29,8 @@
 | `evidence/lcd-stage9/` | 校准圆环 16 行条带刷新验证输出 |
 | `evidence/lcd-stage10/` | 探测表移出静态区后内存与测试命令回归输出 |
 | `evidence/cam-stage1/` | GC2145 摄像头双缓冲功能自检、10 轮启停压测与 10 分钟连续预览日志 |
+| `evidence/camui-stage1/` | camui 双屏摄像头界面运行、重入与退出内存记录 |
+| `evidence/camui-keys/` | 板级按键探测、camui S1 暂停/恢复、S3 退出清黑、连续按键与定时运行内存记录 |
 | `.agents/skills/` | 可复用操作指导与脚本 |
 | `docs/` | 设计、方案、经验与报告 |
 
@@ -37,7 +40,7 @@
 | --- | --- |
 | `Kconfig` | 板级选项 `ARCH_BOARD_BK7258_DEVKIT` 与 LCD 参数 |
 | `CMakeLists.txt` | 板级构建入口 |
-| `include/board.h` | 晶振频率、UART0/状态灯/双屏引脚、旋转/TE ioctl 与 GPIO 寄存器掩码 |
+| `include/board.h` | 晶振频率、UART0/状态灯/按键/双屏引脚、旋转/TE ioctl 与 GPIO 寄存器掩码 |
 | `include/factory_shell.h`、`src/factory_shell.c` | R1 原厂 Shell 通道、按行收命令和串口输出回执 |
 | `patches/nuttx-r1-mailbox.patch` | 让固定版本的芯片层按 R1 的 FIFO、邮箱地址和通道表收发 |
 | `scripts/bk7258_flash.ld` | 链接脚本：AP XIP `0x022b0000` + AP SRAM `0x28058000` |
@@ -48,7 +51,9 @@
 | `configs/bk7258-devkit/lcd/defconfig` | 双屏 LCD 与 lcdtest 配置 |
 | `configs/bk7258-devkit/ui/defconfig` | 双屏 LCD、LVGL 与 lcdui 配置 |
 | `include/bk7258_camera.h`、`src/bk7258_camera.c` | GC2145 SCCB/DVP/YUV_BUF 驱动、PSRAM 乒乓双缓冲与右屏实时预览 |
+| `include/bk7258_keys.h`、`src/bk7258_keys.c` | R1 按键 S1/S2/S3 轮询驱动（低电平有效、上拉输入） |
 | `configs/bk7258-devkit/camera/defconfig` | 摄像头双缓冲、camtest 与 I-Cache 配置 |
+| `configs/bk7258-devkit/camui/defconfig` | 摄像头、LVGL 与 camui 联合配置 |
 
 ## 文档
 

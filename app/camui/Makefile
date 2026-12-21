@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: Apache-2.0
+include $(APPDIR)/Make.defs
+PROGNAME = camui
+PRIORITY = $(CONFIG_EXAMPLES_CAMUI_PRIORITY)
+STACKSIZE = $(CONFIG_EXAMPLES_CAMUI_STACKSIZE)
+MODULE = $(CONFIG_EXAMPLES_CAMUI)
+MAINSRC = camui_main.c
+include $(APPDIR)/Application.mk
