@@ -1,0 +1,78 @@
+=== lcdtest keys 25 (probe firmware, S1=P13 S2=P12 S3=P8) ===
+cpu1 lcdtest keys 25
+
+$lcdtest 
+$keys 25 
+lcdtest: keys probe 25s (S1=P13 S2=P12 S3=P8 active-low), press each key briefly
+lcdtest: keys initial S1=0 S2=0 S3=0
+...
+lcdtest: key S1 DOWN
+lcdtest: key S1 UP
+key_serv:W(19322):key event=1
+key_serv:W(19322): volume up
+key_serv:W(19322):set volume fail
+lcdtest: key S2 DOWN
+lcdtest: key S2 UP
+...
+lcdtest: key S3 DOWN
+media_ap:E(24094):media_app_mailbox_check_cpu1_state, wait timeout
+lcdtest: key S3 UP
+key_serv:W(24220):key event=2
+key_serv:W(24220): volume down
+key_serv:W(24220):set volume fail
+media_ap:E(24594):media_app_mailbox_check_cpu1_state, wait timeout
+media_ap:E(24594):msg_send_req_to_media_app_mailbox_sync cpu1 not open
+media_ap:E(24594):media_send_msg_sync failed 0xffffffff
+media_ap:W(24594):media_app_lvgl_open complete ffffffff
+(24594):media_app_lvgl_open failed
+lcdtest: key S1 DOWN
+lcdtest: key S1 UP
+key_serv:W(32160):key event=1
+key_serv:W(32160): volume up
+key_serv:W(32160):set volume fail
+lcdtest: key S2 DOWN
+lcdtest: key S2 UP
+key_serv:W(34658):key event=5
+app_evt:W(34658):APP_EVT_KEY_STANDBY
+(34658):lvgl_app_deinit has deinited or init failed
+
+=== cpu1 camui (no arg; S1 pause -> S1 resume -> S3 exit) ===
+(capture attached after startup, continued until NSH prompt)
+[cam] Stopped (PSRAM used=392 B)
+key_serv:W(110130):key event=1
+key_serv:W(110130): volume up
+key_serv:W(110130):set volume fail
+camui: paused
+[cam] PSRAM double-buf ready: buf0=0x607201c0 buf1=0x607b6200 used=1229336 B
+key_serv:W(113826):key event=1
+key_serv:W(113826): volume up
+key_serv:W(113826):set volume fail
+[cam] GC2145 init OK: 640x480 VYUY (0x84=0x02 0x97=0x02)
+camui: resumed
+camui: exit by S3
+camui: done after 113s, frames=1453 avg=12.7 fps, updates=104 [interval 1001..6068 ms]
+[cam] Stopped (PSRAM used=392 B)
+key_serv:W(120442):key event=2
+key_serv:W(120442): volume down
+key_serv:W(120442):set volume fail
+nsh> [K
+
+=== cpu1 camui 5 (timed run) ===
+cpu1 camui 5
+$camui 5 
+$camui: left=/dev/lcd0 (LVGL FPS) right=/dev/lcd1 (camera) lcd=0x28064ab0 duration=5s
+camui: lcd0 initial refresh 544.3 ms
+[cam] PSRAM double-buf ready: buf0=0x607201c0 buf1=0x607b6200 used=1229336 B
+[cam] GC2145 init OK: 640x480 VYUY (0x84=0x02 0x97=0x02)
+camui: done after 5s, frames=62 avg=12.0 fps, updates=5 [interval 975..1047 ms]
+[cam] Stopped (PSRAM used=392 B)
+nsh> [Kmedia_ap:E(11486):media_app_mailbox_check_cpu1_state, wait timeout
+
+=== cpu1 free (after camui 5) ===
+cpu1 free
+
+$free 
+      total       used       free    maxused    maxfree  nused  nfree name
+    3014656        392    3014264    1229712    3014
+$264      2      1 ap-psram
+      71808      20448      51360      58144      26768     41      3 Umem

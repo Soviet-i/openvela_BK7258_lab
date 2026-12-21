@@ -42,6 +42,7 @@ out="${out:-cmake_out/r1_lcd}"
 运行 `cpu1 lcdtest calib` 会在左屏（`/dev/lcd0`）绘制从半径 40 按 4 像素步进扩大到 80 的圆环，并在右屏（`/dev/lcd1`）显示当前半径，便于核对圆形可见区域；可选参数是每个半径的停留毫秒数，默认 700。
 `cpu1 lcdtest dual [right_frames]` 同时刷新两屏（左屏 1 帧、右屏 `right_frames` 帧，默认 10），用于验证独立锁和发送缓冲下两屏传输可以重叠。
 `cpu1 lcdtest teprobe [pin[,pin...]]` 轮流开关两屏的 TE 输出（0x35/0x34），在 200 ms 窗口内统计空闲 GPIO 的跳变次数；不带引脚时跳过已占用引脚，显式给出引脚时强制探测。R1 上全部非保留 GPIO 均未测到 TE 脉冲，记录见 `evidence/lcd-teprobe/console.txt`。
+`cpu1 lcdtest keys [seconds]` 将 P13/P12/P8 配置为上拉输入并每 20 ms 轮询，打印 S1/S2/S3 按下/松开（默认 10 秒）。
 其他应用可通过标准 NuttX LCD 设备接口访问 `/dev/lcd0`、`/dev/lcd1`：视频信息、`PUTAREA`/`PUTRUN`、电源和旋转 ioctl；两屏各有独立互斥锁和 512 字节发送缓冲，可并发刷新，左屏位操作整屏约 1.1 秒，适合低速界面，右屏 SPI1（默认 13 MHz）整屏约 51 毫秒，摄像头预览可直接写入原始 RGB565 帧；两屏共用 3.3 V 电源与背光；驱动暂不支持 `getrun` 回读、异步刷新和 VSYNC。
 
 ## 屏幕选用建议
@@ -105,7 +106,7 @@ out="${out:-cmake_out/r1_cam}"
 
 ## 双屏摄像头界面
 
-`camui` 配置同时启用摄像头、PSRAM、I-Cache 和 LVGL，新增 `app/camui`：左屏 `/dev/lcd0` 用 LVGL 每秒显示预览帧率，右屏 `/dev/lcd1` 由摄像头预览直接刷新 160×160 画面。摄像头驱动新增 `bk7258_camera_preview_run()` 帧回调接口，供应用线程统计已显示帧数；退出时停止采集并释放 PSRAM 双缓冲。
+`camui` 配置同时启用摄像头、PSRAM、I-Cache 和 LVGL，新增 `app/camui`：左屏 `/dev/lcd0` 用 LVGL 每秒显示预览帧率，右屏 `/dev/lcd1` 由摄像头预览直接刷新 160×160 画面。摄像头驱动新增 `bk7258_camera_preview_run()` 帧回调接口，供应用线程统计已显示帧数；板级 `bk7258_keys.c` 以 20 ms 轮询和消抖读取 R1 按键 S1=P13、S2=P12、S3=P8（低电平有效）；退出时停止采集并释放 PSRAM 双缓冲。
 
 ```bash
 set -e
@@ -113,7 +114,7 @@ out="${out:-cmake_out/r1_camui}"
 ./build.sh openvela_BK7258_lab/board/bk7258_devkit/configs/bk7258-devkit/camui --cmake -b "$out" -j3
 ```
 
-启动后在原厂串口运行 `cpu1 camui [seconds]`（默认 10 秒，0 表示持续运行）。实测 10 秒 129 帧（12.7 fps），连续第二次 8 秒 102 帧（12.6 fps）；退出后 `free` 显示 PSRAM 仅 392 B 堆元数据、Umem 占用 20448 B，记录见 [evidence/camui-stage1/](../../evidence/camui-stage1/console.txt)。
+启动后在原厂串口运行 `cpu1 camui [seconds]`（不带参数或 0 持续运行，正数运行指定秒数）。运行中短按 S1 暂停（右屏清黑、左屏显示 `00.0`），再按恢复预览，短按 S3 退出，S2 为电源键不处理。不带参数经 S1 暂停/恢复后由 S3 退出、以及定时 5 秒 62 帧（12.0 fps）的实测记录见 [evidence/camui-keys/](../../evidence/camui-keys/console.txt)；10 秒 129 帧（12.7 fps）与连续运行记录见 [evidence/camui-stage1/](../../evidence/camui-stage1/console.txt)，退出后 PSRAM 仅 392 B 堆元数据、Umem 占用 20448 B。
 
 ## 打包和烧录
 

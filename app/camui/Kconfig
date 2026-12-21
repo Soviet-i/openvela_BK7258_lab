@@ -17,7 +17,7 @@ config EXAMPLES_CAMUI_STACKSIZE
 	default 16384
 
 config EXAMPLES_CAMUI_DURATION
-	int "Default run duration in seconds (0 runs until killed)"
-	default 10
+	int "Default run duration in seconds (0 runs until S3)"
+	default 0
 
 endif # EXAMPLES_CAMUI

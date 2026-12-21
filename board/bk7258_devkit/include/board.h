@@ -62,6 +62,12 @@
 #define BK7258_BOARD_GREEN_LED_PIN   41
 #define BK7258_BOARD_LED_ACTIVE_HIGH 1
 
+/* R1 onboard keys, active low with pull-up.  S2 is the power key. */
+
+#define BK7258_BOARD_KEY_S1_PIN     13
+#define BK7258_BOARD_KEY_S2_PIN     12
+#define BK7258_BOARD_KEY_S3_PIN      8
+
 /* GC9D01 160x160 LCDs on the R1 board.  LDO33_EN (P52) gates the
  * shared 3.3 V LCD rail, and P25 controls the shared backlight.
  * The left panel is bit-banged on P22/P24; the right panel uses
