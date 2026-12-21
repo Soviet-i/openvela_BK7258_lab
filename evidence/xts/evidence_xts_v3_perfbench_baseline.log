@@ -1,0 +1,48 @@
+=== BASELINE perfbench 补测 ===
+=== 固件: nuttx_xts_v3.bin (xts 精简配置 + 4 项修复), 与 evidence_xts_results_v3.log 同固件同配置 ===
+=== 配置: CONFIG_DEBUG_NOOPT=1 -> 编译命令无 -O 标志 (GCC 默认 -O0), 未设 CONFIG_ARMV8M_ICACHE ===
+=== 方法: cpu1 perfbench, 与 evidence_xts_opt_perfbench.log 同方法同串口, 可逐行交叉复核 ===
+=== copy sram_to_sram 基线带宽: 0.421 MB/s (同配置真实基线; 非第 1 轮全开配置误引用的 0.418) ===
+
+cpu1 perfbench
+
+$p
+$erfbench 
+PERF,clock,min_read_step,5268,cycles,reads=256
+PERF,clock,busy_reference,99828,us,systick_window_us=100000
+PERF,boot,ap_to_prompt,113.515,ms,systick_start_to_first_prompt_tx
+PERF,sched,wake_mean,259.703,us,workers=1;n=128
+PERF,sched,wake_p99,264,us,workers=1;n=128
+PERF,sched,wake_max,341,us,workers=1;n=128
+PERF,sched,period_late_mean,7320.414,us,workers=1;n=128
+PERF,sched,period_late_p99,7474,us,workers=1;n=128
+PERF,sched,period_late_max,7499,us,workers=1;n=128
+PERF,sched,wake_mean,427.332,us,workers=2;n=256
+PERF,sched,wake_p99,501,us,workers=2;n=256
+PERF,sched,wake_max,541,us,workers=2;n=256
+PERF,sched,period_late_mean,8832.976,us,workers=2;n=128
+PERF,sched,period_late_p99,9021,us,workers=2;n=128
+PERF,sched,period_late_max,9073,us,workers=2;n=128
+PERF,sched,wake_mean,715.486,us,workers=4;n=512
+PERF,sched,wake_p99,929,us,workers=4;n=512
+PERF,sched,wake_max,975,us,workers=4;n=512
+PERF,sched,period_late_mean,7318.046,us,workers=4;n=128
+PERF,sched,period_late_p99,7321,us,workers=4;n=128
+PERF,sched,period_late_max,7443,us,workers=4;n=128
+PERF,sched,wake_mean,1270.110,us,workers=8;n=1024
+PERF,sched,wake_p99,1506,us,workers=8;n=1024
+PERF,sched,wake_max,1679,us,workers=8;n=1024
+PERF,sched,period_late_mean,8829.140,us,workers=8;n=128
+PERF,sched,period_late_p99,8972,us,workers=8;n=128
+PERF,sched,period_late_max,8981,us,workers=8;n=128
+(35773462):Device is charging...
+app_evt:W(35773462):APP_EVT_CHARGING
+(35773464):Supply voltage: 4371 mV
+PERF,copy,bandwidth,0.421,MB/s,sram_to_sram;bytes=4096;copies=4096
+PERF,copy,tested,0,bool,sram_to_psram;unverified
+PERF,copy,tested,0,bool,psram_to_psram;unverified
+PERF,mem,max_free,24376,B,t_ms=0;phase=start
+(35833466):Device is charging...
+app_evt:W(35833466):APP_EVT_CHARGING
+(35833468):Supply voltage: 4370 mV
+PERF,mem,max_free,12072,B,t_ms=60410;phase=loaded

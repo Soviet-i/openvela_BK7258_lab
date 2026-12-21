@@ -1,0 +1,1921 @@
+=== xTS 必测用例执行记录 ===
+
+
+##### CMD: cpu1 ostest (timeout=240s, returned_nsh=YES) #####
+cpu1 ostest
+
+$o
+$stest 
+stdio_test: write fd=1
+stdio_test: Standard I/O Check: printf
+stdio_test: write fd=2
+stdio_test: Standard I/O Check: fprintf to stderr
+ostest_main: putenv(Variable1=BadValue3)
+ostest_main: setenv(Variable1, GoodValue1, TRUE)
+ostest_main: setenv(Variable2, BadValue1, FALSE)
+ostest_main: setenv(Variable2, GoodValue2, TRUE)
+ostest_main: setenv(Variable3, GoodValue3, FALSE)
+ostest_main: setenv(Variable3, BadValue2, FALSE)
+show_variable: Variable=Variable1 has value=GoodValue1
+show_variable: Variable=Variable2 has value=GoodValue2
+show_variable: Variable=Variable3 has value=GoodValue3
+ostest_main: Started user_main at PID=11
+
+user_main: Begin argument test
+user_main: Started with argc=5
+user_main: argv[0]="ostest"
+user_main: argv[1]="Arg1"
+user_main: argv[2]="Arg2"
+user_main: argv[3]="Arg3"
+user_main: argv[4]="Arg4"
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10100    10100
+ordblks         3        3
+mxordblk     6b80     6b80
+uordblks     94b8     94b8
+fordblks     6c48     6c48
+
+user_main: getopt() test
+getopt():  Simple test
+getopt():  Invalid argument
+getopt():  Missing optional argument
+getopt_long():  Simple test
+getopt_long():  No short options
+getopt_long():  Argument for --option=argument
+getopt_long():  Invalid long option
+getopt_long():  Mixed long and short options
+getopt_long():  Invalid short option
+getopt_long():  Missing optional arguments
+getopt_long_only():  Mixed long and short options
+getopt_long_only():  Single hyphen long options
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10100    10100
+ordblks         3        3
+mxordblk     6b80     6b80
+uordblks     94b8     94b8
+fordblks     6c48     6c48
+
+user_main: libc tests
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10100    10100
+ordblks         3        3
+mxordblk     6b80     6b80
+uordblks     94b8     94b8
+fordblks     6c48     6c48
+show_variable: Variable=Variable1 has value=GoodValue1
+show_variable: Variable=Variable2 has value=GoodValue2
+show_variable: Variable=Variable3 has value=GoodValue3
+show_variable: Variable=Variable1 has no value
+show_variable: Variable=Variable2 has value=GoodValue2
+show_variable: Variable=Variable3 has value=GoodValue3
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10100    10100
+ordblks         3        4
+mxordblk     6b80     6b80
+uordblks     94b8     9498
+fordblks     6c48     6c68
+show_variable: Variable=Variable1 has no value
+show_variable: Variable=Variable2 has no value
+show_variable: Variable=Variable3 has no value
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10100    10100
+ordblks         4        3
+mxordblk     6b80     6b80
+uordblks     9498     9420
+fordblks     6c68     6ce0
+tls: Successfully set 0
+tls: Successfully set ffffffff
+tls: Successfully set 55555555
+tls: Successfully set aaaaaaaa
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10100    10100
+ordblks         3        3
+mxordblk     6b80     6b80
+uordblks     9420     9420
+fordblks     6ce0     6ce0
+
+user_main: setvbuf test
+setvbuf_test: Test NO buffering
+setvbuf_test: Using NO buffering
+setvbuf_test: Test default FULL buffering
+setvbuf_test: Using default FULL buffering
+setvbuf_test: Test FULL buffering, buffer size 64
+setvbuf_test: Using FULL buffering, buffer size 64
+setvbuf_test: Test FULL buffering, pre-allocated buffer
+setvbuf_test: Using FULL buffering, pre-allocated buffer
+setvbuf_test: Test LINE buffering, buffer size 64
+setvbuf_test: Using LINE buffering, buffer size 64
+setvbuf_test: Test FULL buffering, pre-allocated buffer
+setvbuf_test: Using FULL buffering, pre-allocated buffer
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10100    10100
+ordblks         3        3
+mxordblk     6b80     6b80
+uordblks     9420     9420
+fordblks     6ce0     6ce0
+
+user_main: /dev/null test
+dev_null: Read 0 bytes from /dev/null
+dev_null: Wrote 1024 bytes to /dev/null
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10100    10100
+ordblks         3        3
+mxordblk     6b80     6b80
+uordblks     9420     9420
+fordblks     6ce0     6ce0
+
+user_main: FPU test
+Starting task FPU#1
+fpu_test: Started task FPU#1 at PID=12
+FPU#1: pass 1
+Starting task FPU#2
+fpu_test: Started task FPU#2 at PID=13
+FPU#2: pass 1
+FPU#1: pass 2
+FPU#2: pass 2
+FPU#1: pass 3
+FPU#2: pass 3
+FPU#1: pass 4
+FPU#2: pass 4
+FPU#1: pass 5
+FPU#2: pass 5
+FPU#1: pass 6
+FPU#2: pass 6
+FPU#1: pass 7
+FPU#2: pass 7
+FPU#1: pass 8
+FPU#2: pass 8
+FPU#1: pass 9
+FPU#2: pass 9
+FPU#1: pass 10
+FPU#2: pass 10
+FPU#1: pass 11
+FPU#2: pass 11
+FPU#1: pass 12
+FPU#2: pass 12
+FPU#1: pass 13
+FPU#2: pass 13
+FPU#1: pass 14
+FPU#2: pass 14
+FPU#1: pass 15
+FPU#2: pass 15
+FPU#1: pass 16
+FPU#2: pass 16
+FPU#1: Succeeded
+FPU#2: Succeeded
+fpu_test: Returning
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10100    10100
+ordblks         3        3
+mxordblk     6b80     6b80
+uordblks     9420     9420
+fordblks     6ce0     6ce0
+
+user_main: task_restart test
+
+Test task_restart()
+restart_main: setenv(VarName, VarValue, TRUE)
+restart_main: Started restart_main at PID=14
+restart_main: Started with argc=4
+restart_main: argv[0]="ostest"
+restart_main: argv[1]="This is argument 1"
+restart_main: argv[2]="Argument 2 here"
+restart_main: argv[3]="Lastly, the 3rd argument"
+restart_main: Variable=VarName has value=VarValue
+restart_main: Started with argc=4
+restart_main: argv[0]="ostest"
+restart_main: argv[1]="This is argument 1"
+restart_main: argv[2]="Argument 2 here"
+restart_main: argv[3]="Lastly, the 3rd argument"
+restart_main: Variable=VarName has value=VarValue
+restart_main: Started restart_main at PID=14
+restart_main: Started with argc=4
+restart_main: argv[0]="ostest"
+restart_main: argv[1]="This is argument 1"
+restart_main: argv[2]="Argument 2 here"
+restart_main: argv[3]="Lastly, the 3rd argument"
+restart_main: Variable=VarName has value=VarValue
+restart_main: Exiting
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10100    10100
+ordblks         3        3
+mxordblk     6b80     6b80
+uordblks     9420     9458
+fordblks     6ce0     6ca8
+
+user_main: waitpid test
+
+Test waitpid()
+waitpid_start_child: Started waitpid_main at PID=15
+waitpid_start_child: Started waitpid_main at PID=22
+waitpid_start_child: ERROR Failed to start waitpid_main
+dump_assert_info: Current Version: NuttX  0.0.0 ebd2bba167-dirty Dec 19 2026 09:59:31 arm
+dump_assert_info: Assertion failed : at file: :0 task: ostest process: ostest 0x23112f9
+up_dump_register: R0: 2805a050 R1: 00000000 R2: 00000000  R3: 00000000
+up_dump_register: R4: 00000000 R5: 28061390 R6: 00000000  R7: 00000000
+up_dump_register: R8: 00000000 R9: 00000000 R10: 00000000 R11: 2806ca98
+up_dump_register: R12: 00000000 SP: 28059a30 LR: 022bb845  PC: 022bb845
+up_dump_register: xPSR: 6000000b BASEPRI: 00000000 CONTROL: 00000000
+up_dump_register: EXC_RETURN: 00000000
+dump_stackinfo: IRQ Stack:
+dump_stackinfo:   base: 0x280592d8
+dump_stackinfo:   size: 00002048
+dump_stackinfo:     sp: 0x28059a30
+stack_dump:  28059a10: 28061300 02343354 00000000 022d5f97 02343354 28066178 00000000 022bb8d1
+stack_dump:  28059a30: 2805a050 00002878 2805a050 00000000 00000000 00000000 28066178 2805a050
+stack_dump:  28059a50: 00000000 00000000 00000000 00002878 28066178 00014b6f 00002878 022b3a17
+stack_dump:  28059a70: 00000000 28059a90 00000000 00000000 2806ca98 0000000b 00000000 28066178
+stack_dump:  28059a90: 00000004 2806ca98 280613ac 022bb021 2806ca98 0000000b 00000000 0000000b
+stack_dump:  28059ab0: 00000000 022b39b(130618):Device is charging...
+app_evt:W(130618):APP_EVT_CHARGING
+(130620):Supply voltage: 4437 mV
+d 280584b4 022b270d 2806ca98 0000000b 28066178 28059d58
+stack_dump:  28059ad0: 00000000 022b25e1 00000000 00000000 00000000 00000000 00000000 00000000
+dump_stackinfo: User Stack:
+dump_stackinfo:   base: 0x2806acd8
+dump_stackinfo:   size: 00008096
+dump_stackinfo:     sp: 0x2806cb70
+stack_dump:  2806cb50: 00000000 00000000 00000000 00000000 00000000 00000000 00000000 022de053
+stack_dump:  2806cb70: 02314de5 0a000000 00000000 00000000 00000000 00000000 00000002 02314e55
+stack_dump:  2806cb90: 00000000 0000000f ffffffff 00000002 2806651c 02314f9f 2806cbcf 022b7f47
+stack_dump:  2806cbb0: 00000001 2806651c 00010100 022dfcb7 0000002e 0234a908 00009458 0a006ca8
+stack_dump:  2806cbd0: 00000000 00000018 2806651c 00000019 28061390 023114df 00010100 00000003
+stack_dump:  2806cbf0: 00000031 00006b80 000094b8 00006c48 000096d0 00000000 2806aca0 00000005
+stack_dump:  2806cc10: 00000000 00000000 00000000 00000000 00000004 00000000 00000000 00000005
+stack_dump:  2806cc30: 00000000 00000000 00000000 022df703 00000000 2806aca0 00000005 023112f9
+stack_dump:  2806cc50: 00000000 022be0e5 2806aca0 023112f9 00000000 28066178 00000005 00000001
+stack_dump:  2806cc70: 00040000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+waitpid_main: PID 15 Started
+waitpid_main: PID 22 Started
+ostest_main: Exiting with status 256
+nsh> [Kwaitpid_main: PID 15 exitting with result=14
+waitpid_main: PID 22 exitting with result=14
+
+
+##### CMD: cpu1 cmocka_mm_test (timeout=120s, returned_nsh=YES) #####
+cpu1 cmocka_mm_test
+
+$
+$cmocka_mm_test 
+[==========] nuttx_mm_test_suites: Running 8 test(s).
+[ RUN      ] test_nuttx_mm01
+[       OK ] test_nuttx_mm01
+[ RUN      ] test_nuttx_mm02
+[       OK ] test_nuttx_mm02
+[ RUN      ] test_nuttx_mm03
+[       OK ] test_nuttx_mm03
+[ RUN      ] test_nuttx_mm04
+[       OK ] test_nuttx_mm04
+[ RUN      ] test_nuttx_mm05
+[       OK ] test_nuttx_mm05
+[ RUN      ] test_nuttx_mm06
+[       OK ] test_nuttx_mm06
+[ RUN      ] test_nuttx_mm07
+SET memsize to:192
+SET memsize to:48
+SET memsize to:48
+SET memsize to:48
+TEST END because of the mem_info.mxordblk is:120
+[       OK ] test_nuttx_mm07
+[ RUN      ] test_nuttx_mm08
+[       OK ] test_nuttx_mm08
+[==========] nuttx_mm_test_suites: 8 test(s) run.
+[  PASSED  ] 8 test(s).
+nsh> [K
+
+##### CMD: cpu1 cmocka_sched_test (timeout=120s, returned_nsh=YES) #####
+cpu1 cmocka_sched_test
+
+$
+$cmocka_sched_test 
+[==========] nuttx_sched_test_suites: Running 16 test(s).
+[ RUN      ] test_nuttx_sched_pthread01
+[       OK ] test_nuttx_sched_pthread01
+[ RUN      ] test_nuttx_sched_pthread02
+[       OK ] test_nuttx_sched_pthread02
+[ RUN      ] test_nuttx_sched_pthread03
+[       OK ] test_nuttx_sched_pthread03
+[ RUN      ] test_nuttx_sched_pthread04
+[       OK ] test_nuttx_sched_pthread04
+[ RUN      ] test_nuttx_sched_pthread05
+[       OK ] test_nuttx_sched_pthread05
+[ RUN      ] test_nuttx_sched_pthread06
+[       OK ] test_nuttx_sched_pthread06
+[ RUN      ] test_nuttx_sched_pthread07
+[       OK ] test_nuttx_sched_pthread07
+[ RUN      ] test_nuttx_sched_pthread08
+[       OK ] test_nuttx_sched_pthread08
+[ RUN      ] test_nuttx_sched_pthread09
+[  ERROR   ] --- 12 != 0
+[   LINE   ] --- ../../apps/testing/testsuites/kernel/sched/cases/api_pthread_test_009.c:94: error: Failure!
+[  FAILED  ] test_nuttx_sched_pthread09
+[ RUN      ] test_nuttx_sched_task01
+[  ERROR   ] --- pid > 0
+[   LINE   ] --- ../../apps/testing/testsuites/kernel/sched/cases/api_task_test_001.c:79: error: Failure!
+[  FAILED  ] test_nuttx_sched_task01
+[ RUN      ] test_nuttx_sched_task02
+[  ERROR   ] --- pid > 0
+[   LINE   ] --- ../../apps/testing/testsuites/kernel/sched/cases/api_task_test_002.c:81: error: Failure!
+[  FAILED  ] test_nuttx_sched_task02
+[ RUN      ] test_nuttx_sched_task03
+[       OK ] test_nuttx_sched_task03
+[ RUN      ] test_nuttx_sched_task04
+[test_nuttx_sched_task04]:scheduling policy is RR!
+[       OK ] test_nuttx_sched_task04
+[ RUN      ] test_nuttx_sched_task05
+[       OK ] test_nuttx_sched_task05
+[ RUN      ] test_nuttx_sched_task06
+[       OK ] test_nuttx_sched_task06
+[ RUN      ] test_nuttx_sched_task07
+[       OK ] test_nuttx_sched_task07
+[==========] nuttx_sched_test_suites: 16 test(s) run.
+[  PASSED  ] 13 test(s).
+[  FAILED  ] nuttx_sched_test_suites: 3 test(s), listed below:
+[  FAILED  ] test_nuttx_sched_pthread09
+[  FAILED  ] test_nuttx_sched_task01
+[  FAILED  ] test_nuttx_sched_task02
+
+ 3 FAILED TEST(S)
+nsh> [K
+
+##### CMD: cpu1 cmocka_syscall_test (timeout=120s, returned_nsh=YES) #####
+cpu1 cmocka_syscall_test
+
+$c
+$mocka_syscall_test 
+[==========] nuttx_syscall_test_suites: Running 83 test(s).
+[ RUN      ] test_nuttx_syscall_chdir01
+ERROR: Failed to switch the mount dir
+nsh> [K
+
+##### CMD: cpu1 mm (timeout=90s, returned_nsh=YES) #####
+cpu1 mm
+
+$
+$mm 
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 26920
+       Total non-inuse space             = 38872
+(0)Allocating 5024 bytes
+(0)Memory allocated at 0x28069c78
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 31936
+       Total non-inuse space             = 33856
+(1)Allocating 124336 bytes
+(1)The allocated memory exceeds the threshold, skipping
+(2)Allocating 5704 bytes
+(2)Memory allocated at 0x2806b010
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 37632
+       Total non-inuse space             = 28160
+(3)Allocating 80 bytes
+(3)Memory allocated at 0x28065b50
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 37712
+       Total non-inuse space             = 28080
+(4)Allocating 2760 bytes
+(4)Memory allocated at 0x2806d6e0
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 22112
+       Total allocated space             = 40464
+       Total non-inuse space             = 25328
+(5)Allocating 16 bytes
+(5)Memory allocated at 0x28065ba0
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 22112
+       Total allocated space             = 40480
+       Total non-inuse space             = 25312
+(6)Allocating 616 bytes
+(6)Memory allocated at 0x28066118
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 22112
+       Total allocated space             = 41088
+       Total non-inuse space             = 24704
+(7)Allocating 40 bytes
+(7)Memory allocated at 0x28065bb0
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 22112
+       Total allocated space             = 41120
+       Total non-inuse space             = 24672
+(8)Allocating 1544 bytes
+(8)Memory allocated at 0x2806c650
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 22112
+       Total allocated space             = 42664
+       Total non-inuse space             = 23128
+(9)Allocating 976 bytes
+(9)Memory allocated at 0x2806e1a0
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 21144
+       Total allocated space             = 43632
+       Total non-inuse space             = 22160
+(10)Allocating 69192 bytes
+(10)The allocated memory exceeds the threshold, skipping
+(11)Allocating 912 bytes
+(11)Memory allocated at 0x28066378
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 21144
+       Total allocated space             = 44544
+       Total non-inuse space             = 21248
+(12)Allocating 6760 bytes
+(12)Memory allocated at 0x2806e568
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 14384
+       Total allocated space             = 51304
+       Total non-inuse space             = 14488
+(13)Allocating 1656 bytes
+(13)Memory allocated at 0x2806ffd0
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 12728
+       Total allocated space             = 52960
+       Total non-inuse space             = 12832
+(14)Allocating 1032 bytes
+(14)Memory allocated at 0x28070648
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 11696
+       Total allocated space             = 53992
+       Total non-inuse space             = 11800
+(15)Allocating 16 bytes
+(15)Memory allocated at 0x2806cc58
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 11696
+       Total allocated space             = 54008
+       Total non-inuse space             = 11784
+(16)Allocating 208 bytes
+(16)Memory allocated at 0x28070a50
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 11496
+       Total allocated space             = 54208
+       Total non-inuse space             = 11584
+(17)Allocating 488 bytes
+(17)Memory allocated at 0x28070b18
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 11008
+       Total allocated space             = 54696
+       Total non-inuse space             = 11096
+(18)Allocating 2024 bytes
+(18)Memory allocated at 0x28070d00
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 8992
+       Total allocated space             = 56712
+       Total non-inuse space             = 9080
+(19)Allocating 2600 bytes
+(19)Memory allocated at 0x280714e0
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 6392
+       Total allocated space             = 59312
+       Total non-inuse space             = 6480
+(20)Allocating 232 bytes
+(20)Memory allocated at 0x28071f08
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 6160
+       Total allocated space             = 59544
+       Total non-inuse space             = 6248
+(21)Allocating 984 bytes
+(21)Memory allocated at 0x28071ff0
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 5184
+       Total allocated space             = 60520
+       Total non-inuse space             = 5272
+(22)Allocating 80 bytes
+(22)Memory allocated at 0x280723c0
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 5112
+       Total allocated space             = 60592
+       Total non-inuse space             = 5200
+(23)Allocating 864 bytes
+(23)Memory allocated at 0x28072408
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 4256
+       Total allocated space             = 61448
+       Total non-inuse space             = 4344
+(24)Allocating 10264 bytes
+(24)The allocated memory exceeds the threshold, skipping
+(25)Allocating 24 bytes
+(25)Memory allocated at 0x2806cc68
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 3
+       Largest non-inuse chunk           = 4256
+       Total allocated space             = 61464
+       Total non-inuse space             = 4328
+(26)Allocating 656 bytes
+(26)Memory allocated at 0x28072760
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 3
+       Largest non-inuse chunk           = 3600
+       Total allocated space             = 62120
+       Total non-inuse space             = 3672
+(27)Allocating 9944 bytes
+(27)The allocated memory exceeds the threshold, skipping
+(28)Allocating 4744 bytes
+(28)The allocated memory exceeds the threshold, skipping
+(29)Allocating 784 bytes
+(29)Memory allocated at 0x280729f0
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 3
+       Largest non-inuse chunk           = 2816
+       Total allocated space             = 62904
+       Total non-inuse space             = 2888
+(30)Allocating 120 bytes
+(30)Memory allocated at 0x28072d00
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 3
+       Largest non-inuse chunk           = 2696
+       Total allocated space             = 63024
+       Total non-inuse space             = 2768
+(31)Allocating 81656 bytes
+(31)The allocated memory exceeds the threshold, skipping
+(0)Re-allocating at 0x2806e1a0 from 962 to 963 bytes
+(0)Memory re-allocated at 0x2806e1a0
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 3
+       Largest non-inuse chunk           = 2696
+       Total allocated space             = 63024
+       Total non-inuse space             = 2768
+(1)The reallocs memory exceeds the threshold, skipping
+(2)Re-allocating at 0x280723c0 from 68 to 592 bytes
+(2)Memory re-allocated at 0x28072d78
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 2096
+       Total allocated space             = 63552
+       Total non-inuse space             = 2240
+(3)The reallocs memory exceeds the threshold, skipping
+(4)Re-allocating at 0x28071ff0 from 969 to 812 bytes
+(4)Memory re-allocated at 0x28071ff0
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 2096
+       Total allocated space             = 63392
+       Total non-inuse space             = 2400
+(5)Re-allocating at 0 from 124321 to 6 bytes
+(5)Memory re-allocated at 0x28065bd0
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 2096
+       Total allocated space             = 63408
+       Total non-inuse space             = 2384
+(6)The reallocs memory exceeds the threshold, skipping
+(7)Re-allocating at 0 from 10254 to 511 bytes
+(7)Memory re-allocated at 0x28072fd0
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 1576
+       Total allocated space             = 63928
+       Total non-inuse space             = 1864
+(8)The reallocs memory exceeds the threshold, skipping
+(9)Re-allocating at 0x28066118 from 601 to 42 bytes
+(9)Memory re-allocated at 0x28066118
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 5
+       Largest non-inuse chunk           = 1576
+       Total allocated space             = 63368
+       Total non-inuse space             = 2424
+(10)Re-allocating at 0x28070648 from 1024 to 18 bytes
+(10)Memory re-allocated at 0x28070648
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 6
+       Largest non-inuse chunk           = 1576
+       Total allocated space             = 62360
+       Total non-inuse space             = 3432
+(11)The reallocs memory exceeds the threshold, skipping
+(12)Re-allocating at 0x280714e0 from 2590 to 1666 bytes
+(12)Memory re-allocated at 0x280714e0
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 7
+       Largest non-inuse chunk           = 1576
+       Total allocated space             = 61432
+       Total non-inuse space             = 4360
+(13)The reallocs memory exceeds the threshold, skipping
+(14)The reallocs memory exceeds the threshold, skipping
+(15)The reallocs memory exceeds the threshold, skipping
+(16)The reallocs memory exceeds the threshold, skipping
+(17)The reallocs memory exceeds the threshold, skipping
+(18)Re-allocating at 0x2806ffd0 from 1646 to 221 bytes
+(18)Memory re-allocated at 0x2806ffd0
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 8
+       Largest non-inuse chunk           = 1576
+       Total allocated space             = 60008
+       Total non-inuse space             = 5784
+(19)Re-allocating at 0x28065b50 from 70 to 416 bytes
+(19)Memory re-allocated at 0x28066148
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 9
+       Largest non-inuse chunk           = 1576
+       Total allocated space             = 60352
+       Total non-inuse space             = 5440
+(20)The reallocs memory exceeds the threshold, skipping
+(21)Re-allocating at 0x28065ba0 from 7 to 4 bytes
+(21)Memory re-allocated at 0x28065ba0
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 9
+       Largest non-inuse chunk           = 1576
+       Total allocated space             = 60352
+       Total non-inuse space             = 5440
+(22)Re-allocating at 0x2806b010 from 5692 to 123 bytes
+(22)Memory re-allocated at 0x2806b010
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 10
+       Largest non-inuse chunk           = 5568
+       Total allocated space             = 54784
+       Total non-inuse space             = 11008
+(23)The reallocs memory exceeds the threshold, skipping
+(24)Re-allocating at 0x2806d6e0 from 2746 to 1990 bytes
+(24)Memory re-allocated at 0x2806d6e0
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 11
+       Largest non-inuse chunk           = 5568
+       Total allocated space             = 54032
+       Total non-inuse space             = 11760
+(25)Re-allocating at 0x28066378 from 901 to 28 bytes
+(25)Memory re-allocated at 0x28066378
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 11
+       Largest non-inuse chunk           = 5568
+       Total allocated space             = 53152
+       Total non-inuse space             = 12640
+(26)Re-allocating at 0x28070d00 from 2011 to 229 bytes
+(26)Memory re-allocated at 0x28070d00
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 12
+       Largest non-inuse chunk           = 5568
+       Total allocated space             = 51376
+       Total non-inuse space             = 14416
+(27)Re-allocating at 0x280729f0 from 776 to 4088 bytes
+(27)Memory re-allocated at 0x2806b090
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 13
+       Largest non-inuse chunk           = 1776
+       Total allocated space             = 54688
+       Total non-inuse space             = 11104
+(28)The reallocs memory exceeds the threshold, skipping
+(29)Re-allocating at 0x2806c650 from 1536 to 168 bytes
+(29)Memory re-allocated at 0x2806c650
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 14
+       Largest non-inuse chunk           = 1776
+       Total allocated space             = 53320
+       Total non-inuse space             = 12472
+(30)Re-allocating at 0x2806e568 from 6750 to 11 bytes
+(30)Memory re-allocated at 0x2806e568
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 15
+       Largest non-inuse chunk           = 6744
+       Total allocated space             = 46576
+       Total non-inuse space             = 19216
+(31)Re-allocating at 0 from 9932 to 3723 bytes
+(31)Memory re-allocated at 0x2806e578
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 15
+       Largest non-inuse chunk           = 3016
+       Total allocated space             = 50304
+       Total non-inuse space             = 15488
+(0)Releasing memory at 0x28071f08 (size=9374 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 15
+       Largest non-inuse chunk           = 3016
+       Total allocated space             = 50072
+       Total non-inuse space             = 15720
+(1)Releasing memory at 0x28065bb0 (size=91255 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 16
+       Largest non-inuse chunk           = 3016
+       Total allocated space             = 50040
+       Total non-inuse space             = 15752
+(2)Releasing memory at 0x2806b010 (size=123 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 17
+       Largest non-inuse chunk           = 3016
+       Total allocated space             = 49912
+       Total non-inuse space             = 15880
+(3)Releasing memory at 0x28066378 (size=28 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 16
+       Largest non-inuse chunk           = 3016
+       Total allocated space             = 49880
+       Total non-inuse space             = 15912
+(4)Releasing memory at 0 (size=7830 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 16
+       Largest non-inuse chunk           = 3016
+       Total allocated space             = 49880
+       Total non-inuse space             = 15912
+(5)Releasing memory at 0 (size=4734 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 16
+       Largest non-inuse chunk           = 3016
+       Total allocated space             = 49880
+       Total non-inuse space             = 15912
+(6)Releasing memory at 0x28071ff0 (size=812 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 15
+       Largest non-inuse chunk           = 3016
+       Total allocated space             = 49064
+       Total non-inuse space             = 16728
+(7)Releasing memory at 0x28065bd0 (size=6 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 14
+       Largest non-inuse chunk           = 3016
+       Total allocated space             = 49048
+       Total non-inuse space             = 16744
+(8)Releasing memory at 0x28072d78 (size=592 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 15
+       Largest non-inuse chunk           = 3016
+       Total allocated space             = 48448
+       Total non-inuse space             = 17344
+(9)Releasing memory at 0x28070d00 (size=229 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 15
+       Largest non-inuse chunk           = 3016
+       Total allocated space             = 48208
+       Total non-inuse space             = 17584
+(10)Releasing memory at 0x28072fd0 (size=511 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 14
+       Largest non-inuse chunk           = 3016
+       Total allocated space             = 47688
+       Total non-inuse space             = 18104
+(11)Releasing memory at 0x28069c78 (size=9172 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 14
+       Largest non-inuse chunk           = 5144
+       Total allocated space             = 42672
+       Total non-inuse space             = 23120
+(12)Releasing memory at 0x2806ffd0 (size=221 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 13
+       Largest non-inuse chunk           = 5144
+       Total allocated space             = 42440
+       Total non-inuse space             = 23352
+(13)Releasing memory at 0x2806cc58 (size=1412 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 13
+       Largest non-inuse chunk           = 5144
+       Total allocated space             = 42424
+       Total non-inuse space             = 23368
+(14)Releasing memory at 0x28070a50 (size=30421 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 13
+       Largest non-inuse chunk           = 5144
+       Total allocated space             = 42224
+       Total non-inuse space             = 23568
+(15)Releasing memory at 0x2806cc68 (size=3088 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 13
+       Largest non-inuse chunk           = 5144
+       Total allocated space             = 42208
+       Total non-inuse space             = 23584
+(16)Releasing memory at 0x28065ba0 (size=4 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 12
+       Largest non-inuse chunk           = 5144
+       Total allocated space             = 42192
+       Total non-inuse space             = 23600
+(17)Releasing memory at 0x2806e568 (size=11 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 13
+       Largest non-inuse chunk           = 5144
+       Total allocated space             = 42176
+       Total non-inuse space             = 23616
+(18)Releasing memory at 0x28070b18 (size=4346 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 12
+       Largest non-inuse chunk           = 5144
+       Total allocated space             = 41688
+       Total non-inuse space             = 24104
+(19)Releasing memory at 0x2806c650 (size=168 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 11
+       Largest non-inuse chunk           = 5144
+       Total allocated space             = 41512
+       Total non-inuse space             = 24280
+(20)Releasing memory at 0x28070648 (size=18 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 10
+       Largest non-inuse chunk           = 8408
+       Total allocated space             = 41488
+       Total non-inuse space             = 24304
+(21)Releasing memory at 0x28066148 (size=416 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 10
+       Largest non-inuse chunk           = 8408
+       Total allocated space             = 41064
+       Total non-inuse space             = 24728
+(22)Releasing memory at 0x28066118 (size=42 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 10
+       Largest non-inuse chunk           = 8408
+       Total allocated space             = 41016
+       Total non-inuse space             = 24776
+(23)Releasing memory at 0x28072760 (size=59139 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 10
+       Largest non-inuse chunk           = 8408
+       Total allocated space             = 40360
+       Total non-inuse space             = 25432
+(24)Releasing memory at 0x2806d6e0 (size=1990 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 10
+       Largest non-inuse chunk           = 8408
+       Total allocated space             = 38360
+       Total non-inuse space             = 27432
+(25)Releasing memory at 0x28072408 (size=5040 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 9
+       Largest non-inuse chunk           = 8408
+       Total allocated space             = 37504
+       Total non-inuse space             = 28288
+(26)Releasing memory at 0x2806e1a0 (size=963 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 8
+       Largest non-inuse chunk           = 8408
+       Total allocated space             = 36536
+       Total non-inuse space             = 29256
+(27)Releasing memory at 0x280714e0 (size=1666 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 7
+       Largest non-inuse chunk           = 14584
+       Total allocated space             = 34864
+       Total non-inuse space             = 30928
+(28)Releasing memory at 0 (size=8663 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 7
+       Largest non-inuse chunk           = 14584
+       Total allocated space             = 34864
+       Total non-inuse space             = 30928
+(29)Releasing memory at 0x2806e578 (size=3723 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 6
+       Largest non-inuse chunk           = 22048
+       Total allocated space             = 31136
+       Total non-inuse space             = 34656
+(30)Releasing memory at 0x2806b090 (size=4088 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 5
+       Largest non-inuse chunk           = 22048
+       Total allocated space             = 27040
+       Total non-inuse space             = 38752
+(31)Releasing memory at 0x28072d00 (size=11666 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 26920
+       Total non-inuse space             = 38872
+(0)Allocating 962 bytes aligned to 0x00000080
+(0)Memory allocated at 0x28066180
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 5
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27888
+       Total non-inuse space             = 37904
+(1)Allocating 480 bytes aligned to 0x00000800
+(1)Memory allocated at 0x2806a000
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 6
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 28376
+       Total non-inuse space             = 37416
+(2)Allocating 68 bytes aligned to 0x00020000
+(2)The reallocs memory exceeds the threshold, skipping
+(3)Allocating 81647 bytes aligned to 0x00002000
+(3)The reallocs memory exceeds the threshold, skipping
+(4)Allocating 969 bytes aligned to 0x00000020
+(4)Memory allocated at 0x2806a200
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 7
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 29352
+       Total non-inuse space             = 36440
+(5)Allocating 124321 bytes aligned to 0x00008000
+(5)The reallocs memory exceeds the threshold, skipping
+(6)Allocating 194 bytes aligned to 0x00004000
+(6)The reallocs memory exceeds the threshold, skipping
+(7)Allocating 10254 bytes aligned to 0x00040000
+(7)The reallocs memory exceeds the threshold, skipping
+(8)Allocating 5011 bytes aligned to 0x00000200
+(8)Memory allocated at 0x2806a600
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 8
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 34368
+       Total non-inuse space             = 31424
+(9)Allocating 601 bytes aligned to 0x00001000
+(9)Memory allocated at 0x2806e000
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 9
+       Largest non-inuse chunk           = 21920
+       Total allocated space             = 34976
+       Total non-inuse space             = 30816
+(10)Allocating 1024 bytes aligned to 0x00010000
+(10)The reallocs memory exceeds the threshold, skipping
+(11)Allocating 4732 bytes aligned to 0x00000008
+(11)Memory allocated at 0x2806b998
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 9
+       Largest non-inuse chunk           = 21920
+       Total allocated space             = 39712
+       Total non-inuse space             = 26080
+(12)Allocating 2590 bytes aligned to 0x00000040
+(12)Memory allocated at 0x2806e280
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 10
+       Largest non-inuse chunk           = 19288
+       Total allocated space             = 42312
+       Total non-inuse space             = 23480
+(13)Allocating 852 bytes aligned to 0x00000400
+(13)Memory allocated at 0x2806f000
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 11
+       Largest non-inuse chunk           = 17576
+       Total allocated space             = 43168
+       Total non-inuse space             = 22624
+(14)Allocating 111 bytes aligned to 0x00000010
+(14)Memory allocated at 0x28065b50
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 11
+       Largest non-inuse chunk           = 17576
+       Total allocated space             = 43288
+       Total non-inuse space             = 22504
+(15)Allocating 646 bytes aligned to 0x00000004
+(15)Memory allocated at 0x2806eca8
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 11
+       Largest non-inuse chunk           = 17576
+       Total allocated space             = 43944
+       Total non-inuse space             = 21848
+(0)Allocating 3 bytes aligned to 0x00000080
+(0)Memory allocated at 0x28066580
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 12
+       Largest non-inuse chunk           = 17576
+       Total allocated space             = 43960
+       Total non-inuse space             = 21832
+(1)Allocating 28 bytes aligned to 0x00000800
+(1)Memory allocated at 0x2806f800
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 13
+       Largest non-inuse chunk           = 16352
+       Total allocated space             = 43992
+       Total non-inuse space             = 21800
+(2)Allocating 1646 bytes aligned to 0x00020000
+(2)The reallocs memory exceeds the threshold, skipping
+(3)Allocating 70 bytes aligned to 0x00002000
+(3)The reallocs memory exceeds the threshold, skipping
+(4)Allocating 222 bytes aligned to 0x00000020
+(4)Memory allocated at 0x280665a0
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 14
+       Largest non-inuse chunk           = 16352
+       Total allocated space             = 44224
+       Total non-inuse space             = 21568
+(5)Allocating 7 bytes aligned to 0x00008000
+(5)The reallocs memory exceeds the threshold, skipping
+(6)Allocating 5692 bytes aligned to 0x00004000
+(6)The reallocs memory exceeds the threshold, skipping
+(7)Allocating 69179 bytes aligned to 0x00040000
+(7)The reallocs memory exceeds the threshold, skipping
+(8)Allocating 2746 bytes aligned to 0x00000200
+(8)Memory allocated at 0x2806fa00
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 15
+       Largest non-inuse chunk           = 13120
+       Total allocated space             = 46976
+       Total non-inuse space             = 18816
+(9)Allocating 901 bytes aligned to 0x00001000
+(9)Memory allocated at 0x28071000
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 16
+       Largest non-inuse chunk           = 9328
+       Total allocated space             = 47888
+       Total non-inuse space             = 17904
+(10)Allocating 2011 bytes aligned to 0x00010000
+(10)The reallocs memory exceeds the threshold, skipping
+(11)Allocating 776 bytes aligned to 0x00000008
+(11)Memory allocated at 0x28069c78
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 16
+       Largest non-inuse chunk           = 9328
+       Total allocated space             = 48672
+       Total non-inuse space             = 17120
+(12)Allocating 12 bytes aligned to 0x00000040
+(12)Memory allocated at 0x280666c0
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 17
+       Largest non-inuse chunk           = 9328
+       Total allocated space             = 48688
+       Total non-inuse space             = 17104
+(13)Allocating 1536 bytes aligned to 0x00000400
+(13)Memory allocated at 0x28071400
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 18
+       Largest non-inuse chunk           = 7672
+       Total allocated space             = 50232
+       Total non-inuse space             = 15560
+(14)Allocating 6750 bytes aligned to 0x00000010
+(14)The reallocs memory exceeds the threshold, skipping
+(15)Allocating 9932 bytes aligned to 0x00000004
+(15)The reallocs memory exceeds the threshold, skipping
+(0)Releasing memory at 0x2806a600 (size=5011 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 18
+       Largest non-inuse chunk           = 7672
+       Total allocated space             = 45216
+       Total non-inuse space             = 20576
+(1)Releasing memory at 0 (size=124321 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 18
+       Largest non-inuse chunk           = 7672
+       Total allocated space             = 45216
+       Total non-inuse space             = 20576
+(2)Releasing memory at 0 (size=5692 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 18
+       Largest non-inuse chunk           = 7672
+       Total allocated space             = 45216
+       Total non-inuse space             = 20576
+(3)Releasing memory at 0 (size=70 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 18
+       Largest non-inuse chunk           = 7672
+       Total allocated space             = 45216
+       Total non-inuse space             = 20576
+(4)Releasing memory at 0x2806fa00 (size=2746 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 17
+       Largest non-inuse chunk           = 7672
+       Total allocated space             = 42464
+       Total non-inuse space             = 23328
+(5)Releasing memory at 0 (size=7 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 17
+       Largest non-inuse chunk           = 7672
+       Total allocated space             = 42464
+       Total non-inuse space             = 23328
+(6)Releasing memory at 0x2806e000 (size=601 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 16
+       Largest non-inuse chunk           = 7672
+       Total allocated space             = 41856
+       Total non-inuse space             = 23936
+(7)Releasing memory at 0x2806f800 (size=28 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 15
+       Largest non-inuse chunk           = 7672
+       Total allocated space             = 41824
+       Total non-inuse space             = 23968
+(8)Releasing memory at 0x28071400 (size=1536 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 14
+       Largest non-inuse chunk           = 9328
+       Total allocated space             = 40280
+       Total non-inuse space             = 25512
+(9)Releasing memory at 0x28066180 (size=962 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 13
+       Largest non-inuse chunk           = 9328
+       Total allocated space             = 39312
+       Total non-inuse space             = 26480
+(10)Releasing memory at 0 (size=69179 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 13
+       Largest non-inuse chunk           = 9328
+       Total allocated space             = 39312
+       Total non-inuse space             = 26480
+(11)Releasing memory at 0x28071000 (size=901 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 12
+       Largest non-inuse chunk           = 17576
+       Total allocated space             = 38400
+       Total non-inuse space             = 27392
+(12)Releasing memory at 0 (size=6750 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 12
+       Largest non-inuse chunk           = 17576
+       Total allocated space             = 38400
+       Total non-inuse space             = 27392
+(13)Releasing memory at 0 (size=1646 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 12
+       Largest non-inuse chunk           = 17576
+       Total allocated space             = 38400
+       Total non-inuse space             = 27392
+(14)Releasing memory at 0 (size=1024 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 12
+       Largest non-inuse chunk           = 17576
+       Total allocated space             = 38400
+       Total non-inuse space             = 27392
+(15)Releasing memory at 0x28066580 (size=3 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 11
+       Largest non-inuse chunk           = 17576
+       Total allocated space             = 38384
+       Total non-inuse space             = 27408
+(16)Releasing memory at 0 (size=194 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 11
+       Largest non-inuse chunk           = 17576
+       Total allocated space             = 38384
+       Total non-inuse space             = 27408
+(17)Releasing memory at 0x2806a000 (size=480 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 10
+       Largest non-inuse chunk           = 17576
+       Total allocated space             = 37896
+       Total non-inuse space             = 27896
+(18)Releasing memory at 0 (size=2011 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 10
+       Largest non-inuse chunk           = 17576
+       Total allocated space             = 37896
+       Total non-inuse space             = 27896
+(19)Releasing memory at 0x2806e280 (size=2590 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 10
+       Largest non-inuse chunk           = 17576
+       Total allocated space             = 35296
+       Total non-inuse space             = 30496
+(20)Releasing memory at 0x280665a0 (size=222 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 9
+       Largest non-inuse chunk           = 17576
+       Total allocated space             = 35064
+       Total non-inuse space             = 30728
+(21)Releasing memory at 0x2806a200 (size=969 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 8
+       Largest non-inuse chunk           = 17576
+       Total allocated space             = 34088
+       Total non-inuse space             = 31704
+(22)Releasing memory at 0 (size=68 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 8
+       Largest non-inuse chunk           = 17576
+       Total allocated space             = 34088
+       Total non-inuse space             = 31704
+(23)Releasing memory at 0x2806f000 (size=852 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 7
+       Largest non-inuse chunk           = 18632
+       Total allocated space             = 33232
+       Total non-inuse space             = 32560
+(24)Releasing memory at 0 (size=10254 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 7
+       Largest non-inuse chunk           = 18632
+       Total allocated space             = 33232
+       Total non-inuse space             = 32560
+(25)Releasing memory at 0x280666c0 (size=12 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 6
+       Largest non-inuse chunk           = 18632
+       Total allocated space             = 33216
+       Total non-inuse space             = 32576
+(26)Releasing memory at 0x2806eca8 (size=646 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 5
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 32560
+       Total non-inuse space             = 33232
+(27)Releasing memory at 0 (size=9932 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 5
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 32560
+       Total non-inuse space             = 33232
+(28)Releasing memory at 0x2806b998 (size=4732 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27824
+       Total non-inuse space             = 37968
+(29)Releasing memory at 0x28069c78 (size=776 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27040
+       Total non-inuse space             = 38752
+(30)Releasing memory at 0x28065b50 (size=111 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 26920
+       Total non-inuse space             = 38872
+(31)Releasing memory at 0 (size=81647 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 26920
+       Total non-inuse space             = 38872
+(0)Allocating 3 bytes aligned to 0x00000001
+(0)Memory allocated at 0x28065b50
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 26936
+       Total non-inuse space             = 38856
+(1)Allocating 20 bytes aligned to 0x00000002
+(1)Memory allocated at 0x28065b60
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 26960
+       Total non-inuse space             = 38832
+(2)Allocating 13 bytes aligned to 0x00000004
+(2)Memory allocated at 0x28065b78
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 26984
+       Total non-inuse space             = 38808
+(3)Allocating 24 bytes aligned to 0x00000008
+(3)Memory allocated at 0x28065b90
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27016
+       Total non-inuse space             = 38776
+(4)Allocating 31 bytes aligned to 0x00000010
+(4)Memory allocated at 0x28066130
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 5
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27056
+       Total non-inuse space             = 38736
+(5)Allocating 12 bytes aligned to 0x00000020
+(5)Memory allocated at 0x28066180
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 6
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27072
+       Total non-inuse space             = 38720
+(6)Allocating 28 bytes aligned to 0x00000040
+(6)Memory allocated at 0x280661c0
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 7
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27104
+       Total non-inuse space             = 38688
+(7)Allocating 5 bytes aligned to 0x00000080
+(7)Memory allocated at 0x28066200
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 8
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27120
+       Total non-inuse space             = 38672
+(8)Allocating 21 bytes aligned to 0x00000001
+(8)Memory allocated at 0x280661e0
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 7
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27152
+       Total non-inuse space             = 38640
+(9)Allocating 8 bytes aligned to 0x00000002
+(9)Memory allocated at 0x28066118
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 6
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27176
+       Total non-inuse space             = 38616
+(10)Allocating 1 bytes aligned to 0x00000004
+(10)Memory allocated at 0x28066158
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 6
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27192
+       Total non-inuse space             = 38600
+(11)Allocating 17 bytes aligned to 0x00000008
+(11)Memory allocated at 0x28066168
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 5
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27216
+       Total non-inuse space             = 38576
+(12)Allocating 29 bytes aligned to 0x00000010
+(12)Memory allocated at 0x28066210
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 5
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27256
+       Total non-inuse space             = 38536
+(13)Allocating 16 bytes aligned to 0x00000020
+(13)Memory allocated at 0x28066260
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 6
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27280
+       Total non-inuse space             = 38512
+(14)Allocating 6 bytes aligned to 0x00000040
+(14)Memory allocated at 0x280662c0
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 7
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27296
+       Total non-inuse space             = 38496
+(15)Allocating 25 bytes aligned to 0x00000080
+(15)Memory allocated at 0x28066300
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 8
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27328
+       Total non-inuse space             = 38464
+(0)Allocating 11 bytes aligned to 0x00000001
+(0)Memory allocated at 0x28066238
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 8
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27344
+       Total non-inuse space             = 38448
+(1)Allocating 18 bytes aligned to 0x00000002
+(1)Memory allocated at 0x28066248
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 7
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27368
+       Total non-inuse space             = 38424
+(2)Allocating 26 bytes aligned to 0x00000004
+(2)Memory allocated at 0x280662d0
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 7
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27400
+       Total non-inuse space             = 38392
+(3)Allocating 32 bytes aligned to 0x00000008
+(3)Memory allocated at 0x28066190
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 6
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27448
+       Total non-inuse space             = 38344
+(4)Allocating 9 bytes aligned to 0x00000010
+(4)Memory allocated at 0x28065bb0
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 6
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27464
+       Total non-inuse space             = 38328
+(5)Allocating 30 bytes aligned to 0x00000020
+(5)Memory allocated at 0x28066320
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 6
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27504
+       Total non-inuse space             = 38288
+(6)Allocating 4 bytes aligned to 0x00000040
+(6)Memory allocated at 0x28066380
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 7
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27520
+       Total non-inuse space             = 38272
+(7)Allocating 27 bytes aligned to 0x00000080
+(7)Memory allocated at 0x28066400
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 8
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27552
+       Total non-inuse space             = 38240
+(8)Allocating 10 bytes aligned to 0x00000001
+(8)Memory allocated at 0x280662f0
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 7
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27568
+       Total non-inuse space             = 38224
+(9)Allocating 19 bytes aligned to 0x00000002
+(9)Memory allocated at 0x28065bc0
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 7
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27592
+       Total non-inuse space             = 38200
+(10)Allocating 23 bytes aligned to 0x00000004
+(10)Memory allocated at 0x28066348
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 7
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27624
+       Total non-inuse space             = 38168
+(11)Allocating 14 bytes aligned to 0x00000008
+(11)Memory allocated at 0x28066368
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 6
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27648
+       Total non-inuse space             = 38144
+(12)Allocating 2 bytes aligned to 0x00000010
+(12)Memory allocated at 0x28066290
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 7
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27664
+       Total non-inuse space             = 38128
+(13)Allocating 22 bytes aligned to 0x00000020
+(13)Memory allocated at 0x280663a0
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 8
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27696
+       Total non-inuse space             = 38096
+(14)Allocating 15 bytes aligned to 0x00000040
+(14)Memory allocated at 0x28066440
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 9
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27720
+       Total non-inuse space             = 38072
+(15)Allocating 7 bytes aligned to 0x00000080
+(15)Memory allocated at 0x28066480
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 10
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27736
+       Total non-inuse space             = 38056
+(0)Releasing memory at 0x280661e0 (size=21 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 11
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27704
+       Total non-inuse space             = 38088
+(1)Releasing memory at 0x28066180 (size=12 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 12
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27688
+       Total non-inuse space             = 38104
+(2)Releasing memory at 0x28066380 (size=4 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 12
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27672
+       Total non-inuse space             = 38120
+(3)Releasing memory at 0x28066190 (size=32 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 12
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27624
+       Total non-inuse space             = 38168
+(4)Releasing memory at 0x280662f0 (size=10 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 13
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27608
+       Total non-inuse space             = 38184
+(5)Releasing memory at 0x28066320 (size=30 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 14
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27568
+       Total non-inuse space             = 38224
+(6)Releasing memory at 0x28066118 (size=8 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 15
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27544
+       Total non-inuse space             = 38248
+(7)Releasing memory at 0x28066248 (size=18 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 16
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27520
+       Total non-inuse space             = 38272
+(8)Releasing memory at 0x280663a0 (size=22 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 15
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27488
+       Total non-inuse space             = 38304
+(9)Releasing memory at 0x28065b50 (size=3 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 16
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27472
+       Total non-inuse space             = 38320
+(10)Releasing memory at 0x28066400 (size=27 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 15
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27440
+       Total non-inuse space             = 38352
+(11)Releasing memory at 0x28065bc0 (size=19 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 15
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27416
+       Total non-inuse space             = 38376
+(12)Releasing memory at 0x28066440 (size=15 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 14
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27392
+       Total non-inuse space             = 38400
+(13)Releasing memory at 0x280662d0 (size=26 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 14
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27360
+       Total non-inuse space             = 38432
+(14)Releasing memory at 0x28066158 (size=1 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 15
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27344
+       Total non-inuse space             = 38448
+(15)Releasing memory at 0x28066238 (size=11 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 15
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27328
+       Total non-inuse space             = 38464
+(16)Releasing memory at 0x280661c0 (size=28 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 14
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27296
+       Total non-inuse space             = 38496
+(17)Releasing memory at 0x28065b60 (size=20 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 14
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27272
+       Total non-inuse space             = 38520
+(18)Releasing memory at 0x28066348 (size=23 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 14
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27240
+       Total non-inuse space             = 38552
+(19)Releasing memory at 0x28066210 (size=29 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 14
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27200
+       Total non-inuse space             = 38592
+(20)Releasing memory at 0x28065bb0 (size=9 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 14
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27184
+       Total non-inuse space             = 38608
+(21)Releasing memory at 0x28066130 (size=31 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 13
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27144
+       Total non-inuse space             = 38648
+(22)Releasing memory at 0x28065b78 (size=13 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 13
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27120
+       Total non-inuse space             = 38672
+(23)Releasing memory at 0x28066260 (size=16 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 12
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27096
+       Total non-inuse space             = 38696
+(24)Releasing memory at 0x28066200 (size=5 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 11
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27080
+       Total non-inuse space             = 38712
+(25)Releasing memory at 0x28066290 (size=2 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 10
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27064
+       Total non-inuse space             = 38728
+(26)Releasing memory at 0x28066300 (size=25 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 9
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27032
+       Total non-inuse space             = 38760
+(27)Releasing memory at 0x28066480 (size=7 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 8
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 27016
+       Total non-inuse space             = 38776
+(28)Releasing memory at 0x28066168 (size=17 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 7
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 26992
+       Total non-inuse space             = 38800
+(29)Releasing memory at 0x28066368 (size=14 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 6
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 26968
+       Total non-inuse space             = 38824
+(30)Releasing memory at 0x280662c0 (size=6 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 5
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 26952
+       Total non-inuse space             = 38840
+(31)Releasing memory at 0x28065b90 (size=24 bytes)
+     mallinfo:
+       Total space allocated from system = 65792
+       Number of non-inuse chunks        = 4
+       Largest non-inuse chunk           = 24864
+       Total allocated space             = 26920
+       Total non-inuse space             = 38872
+TEST COMPLETE
+nsh> [K
+
+##### CMD: cpu1 perfbench (timeout=90s, returned_nsh=NO) #####
+cpu1 perfbench
+
+$p
+$erfbench 
+PERF,clock,min_read_step,5268,cycles,reads=256
+PERF,clock,busy_reference,103517,us,systick_window_us=100000
+PERF,boot,ap_to_prompt,113.322,ms,systick_start_to_first_prompt_tx
+PERF,sched,wake_mean,261.984,us,workers=1;n=128
+PERF,sched,wake_p99,328,us,workers=1;n=128
+PERF,sched,wake_max,338,us,workers=1;n=128
+PERF,sched,period_late_mean,5691.796,us,workers=1;n=128
+PERF,sched,period_late_p99,5813,us,workers=1;n=128
+PERF,sched,period_late_max,5818,us,workers=1;n=128
+PERF,sched,wake_mean,430.375,us,workers=2;n=256
+PERF,sched,wake_p99,555,us,workers=2;n=256
+PERF,sched,wake_max,572,us,workers=2;n=256
+PERF,sched,period_late_mean,7243.484,us,workers=2;n=128
+PERF,sched,period_late_p99,7423,us,workers=2;n=128
+PERF,sched,period_late_max,10011,us,workers=2;n=128
+(190624):Device is charging...
+app_evt:W(190624):APP_EVT_CHARGING
+(190626):Supply voltage: 4426 mV
+PERF,sched,wake_mean,718.769,us,workers=4;n=512
+PERF,sched,wake_p99,881,us,workers=4;n=512
+PERF,sched,wake_max,1042,us,workers=4;n=512
+PERF,sched,period_late_mean,5693.757,us,workers=4;n=128
+PERF,sched,period_late_p99,5851,us,workers=4;n=128
+PERF,sched,period_late_max,5861,us,workers=4;n=128
+PERF,sched,wake_mean,1276.280,us,workers=8;n=1024
+PERF,sched,wake_p99,1517,us,workers=8;n=1024
+PERF,sched,wake_max,1680,us,workers=8;n=1024
+PERF,sched,period_late_mean,7075.281,us,workers=8;n=128
+PERF,sched,period_late_p99,7531,us,workers=8;n=128
+PERF,sched,period_late_max,10099,us,workers=8;n=128
+PERF,copy,bandwidth,0.418,MB/s,sram_to_sram;bytes=4096;copies=4096
+PERF,copy,tested,0,bool,sram_to_psram;unverified
+PERF,copy,tested,0,bool,psram_to_psram;unverified
+PERF,mem,max_free,24864,B,t_ms=0;phase=start
+(250628):Device is charging...
+app_evt:W(250628):APP_EVT_CHARGING
+(250630):Supply voltage: 4386 mV

@@ -1,0 +1,956 @@
+=== xTS v3 mandatory test run (CONFIG_TESTING_OSTEST_STACKSIZE=3072 fix) ===
+
+
+##### CMD: cpu1 mkdir /data (timeout=8s, returned_nsh=YES) #####
+cpu1 mkdir /data
+
+$
+$mkdir /data 
+nsh> [K
+
+##### CMD: cpu1 mount -t tmpfs none /data (timeout=8s, returned_nsh=YES) #####
+cpu1 mount -t tmpfs none /data
+
+$m
+$ount -t tmpfs none /data 
+nsh> [K
+
+##### CMD: cpu1 mount (timeout=8s, returned_nsh=YES) #####
+cpu1 mount
+
+$
+$mount 
+  /data type tmpfs
+  /proc type procfs
+nsh> [K
+
+##### CMD: cpu1 ostest (timeout=180s, returned_nsh=NO) #####
+cpu1 ostest
+
+$o
+$stest 
+stdio_test: write fd=1
+stdio_test: Standard I/O Check: printf
+stdio_test: write fd=2
+stdio_test: Standard I/O Check: fprintf to stderr
+ostest_main: putenv(Variable1=BadValue3)
+ostest_main: setenv(Variable1, GoodValue1, TRUE)
+ostest_main: setenv(Variable2, BadValue1, FALSE)
+ostest_main: setenv(Variable2, GoodValue2, TRUE)
+ostest_main: setenv(Variable3, GoodValue3, FALSE)
+ostest_main: setenv(Variable3, BadValue2, FALSE)
+show_variable: Variable=Variable1 has value=GoodValue1
+show_variable: Variable=(70614):Device is charging...
+app_evt:W(70614):APP_EVT_CHARGING
+Variable2 has value=GoodValue2
+show_variable: Variable=Variable3 has value=GoodValue3
+ostest_main: Started user_main at PID=11(70616):Supply voltage: 4380 mV
+
+
+user_main: Begin argument test
+user_main: Started with argc=5
+user_main: argv[0]="ostest"
+user_main: argv[1]="Arg1"
+user_main: argv[2]="Arg2"
+user_main: argv[3]="Arg3"
+user_main: argv[4]="Arg4"
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         2        2
+mxordblk     9580     9580
+uordblks     6d58     6d58
+fordblks     9620     9620
+
+user_main: getopt() test
+getopt():  Simple test
+getopt():  Invalid argument
+getopt():  Missing optional argument
+getopt_long():  Simple test
+getopt_long():  No short options
+getopt_long():  Argument for --option=argument
+getopt_long():  Invalid long option
+getopt_long():  Mixed long and short options
+getopt_long():  Invalid short option
+getopt_long():  Missing optional arguments
+getopt_long_only():  Mixed long and short options
+getopt_long_only():  Single hyphen long options
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         2        2
+mxordblk     9580     9580
+uordblks     6d58     6d58
+fordblks     9620     9620
+
+user_main: libc tests
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         2        2
+mxordblk     9580     9580
+uordblks     6d58     6d58
+fordblks     9620     9620
+show_variable: Variable=Variable1 has value=GoodValue1
+show_variable: Variable=Variable2 has value=GoodValue2
+show_variable: Variable=Variable3 has value=GoodValue3
+show_variable: Variable=Variable1 has no value
+show_variable: Variable=Variable2 has value=GoodValue2
+show_variable: Variable=Variable3 has value=GoodValue3
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         2        3
+mxordblk     9580     9580
+uordblks     6d58     6d38
+fordblks     9620     9640
+show_variable: Variable=Variable1 has no value
+show_variable: Variable=Variable2 has no value
+show_variable: Variable=Variable3 has no value
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         3        4
+mxordblk     9580     9580
+uordblks     6d38     6cc0
+fordblks     9640     96b8
+tls: Successfully set 0
+tls: Successfully set ffffffff
+tls: Successfully set 55555555
+tls: Successfully set aaaaaaaa
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         4        4
+mxordblk     9580     9580
+uordblks     6cc0     6cc0
+fordblks     96b8     96b8
+
+user_main: setvbuf test
+setvbuf_test: Test NO buffering
+setvbuf_test: Using NO buffering
+setvbuf_test: Test default FULL buffering
+setvbuf_test: Using default FULL buffering
+setvbuf_test: Test FULL buffering, buffer size 64
+setvbuf_test: Using FULL buffering, buffer size 64
+setvbuf_test: Test FULL buffering, pre-allocated buffer
+setvbuf_test: Using FULL buffering, pre-allocated buffer
+setvbuf_test: Test LINE buffering, buffer size 64
+setvbuf_test: Using LINE buffering, buffer size 64
+setvbuf_test: Test FULL buffering, pre-allocated buffer
+setvbuf_test: Using FULL buffering, pre-allocated buffer
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         4        4
+mxordblk     9580     9580
+uordblks     6cc0     6cc0
+fordblks     96b8     96b8
+
+user_main: /dev/null test
+dev_null: Read 0 bytes from /dev/null
+dev_null: Wrote 1024 bytes to /dev/null
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         4        4
+mxordblk     9580     9580
+uordblks     6cc0     6cc0
+fordblks     96b8     96b8
+
+user_main: FPU test
+Starting task FPU#1
+fpu_test: Started task FPU#1 at PID=12
+FPU#1: pass 1
+Starting task FPU#2
+fpu_test: Started task FPU#2 at PID=13
+FPU#2: pass 1
+FPU#1: pass 2
+FPU#2: pass 2
+FPU#1: pass 3
+FPU#2: pass 3
+FPU#1: pass 4
+FPU#2: pass 4
+FPU#1: pass 5
+FPU#2: pass 5
+FPU#1: pass 6
+FPU#2: pass 6
+FPU#1: pass 7
+FPU#2: pass 7
+FPU#1: pass 8
+FPU#2: pass 8
+FPU#1: pass 9
+FPU#2: pass 9
+FPU#1: pass 10
+FPU#2: pass 10
+FPU#1: pass 11
+FPU#2: pass 11
+FPU#1: pass 12
+FPU#2: pass 12
+FPU#1: pass 13
+FPU#2: pass 13
+FPU#1: pass 14
+FPU#2: pass 14
+FPU#1: pass 15
+FPU#2: pass 15
+FPU#1: pass 16
+FPU#2: pass 16
+FPU#1: Succeeded
+FPU#2: Succeeded
+fpu_test: Returning
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         4        4
+mxordblk     9580     9580
+uordblks     6cc0     6cc0
+fordblks     96b8     96b8
+
+user_main: task_restart test
+
+Test task_restart()
+restart_main: setenv(VarName, VarValue, TRUE)
+restart_main: Started restart_main at PID=14
+restart_main: Started with argc=4
+restart_main: argv[0]="ostest"
+restart_main: argv[1]="This is argument 1"
+restart_main: argv[2]="Argument 2 here"
+restart_main: argv[3]="Lastly, the 3rd argument"
+restart_main: Variable=VarName has value=VarValue
+restart_main: Started with argc=4
+restart_main: argv[0]="ostest"
+restart_main: argv[1]="This is argument 1"
+restart_main: argv[2]="Argument 2 here"
+restart_main: argv[3]="Lastly, the 3rd argument"
+restart_main: Variable=VarName has value=VarValue
+restart_main: Started restart_main at PID=14
+restart_main: Started with argc=4
+restart_main: argv[0]="ostest"
+restart_main: argv[1]="This is argument 1"
+restart_main: argv[2]="Argument 2 here"
+restart_main: argv[3]="Lastly, the 3rd argument"
+restart_main: Variable=VarName has value=VarValue
+restart_main: Exiting
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         4        3
+mxordblk     9580     9580
+uordblks     6cc0     6d00
+fordblks     96b8     9678
+
+user_main: waitpid test
+
+Test waitpid()
+waitpid_start_child: Started waitpid_main at PID=15
+waitpid_start_child: Started waitpid_main at PID=22
+waitpid_start_child: Started waitpid_main at PID=28
+waitpid_test: Waiting for PID=15 with waitpid()
+waitpid_main: PID 15 Started
+waitpid_main: PID 22 Started
+waitpid_main: PID 28 Started
+waitpid_main: PID 15 exitting with result=14
+waitpid_main: PID 22 exitting with result=14
+waitpid_main: PID 28 exitting with result=14
+waitpid_test: PID 15 waitpid succeeded with stat_loc=0e00
+waitpid_last: Waiting for PID=28 with waitpid()
+waitpid_last: PASS: PID 28 waitpid failed with ECHILD.  That may be
+              acceptable because child status is disabled on this thread.
+
+Test waitid(P_PID)
+waitpid_start_child: Started waitpid_main at PID=29
+waitpid_start_child: Started waitpid_main at PID=30
+waitpid_start_child: Started waitpid_main at PID=31
+waitpid_test: Waiting for PID=29 with waitid()
+waitpid_main: PID 29 Started
+waitpid_main: PID 30 Started
+waitpid_main: PID 31 Started
+waitpid_main: PID 29 exitting with result=14
+waitpid_main: PID 30 exitting with result=14
+waitpid_main: PID 31 exitting with result=14
+waitpid_test: waitid PID 29 succeeded with si_status=14
+waitpid_last: Waiting for PID=31 with waitpid()
+waitpid_last: PASS: PID 31 waitpid failed with ECHILD.  That may be
+              acceptable because child status is disabled on this thread.
+
+Test waitid(P_ALL)
+waitpid_start_child: Started waitpid_main at PID=38
+waitpid_start_child: Started waitpid_main at PID=44
+waitpid_start_child: Started waitpid_main at PID=45
+waitpid_test: Waiting for any child with waitid()
+waitpid_main: PID 38 Started
+waitpid_main: PID 44 Started
+waitpid_main: PID 45 Started
+waitpid_main: PID 38 exitting with result=14
+waitpid_main: PID 44 exitting with result=14
+waitpid_main: PID 45 exitting with result=14
+waitpid_test: PID 38 waitid succeeded with si_status=14
+waitpid_last: Waiting for PID=45 with waitpid()
+waitpid_last: PASS: PID 45 waitpid failed with ECHILD.  That may be
+              acceptable because child status is disabled on this thread.
+
+Test wait()
+waitpid_start_child: Started waitpid_main at PID=46
+waitpid_start_child: Started waitpid_main at PID=47
+waitpid_start_child: Started waitpid_main at PID=54
+waitpid_test: Waiting for any child with wait()
+waitpid_main: PID 46 Started
+waitpid_main: PID 47 Started
+waitpid_main: PID 54 Started
+waitpid_main: PID 46 exitting with result=14
+waitpid_main: PID 47 exitting with result=14
+waitpid_main: PID 54 exitting with result=14
+waitpid_test: PID 46 wait succeeded with stat_loc=0e00
+waitpid_last: Waiting for PID=54 with waitpid()
+waitpid_last: PASS: PID 54 waitpid failed with ECHILD.  That may be
+              acceptable because child status is disabled on this thread.
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         3        3
+mxordblk     9580     9580
+uordblks     6d00     6d00
+fordblks     9678     9678
+
+user_main: wqueue test
+wqueue_test: HPWORK
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: HPWORK done
+wqueue_test: LPWORK
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: HPWORK done
+wqueue_test: test 1
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: test 1 done
+wqueue_test: test 2
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: call = 20, expect = 20
+wqueue_test: test 2 done
+
+wqueue_test: periodic work and cancel test start...
+Testing 5 periodic work
+[Pass] Periodic work 0: expected period: 2,	 actual period: 2
+[Pass] Periodic work 1: expected period: 3,	 actual period: 3
+[Pass] Periodic work 2: expected period: 4,	 actual period: 4
+[Pass] Periodic work 3: expected period: 5,	 actual period: 5
+[Pass] Periodic work 4: expected period: 6,	 actual period: 6
+cnt_prev: 48, cnt_curr: 48
+Passed 5/5
+wqueue_test: periodic work and cancel test done
+
+wqueue_test: recursive work test start...
+Expect works: 40, actual works: 40
+wqueue_test: recursive work test done.
+
+wqueue_test: multiple threads and queues test start
+Current thread priority: 150
+wqueue_test: delay test
+Threads' Priorities:{5} [ 148 149 150 151 152 ]
+Work Queues' Priorities:{3} [ 149 150 151 ]
+Delays:{20} [ 444 300 101 471 155 117 87 437 301 251 254 193 221 298 387 73 410 87 222 238 ]
+Waiting for all works to finish... timeout_cnt:100/2147483647Waiting for all works to finish... timeout_cnt:200/2147483647Waiting for all works to finish... timeout_cnt:300/2147483647Waiting for all works to finish... timeout_cnt:400/2147483647Waiting for all works to finish... timeout_cnt:500/2147483647Waiting for all works to finish... timeout_cnt:600/2147483647Waiting for all works to finish... timeout_cnt:700/2147483647Waiting for all works to finish... timeout_cnt:800/2147483647Waiting for all works to finish... timeout_cnt:900/2147483647Waiting for all works to finish... timeout_cnt:1000/2147483647Waiting for all works to finish... timeout_cnt:1100/2147483647Waiting for all works to finish... timeout_cnt:1200/2147483647Waiting for all works to finish... timeout_cnt:1300/2147483647Waiting for all works to finish... timeout_cnt:1400/2147483647Waiting for all works to finish... timeout_cnt:1500/2147483647Waiting for all works to finish... timeout_cnt:1600/2147483647Waiting for all works to finish... timeout_cnt:1700/2147483647Waiting for all works to finish... timeout_cnt:1800/2147483647Waiting for all works to finish... timeout_cnt:1900/2147483647Waiting for all works to finish... timeout_cnt:2000/2147483647Waiting for all works to finish... timeout_cnt:2100/2147483647Waiting for all works to finish... timeout_cnt:2200/2147483647Waiting for all works to finish... timeout_cnt:2300/2147483647Waiting for all works to finish... timeout_cnt:2400/2147483647Waiting for all works to finish... timeout_cnt:2500/2147483647Waiting for all works to finish... timeout_cnt:2600/2147483647Waiting for all works to finish... timeout_cnt:2700/2147483647Waiting for all works to finish... timeout_cnt:2800/2147483647Waiting for all works to finish... timeout_cnt:2900/2147483647  done
+Work[  0] in [0] [    Passed] added at 11032, qtime expected: 11477      actual:11477     ,	delay expected :444    actual:445     
+Work[  1] in [0] [    Passed] added at 11032, qtime expected: 11333      actual:11333     ,	delay expected :300    actual:301     
+Work[  2] in [0] [    Passed] added at 11031, qtime expected: 11133      actual:11133     ,	delay expected :101    actual:102     
+Work[  3] in [0] [    Passed] added at 11031, qtime expected: 11503      actual:11503     ,	delay expected :471    actual:472     
+Work[  4] in [0] [    Passed] added at 11031, qtime expected: 11187      actual:11187     ,	delay expected :155    actual:156     
+Work[  5] in [1] [    Passed] added at 11133, qtime expected: 11251      actual:11251     ,	delay expected :117    actual:118     
+Work[  6] in [1] [    Passed] added at 11133, qtime expected: 11221      actual:11221     ,	delay expected :87     actual:88      
+Work[  7] in [1] [    Passed] added at 11132, qtime expected: 11570      actual:11570     ,	delay expected :437    actual:438     
+Work[  8] in [1] [    Passed] added at 11132, qtime expected: 11434      actual:11434     ,	delay expected :301    actual:302     
+Work[  9] in [1] [    Passed] added at 11132, qtime expected: 11384      actual:11384     ,	delay expected :251    actual:252     
+Work[ 10] in [2] [    Passed] added at 11234, qtime expected: 11489      actual:11489     ,	delay expected :254    actual:255     
+Work[ 11] in [2] [    Passed] added at 11234, qtime expected: 11428      actual:11428     ,	delay expected :193    actual:194     
+Work[ 12] in [2] [    Passed] added at 11233, qtime expected: 11455      actual:11455     ,	delay expected :221    actual:222     
+Work[ 13] in [2] [    Passed] added at 11233, qtime expected: 11532      actual:11532     ,	delay expected :298    actual:299     
+Work[ 14] in [2] [    Passed] added at 11233, qtime expected: 11621      actual:11621     ,	delay expected :387    actual:388     
+Work[ 15] in [0] [    Passed] added at 11335, qtime expected: 11409      actual:11409     ,	delay expected :73     actual:74      
+Work[ 16] in [0] [    Passed] added at 11335, qtime expected: 11746      actual:11746     ,	delay expected :410    actual:411     
+Work[ 17] in [0] [    Passed] added at 11334, qtime expected: 11422      actual:11422     ,	delay expected :87     actual:88      
+Work[ 18] in [0] [    Passed] added at 11334, qtime expected: 11557      actual:11557     ,	delay expected :222    actual:223     
+Work[ 19] in [0] [    Passed] added at 11334, qtime expected: 11573      actual:11573     ,	delay expected :238    actual:239     
+wqueue_test: delay test: Total=20, Success=20, Invalid=0, Warning=0, Failed=0, Timeout=0, Unexpected=0
+wqueue_test: multiple threads and queues test done
+
+wqueue_test: special delay test start...
+wqueue_test: delay test
+Threads' Priorities:{1} [ 150 ]
+Work Queues' Priorities:{1} [ 150 ]
+Delays:{2} [ 4294967295 1 ]
+Waiting for all works to finish... timeout_cnt:100/2000  done
+Work[  0] in [0] [   Invalid] added at 11792, qtime expected: 0          actual:0         ,	delay expected :4294967295 actual:4294955504  
+Work[  1] in [0] [    Passed] added at 11893, qtime expected: 11895      actual:11895     ,	delay expected :1      actual:2       
+wqueue_test: delay test: Total=2, Success=1, Invalid=1, Warning=0, Failed=0, Timeout=0, Unexpected=0
+wqueue_test: delay test
+Threads' Priorities:{1} [ 150 ]
+Work Queues' Priorities:{1} [ 150 ]
+Delays:{2} [ 4294967295 1073741823 ]
+Waiting for all works to finish... timeout_cnt:100/2000Waiting for all works to finish... timeout_cnt:200/2000Waiting for all works to finish... timeout_cnt:300/2000Waiting for all works to finish... timeout_cnt:400/2000Waiting for all works to finish... timeout_cnt:500/2000Waiting for all works to finish... timeout_cnt:600/2000Waiting for all works to finish... timeout_cnt:700/2000Waiting for all works to finish... timeout_cnt:800/2000Waiting for all works to finish... timeout_cnt:900/2000Waiting for all works to finish... timeout_cnt:1000/2000Waiting for all works to finish... timeout_cnt:1100/2000Waiting for all works to finish... timeout_cnt:1200/2000Waiting for all works to finish... timeout_cnt:1300/2000Waiting for all works to finish... timeout_cnt:1400/2000Waiting for all works to finish... timeout_cnt:1500/2000Waiting for all works to finish... timeout_cnt:1600/2000Waiting for all works to finish... timeout_cnt:1700/2000Waiting for all works to finish... timeout_cnt:1800/2000Waiting for all works to finish... timeout_cnt:1900/2000Waiting for all works to finish... timeout_cnt:2000/2000  timeout
+Work[  0] in [0] [   Invalid] added at 12013, qtime expected: 0          actual:0         ,	delay expected :4294967295 actual:4294955283  
+Work[  1] in [0] [   Timeout] added at 12114, qtime expected: 1073753938 actual:0         ,	delay expected :1073741823 actual:4294955182  
+wqueue_test: delay test: Total=2, Success=0, Invalid=1, Warning=0, Failed=0, Timeout=1, Unexpected=0
+wqueue_test: special delay test done.
+
+wqueue_test: work thread test start...
+Thread Num: 4;         Efficiency: 96.34%;          Total time: 474 ticks,          Execution: 123 ticks
+wqueue_test: work thread test done
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         3        6
+mxordblk     9580     5308
+uordblks     6d00     7398
+fordblks     9678     8fe0
+
+user_main: mutex test
+Initializing mutex
+Starting thread 1
+Starting thread 2
+		Thread1	Thread2
+	Loops	32	32
+	Errors	0	0
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         6        6
+mxordblk     5308     5308
+uordblks     7398     7398
+fordblks     8fe0     8fe0
+
+user_main: timed mutex test
+mutex_test: Initializing mutex
+mutex_test: Starting thread
+pthread:  Started
+pthread:  Waiting for lock or timeout
+mutex_test: Unlocking
+pthread:  Got the lock
+pthread:  Waiting for lock or timeout
+pthread:  Got the lock
+pthread:  Waiting for lock or timeout
+pthread:  Got the lock
+pthread:  Waiting for lock or timeout
+pthread:  Got the lock
+pthread:  Waiting for lock or timeout
+pthread:  Got the lock
+pthread:  Waiting for lock or timeout
+pthread:  Got the lock
+pthread:  Waiting for lock or timeout
+pthread:  Got the lock
+pthread:  Waiting for lock or timeout
+pthread:  Got the lock
+pthread:  Waiting for lock or timeout
+pthread:  Got the lock
+mutex_test: Re-locking
+pthread:  Waiting for lock or timeout
+pthread:  Got the timeout.  Terminating
+(130618):Device is charging...
+app_evt:W(130618):APP_EVT_CHARGING
+(130620):Supply voltage: 4418 mV
+mutex_test: PASSED
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         6        6
+mxordblk     5308     5308
+uordblks     7398     7398
+fordblks     8fe0     8fe0
+
+user_main: pthread-specific data test
+Starting thread
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         6        6
+mxordblk     5308     5308
+uordblks     7398     7398
+fordblks     8fe0     8fe0
+
+user_main: cancel test
+cancel_test: Test 1a: Normal Cancellation
+cancel_test: Starting thread
+start_thread: Initializing mutex
+start_thread: Initializing cond
+start_thread: Parent thread priority=150
+start_thread: Starting thread
+start_thread: Yielding
+sem_waiter: Taking mutex
+sem_waiter: Starting wait for condition
+cancel_test: Canceling thread
+cancel_test: Joining
+cancel_test: waiter exited with result=0xffffffff
+cancel_test: PASS thread terminated with PTHREAD_CANCELED
+cancel_test: Test 2: Asynchronous Cancellation
+... Skipped
+cancel_test: Test 3: Cancellation of detached thread
+cancel_test: Re-starting thread
+restart_thread: Destroying cond
+restart_thread: Destroying mutex
+restart_thread: Re-starting thread
+start_thread: Initializing mutex
+start_thread: Initializing cond
+start_thread: Parent thread priority=150
+start_thread: Starting thread
+start_thread: Yielding
+sem_waiter: Taking mutex
+sem_waiter: Starting wait for condition
+cancel_test: Canceling thread
+cancel_test: Joining
+cancel_test: PASS pthread_join failed with status=ESRCH or EINVAL
+cancel_test: Test 5: Non-cancelable threads
+cancel_test: Re-starting thread (non-cancelable)
+restart_thread: Destroying cond
+restart_thread: Destroying mutex
+restart_thread: Re-starting thread
+start_thread: Initializing mutex
+start_thread: Initializing cond
+start_thread: Parent thread priority=150
+start_thread: Starting thread
+start_thread: Yielding
+sem_waiter: Taking mutex
+sem_waiter: Starting wait for condition
+sem_waiter: Setting non-cancelable
+cancel_test: Canceling thread
+cancel_test: Joining
+sem_waiter: Releasing mutex
+sem_waiter: Setting cancelable
+cancel_test: waiter exited with result=0xffffffff
+cancel_test: PASS thread terminated with PTHREAD_CANCELED
+cancel_test: Test 6: Cancel message queue wait
+cancel_test: Starting thread (cancelable)
+Skipped
+cancel_test: Test 7: Cancel signal wait
+cancel_test: Starting thread (cancelable)
+Skipped
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         6        6
+mxordblk     5308     5308
+uordblks     7398     7398
+fordblks     8fe0     8fe0
+
+user_main: robust test
+robust_test: Initializing mutex
+robust_test: Starting thread
+robust_waiter: Taking mutex
+robust_waiter: Wake parent start wait mutex
+robust_waiter: Exiting with mutex locked
+robust_test: Take the lock again
+robust_test: Make the mutex consistent again.
+robust_test: Take the lock again
+robust_test: Joining
+robust_test: waiter exited with result=0
+robust_test: Test complete with nerrors=0
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         6        6
+mxordblk     5308     5308
+uordblks     7398     7398
+fordblks     8fe0     8fe0
+
+user_main: semaphore test
+sem_test: Initializing semaphore to 0
+sem_test: Starting waiter thread 1
+sem_test: Set thread 1 priority to 160
+waiter_func: Thread 1 Started
+waiter_func: Thread 1 initial semaphore value = 0
+waiter_func: Thread 1 waiting on semaphore
+sem_test: Starting waiter thread 2
+sem_test: Set thread 2 priority to 150
+waiter_func: Thread 2 Started
+waiter_func: Thread 2 initial semaphore value = -1
+waiter_func: Thread 2 waiting on semaphore
+sem_test: Starting poster thread 3
+sem_test: Set thread 3 priority to 140
+poster_func: Thread 3 started
+poster_func: Thread 3 semaphore value = -2
+poster_func: Thread 3 posting semaphore
+waiter_func: Thread 1 awakened
+waiter_func: Thread 1 new semaphore value = -1
+waiter_func: Thread 1 done
+poster_func: Thread 3 new semaphore value = -1
+poster_func: Thread 3 semaphore value = -1
+poster_func: Thread 3 posting semaphore
+waiter_func: Thread 2 awakened
+waiter_func: Thread 2 new semaphore value = 0
+waiter_func: Thread 2 done
+poster_func: Thread 3 new semaphore value = 0
+poster_func: Thread 3 done
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         6        6
+mxordblk     5308     5308
+uordblks     7398     7398
+fordblks     8fe0     8fe0
+
+user_main: timed semaphore test
+semtimed_test: Initializing semaphore to 0
+semtimed_test: Waiting for two second timeout
+semtimed_test: PASS: first test returned timeout
+BEFORE: (137 sec, 103162000 nsec)
+AFTER:  (139 sec, 110601000 nsec)
+semtimed_test: Starting poster thread
+semtimed_test: Set thread 1 priority to 160
+poster_func: Waiting for 10 ms
+semtimed_test: Starting poster thread 3
+semtimed_test: Set low priority thread to 140
+semtimed_test: Waiting for two second timeout
+poster_func: Posting
+semtimed_test: PASS: sem_timedwait succeeded
+BEFORE: (139 sec, 148731000 nsec)
+AFTER:  (139 sec, 155882000 nsec)
+poster_func: Waiting for 10 ms
+poster_func: Posting
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         6        6
+mxordblk     5308     5308
+uordblks     7398     7398
+fordblks     8fe0     8fe0
+
+user_main: condition variable test
+cond_test: Initializing mutex
+cond_test: Initializing cond
+cond_test: Starting waiter
+cond_test: Set thread 1 priority to 160
+waiter_thread: Started
+cond_test: Starting signaler
+cond_test: Set thread 2 priority to 140
+thread_signaler: Started
+thread_signaler: Terminating
+cond_test: signaler terminated, now cancel the waiter
+cond_test: 	Waiter	Signaler
+cond_test: Loops	32	32
+cond_test: Errors	0	0
+cond_test:
+cond_test: 0 times, waiter did not have to wait for data
+cond_test: 0 times, data was already available when the signaler run
+cond_test: 0 times, the waiter was in an unexpected state when the signaler ran
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         6        6
+mxordblk     5308     5308
+uordblks     7398     7398
+fordblks     8fe0     8fe0
+
+user_main: pthread_exit() test
+pthread_exit_test: Started pthread_exit_main at PID=690
+pthread_exit_main 690: Starting pthread_exit_thread
+pthread_exit_main 690: Sleeping for 50 ms
+pthread_exit_thread 691: Sleeping for 100 ms
+pthread_exit_main 690: Calling pthread_exit()
+pthread_exit_thread 691: Still running...
+pthread_exit_thread 691: Exiting
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         6        6
+mxordblk     5308     5308
+uordblks     7398     73a8
+fordblks     8fe0     8fd0
+
+user_main: pthread_rwlock test
+pthread_rwlock: Initializing rwlock
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         6        6
+mxordblk     5308     5308
+uordblks     73a8     73a8
+fordblks     8fd0     8fd0
+
+user_main: pthread_rwlock_cancel test
+pthread_rwlock_cancel: Starting test
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         6        6
+mxordblk     5308     5308
+uordblks     73a8     73a8
+fordblks     8fd0     8fd0
+
+user_main: timed wait test
+thread_waiter: Initializing mutex
+timedwait_test: Initializing cond
+timedwait_test: Starting waiter
+timedwait_test: Set thread 2 priority to 202
+thread_waiter: Taking mutex
+thread_waiter: Starting 1 second wait for condition
+timedwait_test: Joining
+thread_waiter: pthread_cond_timedwait timed out
+thread_waiter: Releasing mutex
+thread_waiter: Exit with status 0x12345678
+timedwait_test: waiter exited with result=0x12345678
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         6        6
+mxordblk     5308     5308
+uordblks     73a8     73a8
+fordblks     8fd0     8fd0
+
+user_main: message queue test
+mqueue_test: Starting receiver
+mqueue_test: Set receiver priority to 160
+receiver_thread: Starting
+mqueue_test: Starting sender
+mqueue_test: Set sender thread priority to 140
+mqueue_test: Waiting for sender to complete
+sender_thread: Starting
+receiver_thread: mq_receive succeeded on msg 0
+sender_thread: mq_send succeeded on msg 0
+receiver_thread: mq_receive succeeded on msg 1
+sender_thread: mq_send succeeded on msg 1
+receiver_thread: mq_receive succeeded on msg 2
+sender_thread: mq_send succeeded on msg 2
+receiver_thread: mq_receive succeeded on msg 3
+sender_thread: mq_send succeeded on msg 3
+receiver_thread: mq_receive succeeded on msg 4
+sender_thread: mq_send succeeded on msg 4
+receiver_thread: mq_receive succeeded on msg 5
+sender_thread: mq_send succeeded on msg 5
+receiver_thread: mq_receive succeeded on msg 6
+sender_thread: mq_send succeeded on msg 6
+receiver_thread: mq_receive succeeded on msg 7
+sender_thread: mq_send succeeded on msg 7
+receiver_thread: mq_receive succeeded on msg 8
+sender_thread: mq_send succeeded on msg 8
+receiver_thread: mq_receive succeeded on msg 9
+sender_thread: mq_send succeeded on msg 9
+sender_thread: returning nerrors=0
+mqueue_test: Killing receiver
+mqueue_test: Canceling receiver
+mqueue_test: receiver has already terminated
+mqueue_test: receiver mqd_t left open
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         6        5
+mxordblk     5308     5308
+uordblks     73a8     74e0
+fordblks     8fd0     8e98
+
+user_main: timed message queue test
+timedmqueue_test: Starting sender
+timedmqueue_test: Waiting for sender to complete
+sender_thread: Starting
+sender_thread: mq_timedsend succeeded on msg 0
+sender_thread: mq_timedsend succeeded on msg 1
+sender_thread: mq_timedsend succeeded on msg 2
+sender_thread: mq_timedsend succeeded on msg 3
+sender_thread: mq_timedsend succeeded on msg 4
+sender_thread: mq_timedsend succeeded on msg 5
+sender_thread: mq_timedsend succeeded on msg 6
+sender_thread: mq_timedsend succeeded on msg 7
+sender_thread: mq_timedsend succeeded on msg 8
+sender_thread: mq_timedsend 9 timed out as expected
+sender_thread: returning nerrors=0
+timedmqueue_test: Starting receiver
+timedmqueue_test: Waiting for receiver to complete
+receiver_thread: Starting
+receiver_thread: mq_timedreceive succeed on msg 0
+receiver_thread: mq_timedreceive succeed on msg 1
+receiver_thread: mq_timedreceive succeed on msg 2
+receiver_thread: mq_timedreceive succeed on msg 3
+receiver_thread: mq_timedreceive succeed on msg 4
+receiver_thread: mq_timedreceive succeed on msg 5
+receiver_thread: mq_timedreceive succeed on msg 6
+receiver_thread: mq_timedreceive succeed on msg 7
+receiver_thread: mq_timedreceive succeed on msg 8
+receiver_thread: Receive 9 timed out as expected
+receiver_thread: returning nerrors=0
+timedmqueue_test: Test complete
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         5        5
+mxordblk     5308     5308
+uordblks     74e0     74e0
+fordblks     8e98     8e98
+
+user_main: sigprocmask test
+sigprocmask_test: SUCCESS
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         5        5
+mxordblk     5308     5308
+uordblks     74e0     74e0
+fordblks     8e98     8e98
+
+user_main: signal handler test
+sighand_test: Initializing semaphore to 0
+sighand_test: Unmasking SIGCHLD
+sighand_test: Registering SIGCHLD handler
+sighand_test: Starting waiter task
+sighand_test: Started waiter_main pid=703
+waiter_main: Waiter started
+waiter_main: Unmasking signal 32
+waiter_main: Registering signal handler
+waiter_main: oact.sigaction=0 oact.sa_flags=0 oact.sa_mask=0000000000000000
+waiter_main: Waiting on semaphore
+sighand_test: Signaling pid=703 with signo=32 sigvalue=42
+waiter_main: sem_wait() successfully interrupted by signal
+waiter_main: done
+sighand_test: done
+
+End of test memory usage:
+VARIABLE  BEFORE   AFTER
+======== ======== ========
+arena       10378    10378
+ordblks         5        5
+mxordblk     5308     5308
+uordblks     74e0     74f0
+fordblks     8e98     8e88
+
+user_main: nested signal handler test
+signest_test: Starting signal waiter task at priority 151
+waiter_main: Waiter started
+waiter_main: Setting signal mask
+waiter_main: Registering signal handler
+waiter_main: Waiting on semaphore
+signest_test: Started waiter_main pid=710
+signest_test: Starting interfering task at priority 152
+interfere_main: Waiting on semaphore
+signest_test: Started interfere_main pid=716
+signest_test: Simple case:
+  Total signalled 1240  Odd=620 Even=620
+  Total handled   1240  Odd=620 Even=620
+  Total nested    0    Odd=0   Even=0  
+signest_test: With task locking
+  Total signalled 2480  Odd=1240 Even=1240
+  Total handled   2480  Odd=1240 Even=1240
+  Total nested    0    Odd=0   Even=0  
+signest_test: With intefering thread
+  Total signalled 3720  Odd=1860 Even=1860
+  Total handled   3720  Odd=1860 Even=1860
+  Total nested    0    Odd=0   Even=0  
+signest_test: done
+(190622):Device is charging...
+app_evt:W(190622):APP_EVT_CHARGING
+(190624):Supply voltage: 4375 mV

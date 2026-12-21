@@ -1,0 +1,75 @@
+=== AP BOOT ===
+cpu1 reboot
+
+$
+$reboot 
+nsh: reboot: command not found
+nsh> [K
+=== VERIFY (via cpu1) ===
+
+$ cpu1 help
+cpu1 help
+
+$h
+$elp 
+help usage:  help [-v] [<cmd>]
+
+    .           cp          exit        ls          rm          uname       
+    [           cmp         expr        mkdir       rmdir       umount      
+    ?           dirname     false       mkrd        set         unset       
+    alias       dd          fdinfo      mount       sleep       uptime      
+    unalias     df          free        mv          source      usleep      
+    basename    dmesg       help        pidof       test        watch       
+    break       echo        hexdump     printf      time        xd          
+    cat         env         kill        ps          true        wait        
+    cd          exec        pkill       pwd         truncate    
+
+Builtin Apps:
+    nsh          sh           perfbench    
+nsh> [K
+$ cpu1 uname -a
+cpu1 uname -a
+
+$
+$uname -a 
+NuttX 0.0.0 ebd2bba167-dirty Dec 19 2026 09:45:20 arm bk7258-devkit
+nsh> [K
+$ cpu1 ps
+cpu1 ps
+
+$p
+$s 
+  PID GROUP PRI POLICY   TYPE    NPX STATE    EVENT     SIGMASK            STACK    USED FILLED COMMAND
+    0     0   0 FIFO     Kthread   - Ready              0000000000000000 0002024 0000696  34.3%  CPU0 IDLE
+    1     0 105 RR       Kthread   - Waiting  Semaphore 0000000000000000 0002008 0000424  21.1%  mbox-v2
+    2     0  80 RR       Kthread   - Waiting  Semaphore 0000000000000000 0000976 0000408  41.8%  mbox-diag
+    3     0 106 RR       Kthread   - Waiting  Semaphore 0000000000000000 0002000 0000432  21.6%  r1-shell
+    4     0 224 RR       Kthread   - Waiting  Semaphore 0000000000000000 0004024 0000384   9.5%  hpwork 0x28058340 0x28058388
+    5     0 100 RR       Kthread   - Waiting  Semaphore 0000000000000000 0004024 0000384   9.5%  lpwork 0x280583c0 0x28058408
+    7     0 110 RR       Kthread   - Waiting  Semaphore 0000000000000000 0002008 0000400  19.9%  pwc
+    8     0 255 RR       Kthread   - Waiting  Signal    0000000000000000 0001488 0001048  70.4%  ipc-heartbeat
+    9     9 100 RR       Task      - Running            0000000000000000 0004048 0002064  50.9%  nsh_main
+nsh> [K
+$ cpu1 free
+cpu1 free
+
+$f
+$ree 
+      total       used       free    maxused    maxfree  nused  nfree name
+      79768      20192      59576      22024      58120     36      2 Umem
+nsh> [K
+$ cpu1 uptime
+cpu1 uptime
+
+$
+$uptime 
+00:02:03 up  0:02, load average: 0.00, 0.00, 0.00
+nsh> [K
+$ cpu1 sleep 1
+cpu1 sleep 1
+
+$s
+$leep 1 
+nsh> [K(130584):Device is charging...
+app_evt:W(130584):APP_EVT_CHARGING
+(130586):Supply voltage: 4430 mV

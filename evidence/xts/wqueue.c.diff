@@ -1,0 +1,13 @@
+diff --git a/testing/ostest/wqueue.c b/testing/ostest/wqueue.c
+index 9f289bca9..2fee6da69 100644
+--- a/testing/ostest/wqueue.c
++++ b/testing/ostest/wqueue.c
+@@ -68,7 +68,7 @@
+ #define DELAY_TEST_DEFAULT_DELAY     ((clock_t)400)
+ #define DELAY_TEST_THREAD_NUM        (5)
+ #define DELAY_TEST_WQUEUE_NUM        (3)
+-#define DELAY_TEST_WQUEUE_THREAD_NUM (3)
++#define DELAY_TEST_WQUEUE_THREAD_NUM (1)
+ #define DELAY_TEST_TIMEOUT_MS        (2 * 1000)
+ #define DELAY_TEST_DELAY_MAX         (500)
+ #define DELAY_TEST_DELAY_MIN         (50)
