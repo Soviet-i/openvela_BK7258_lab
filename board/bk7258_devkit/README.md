@@ -106,7 +106,7 @@ out="${out:-cmake_out/r1_cam}"
 
 ## 双屏摄像头界面
 
-`camui` 配置同时启用摄像头、PSRAM、I-Cache 和 LVGL，新增 `app/camui`：左屏 `/dev/lcd0` 用 LVGL 每秒显示预览帧率，右屏 `/dev/lcd1` 由摄像头预览直接刷新 160×160 画面。摄像头驱动新增 `bk7258_camera_preview_run()` 帧回调接口，供应用线程统计已显示帧数；板级 `bk7258_keys.c` 以 20 ms 轮询和消抖读取 R1 按键 S1=P13、S2=P12、S3=P8（低电平有效）；退出时停止采集并释放 PSRAM 双缓冲。
+`camui` 配置同时启用摄像头、PSRAM、I-Cache 和 LVGL，新增 `app/camui`：左屏 `/dev/lcd0` 用 LVGL 每秒显示预览帧率，右屏 `/dev/lcd1` 由摄像头预览直接刷新 160×160 画面。摄像头驱动新增 `bk7258_camera_preview_run()` 帧回调接口，供应用线程统计已显示帧数；板级 `bk7258_keys.c` 以 20 ms 轮询和消抖读取 R1 按键 S1=P13、S2=P12、S3=P8（低电平有效），camui 按键线程优先级 150、每 10 ms 采样并在首次按下时锁存，避免摄像头刷屏忙等期间漏按；退出时停止采集并释放 PSRAM 双缓冲。
 
 ```bash
 set -e
