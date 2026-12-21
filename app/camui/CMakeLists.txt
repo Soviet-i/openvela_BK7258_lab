@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+if(CONFIG_EXAMPLES_CAMUI)
+  nuttx_add_application(NAME camui
+    PRIORITY ${CONFIG_EXAMPLES_CAMUI_PRIORITY}
+    STACKSIZE ${CONFIG_EXAMPLES_CAMUI_STACKSIZE}
+    MODULE ${CONFIG_EXAMPLES_CAMUI}
+    DEPENDS lvgl
+    SRCS camui_main.c)
+endif()

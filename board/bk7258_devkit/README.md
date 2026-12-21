@@ -103,6 +103,18 @@ out="${out:-cmake_out/r1_cam}"
 - 10 分钟连续预览压测（`cpu1 camtest preview 8300 1`）：8300/8300 帧稳跑 13.8 fps，无花屏或崩溃，
   原始日志见 [evidence/cam-stage1/](../../evidence/cam-stage1/console.txt)。
 
+## 双屏摄像头界面
+
+`camui` 配置同时启用摄像头、PSRAM、I-Cache 和 LVGL，新增 `app/camui`：左屏 `/dev/lcd0` 用 LVGL 每秒显示预览帧率，右屏 `/dev/lcd1` 由摄像头预览直接刷新 160×160 画面。摄像头驱动新增 `bk7258_camera_preview_run()` 帧回调接口，供应用线程统计已显示帧数；退出时停止采集并释放 PSRAM 双缓冲。
+
+```bash
+set -e
+out="${out:-cmake_out/r1_camui}"
+./build.sh openvela_BK7258_lab/board/bk7258_devkit/configs/bk7258-devkit/camui --cmake -b "$out" -j3
+```
+
+启动后在原厂串口运行 `cpu1 camui [seconds]`（默认 10 秒，0 表示持续运行）。实测 10 秒 129 帧（12.7 fps），连续第二次 8 秒 102 帧（12.6 fps）；退出后 `free` 显示 PSRAM 仅 392 B 堆元数据、Umem 占用 20448 B，记录见 [evidence/camui-stage1/](../../evidence/camui-stage1/console.txt)。
+
 ## 打包和烧录
 
 继续在同一个终端执行。这套固件与当前 R1 的原厂 CP 配套，烧写范围是一个 AP 分区。
